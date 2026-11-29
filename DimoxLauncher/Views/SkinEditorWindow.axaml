@@ -1,0 +1,246 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:DimoxLauncher.ViewModels"
+        xmlns:controls="using:DimoxLauncher.Controls"
+        xmlns:loc="using:DimoxLauncher.Localization"
+        x:Class="DimoxLauncher.Views.SkinEditorWindow"
+        x:DataType="vm:SkinEditorViewModel"
+        Title="{loc:Tr Key=Skins.WindowTitle}"
+        Width="1000" Height="780"
+        MinWidth="900" MinHeight="700"
+        CanResize="False" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaChromeHints="NoChrome"
+        ExtendClientAreaTitleBarHeightHint="40"
+        Background="{DynamicResource AppBackgroundBrush}">
+  <Border BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1">
+  <Grid RowDefinitions="40,*,Auto" ClipToBounds="True">
+
+    <!-- Title bar -->
+    <Border Grid.Row="0" Background="{DynamicResource TitleBarBrush}"
+            BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,2"
+            PointerPressed="TitleBar_PointerPressed">
+      <Grid ColumnDefinitions="*,Auto" Margin="16,0,8,0">
+        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <Border Width="24" Height="24" CornerRadius="0" Background="{DynamicResource AccentSoftBrush}"
+                  BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2">
+            <PathIcon Data="{StaticResource IconUser}" Width="13" Height="13"
+                      Foreground="{DynamicResource AccentBrush}" />
+          </Border>
+          <TextBlock Classes="pixel" FontSize="10" Text="{loc:Tr Key=Skins.WindowTitle}"
+                     VerticalAlignment="Center" />
+        </StackPanel>
+        <Button Grid.Column="1" Classes="chrome close" Click="CloseButton_Click"
+                ToolTip.Tip="{loc:Tr Key=Common.Close}">
+          <PathIcon Data="{StaticResource IconClose}" />
+        </Button>
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="1" ColumnDefinitions="390,*" ColumnSpacing="16" Margin="20,16,20,10">
+
+      <!-- Live 3D preview -->
+      <Border Classes="card" Padding="16">
+        <Grid RowDefinitions="*,Auto,Auto" RowSpacing="12">
+          <Border Classes="skinViewport" Background="{DynamicResource HeroGradientBrush}" ClipToBounds="True">
+            <Grid>
+              <Border Background="{DynamicResource PixelBackdropGridBrush}" IsHitTestVisible="False" />
+              <controls:SkinPreviewControl SkinBytes="{Binding PreviewBytes}"
+                                           CapeBytes="{Binding CapeBytes}"
+                                           SkinModel="{Binding PreviewModel}"
+                                           ShowCape="{Binding ShowCape}" />
+              <Border HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,10"
+                      Classes="chip" Background="{DynamicResource ScrimSoftBrush}" IsHitTestVisible="False">
+                <TextBlock Text="{loc:Tr Key=Skins.DragHint}" FontSize="10"
+                           Foreground="{DynamicResource TextSecondaryBrush}" />
+              </Border>
+            </Grid>
+          </Border>
+
+          <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <StackPanel Spacing="2" VerticalAlignment="Center">
+              <TextBlock Text="{Binding AccountName}" FontWeight="SemiBold" FontSize="13"
+                         TextTrimming="CharacterEllipsis" />
+              <TextBlock Classes="caption" Text="{Binding ApplyHint}" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+              <RadioButton GroupName="skinModel" IsChecked="{Binding IsClassic}"
+                           Content="{loc:Tr Key=Accounts.Skin.Classic}" />
+              <RadioButton GroupName="skinModel" IsChecked="{Binding IsSlim}"
+                           Content="{loc:Tr Key=Accounts.Skin.Slim}" />
+            </StackPanel>
+          </Grid>
+
+          <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="10">
+            <TextBlock Classes="caption" Text="{Binding ModelHint}" VerticalAlignment="Center"
+                       TextWrapping="Wrap" />
+            <Button Grid.Column="1" Classes="primary" Command="{Binding ApplyCommand}"
+                    IsEnabled="{Binding CanApply}" Content="{loc:Tr Key=Skins.Apply}" />
+          </Grid>
+        </Grid>
+      </Border>
+
+      <!-- Libraries -->
+      <Border Grid.Column="1" Classes="card" Padding="0">
+        <TabControl Padding="12">
+          <TabItem Header="{loc:Tr Key=Skins.Tab.Skins}">
+            <Grid RowDefinitions="Auto,*" RowSpacing="10" Margin="0,8,0,0">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                <TextBlock Classes="caption" Text="{loc:Tr Key=Skins.LibraryHint}"
+                           VerticalAlignment="Center" TextWrapping="Wrap" />
+                <Button Grid.Column="1" Classes="outline small" Command="{Binding ImportSkinCommand}"
+                        Content="{loc:Tr Key=Skins.Import}" />
+              </Grid>
+              <ListBox Grid.Row="1" ItemsSource="{Binding Skins}" SelectedItem="{Binding SelectedSkin}"
+                       Background="Transparent" BorderThickness="0">
+                <ListBox.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel />
+                  </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="vm:SkinChoiceViewModel">
+                    <Border Classes="tile" Width="132" Padding="8" Margin="0,0,10,10">
+                      <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="4">
+                        <Border Width="112" Height="112" CornerRadius="0" ClipToBounds="True"
+                                Background="{DynamicResource SurfaceSunkenBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                                HorizontalAlignment="Center">
+                          <Image Source="{Binding Thumbnail}" Width="112" Height="112"
+                                 Stretch="Uniform" RenderOptions.BitmapInterpolationMode="None" />
+                        </Border>
+                        <TextBlock Grid.Row="1" Text="{Binding Name}" FontSize="12"
+                                   TextTrimming="CharacterEllipsis" HorizontalAlignment="Center" />
+                        <Grid Grid.Row="2" ColumnDefinitions="*,Auto">
+                          <TextBlock Text="{Binding ModelLabel}" Classes="caption" FontSize="10"
+                                     VerticalAlignment="Center" />
+                          <Button Grid.Column="1" Classes="iconButton" Width="22" Height="22"
+                                  IsVisible="{Binding CanDelete}"
+                                  Command="{Binding $parent[Window].((vm:SkinEditorViewModel)DataContext).DeleteSkinCommand}"
+                                  CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Key=Common.Delete}">
+                            <PathIcon Data="{StaticResource IconTrash}" Width="10" Height="10" />
+                          </Button>
+                        </Grid>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+            </Grid>
+          </TabItem>
+
+          <TabItem Header="{loc:Tr Key=Skins.Tab.Capes}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+              <StackPanel Spacing="14" Margin="0,8,0,0">
+
+                <Border Classes="panel" Padding="14">
+                  <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Text="{loc:Tr Key=Capes.Official}" FontWeight="SemiBold" />
+                      <Button Grid.Column="1" Classes="outline small" Command="{Binding ClearCapeCommand}"
+                              Content="{loc:Tr Key=Capes.Hide}" />
+                    </Grid>
+                    <TextBlock Classes="caption" Text="{loc:Tr Key=Capes.OfficialDescription}" TextWrapping="Wrap" />
+                    <TextBlock Classes="caption" Text="{loc:Tr Key=Capes.NoOfficial}"
+                               IsVisible="{Binding HasNoOfficialCapes}" FontStyle="Italic" />
+                    <ListBox ItemsSource="{Binding OfficialCapes}"
+                             SelectedItem="{Binding SelectedOfficialCape}"
+                             Background="Transparent" BorderThickness="0">
+                      <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <WrapPanel />
+                        </ItemsPanelTemplate>
+                      </ListBox.ItemsPanel>
+                      <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:CapeChoiceViewModel">
+                          <Border Classes="tile" Width="150" Padding="8" Margin="0,0,10,10">
+                            <StackPanel Spacing="6">
+                              <Border Width="128" Height="64" CornerRadius="0" ClipToBounds="True"
+                                      Background="{DynamicResource SurfaceSunkenBrush}"
+                                      BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                                <Image Source="{Binding Thumbnail}" Stretch="Uniform"
+                                       RenderOptions.BitmapInterpolationMode="None" />
+                              </Border>
+                              <TextBlock Text="{Binding Name}" FontSize="12" TextTrimming="CharacterEllipsis" />
+                              <TextBlock Text="{Binding Detail}" Classes="caption" FontSize="10" />
+                            </StackPanel>
+                          </Border>
+                        </DataTemplate>
+                      </ListBox.ItemTemplate>
+                    </ListBox>
+                  </StackPanel>
+                </Border>
+
+                <Border Classes="panel" Padding="14">
+                  <StackPanel Spacing="8">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Text="{loc:Tr Key=Capes.Local}" FontWeight="SemiBold" />
+                      <Button Grid.Column="1" Classes="outline small" Command="{Binding ImportCapeCommand}"
+                              Content="{loc:Tr Key=Capes.Import}" />
+                    </Grid>
+                    <TextBlock Classes="caption" Text="{loc:Tr Key=Capes.LocalDescription}" TextWrapping="Wrap" />
+                    <ListBox ItemsSource="{Binding LocalCapes}"
+                             SelectedItem="{Binding SelectedLocalCape}"
+                             Background="Transparent" BorderThickness="0">
+                      <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <WrapPanel />
+                        </ItemsPanelTemplate>
+                      </ListBox.ItemsPanel>
+                      <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:CapeChoiceViewModel">
+                          <Border Classes="tile" Width="150" Padding="8" Margin="0,0,10,10">
+                            <StackPanel Spacing="6">
+                              <Border Width="128" Height="64" CornerRadius="0" ClipToBounds="True"
+                                      Background="{DynamicResource SurfaceSunkenBrush}"
+                                      BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                                <Image Source="{Binding Thumbnail}" Stretch="Uniform"
+                                       RenderOptions.BitmapInterpolationMode="None" />
+                              </Border>
+                              <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{Binding Name}" FontSize="12" TextTrimming="CharacterEllipsis"
+                                           VerticalAlignment="Center" />
+                                <Button Grid.Column="1" Classes="iconButton" Width="22" Height="22"
+                                        IsVisible="{Binding CanDelete}"
+                                        Command="{Binding $parent[Window].((vm:SkinEditorViewModel)DataContext).DeleteCapeCommand}"
+                                        CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Key=Common.Delete}">
+                                  <PathIcon Data="{StaticResource IconTrash}" Width="10" Height="10" />
+                                </Button>
+                              </Grid>
+                              <TextBlock Text="{Binding Detail}" Classes="caption" FontSize="10" />
+                            </StackPanel>
+                          </Border>
+                        </DataTemplate>
+                      </ListBox.ItemTemplate>
+                    </ListBox>
+                  </StackPanel>
+                </Border>
+
+                <StackPanel Orientation="Horizontal" Spacing="10">
+                  <CheckBox IsChecked="{Binding ShowCape}" Content="{loc:Tr Key=Capes.ShowInPreview}" />
+                  <Button Classes="outline small" Command="{Binding UseCurrentSkinCommand}"
+                          Content="{loc:Tr Key=Skins.UseCurrent}" />
+                </StackPanel>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+        </TabControl>
+      </Border>
+    </Grid>
+
+    <Border Grid.Row="2" Background="{DynamicResource TitleBarBrush}"
+            BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,1,0,0" Padding="20,8">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <ProgressBar IsIndeterminate="True" Width="64" Height="3"
+                       IsVisible="{Binding IsBusy}" VerticalAlignment="Center" />
+          <TextBlock Classes="caption" Text="{Binding StatusMessage}" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+        <Button Grid.Column="1" Classes="outline small" Click="CloseButton_Click"
+                Content="{loc:Tr Key=Common.Close}" />
+      </Grid>
+    </Border>
+  </Grid>
+  </Border>
+</Window>

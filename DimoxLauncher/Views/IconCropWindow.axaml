@@ -1,0 +1,83 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:DimoxLauncher.Controls"
+        xmlns:loc="using:DimoxLauncher.Localization"
+        x:Class="DimoxLauncher.Views.IconCropWindow"
+        Width="520" Height="676"
+        CanResize="False" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaChromeHints="NoChrome"
+        ExtendClientAreaTitleBarHeightHint="40"
+        Background="{DynamicResource SurfaceBrush}"
+        Title="{loc:Tr Key=Crop.WindowTitle}">
+  <Border BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1">
+  <Grid RowDefinitions="40,*,Auto">
+    <Border Grid.Row="0" Background="{DynamicResource TitleBarBrush}" PointerPressed="TitleBar_PointerPressed"
+            BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,2">
+      <Grid ColumnDefinitions="*,Auto" Margin="16,0,4,0">
+        <StackPanel Orientation="Horizontal" Spacing="9" VerticalAlignment="Center">
+          <PathIcon Data="{StaticResource IconUpload}" Width="14" Height="14" Foreground="{DynamicResource AccentBrush}" />
+          <TextBlock Classes="pixel" FontSize="9" Text="{loc:Tr Key=Crop.Header}" Foreground="{DynamicResource TextMutedBrush}" />
+        </StackPanel>
+        <Button Grid.Column="1" Classes="chrome" Click="CloseButton_Click" ToolTip.Tip="{loc:Tr Key=Common.Close}">
+          <PathIcon Data="{StaticResource IconClose}" Width="10" Height="10" />
+        </Button>
+      </Grid>
+    </Border>
+
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+      <StackPanel Margin="26,20,26,16" Spacing="16">
+        <StackPanel Spacing="4">
+          <TextBlock Classes="h2" Text="{loc:Tr Key=Crop.Title}" />
+          <TextBlock Classes="muted" TextWrapping="Wrap"
+                     Text="{loc:Tr Key=Crop.Body}" />
+        </StackPanel>
+
+        <Border Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource BorderStrongBrush}"
+                BorderThickness="2" CornerRadius="0" Padding="14">
+          <controls:IconCropView x:Name="CropView" Width="300" Height="300" HorizontalAlignment="Center"
+                                 PointerPressed="CropView_PointerPressed"
+                                 PointerMoved="CropView_PointerMoved"
+                                 PointerReleased="CropView_PointerReleased"
+                                 PointerWheelChanged="CropView_PointerWheelChanged" />
+        </Border>
+
+        <Grid ColumnDefinitions="Auto,*,Auto">
+          <TextBlock Classes="label" Text="{loc:Tr Key=Crop.Source}" VerticalAlignment="Center" />
+          <TextBlock x:Name="SourceText" Grid.Column="1" Classes="caption" Margin="10,0,0,0"
+                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+          <TextBlock x:Name="DimensionsText" Grid.Column="2" Classes="caption" />
+        </Grid>
+
+        <StackPanel Spacing="6">
+          <Grid ColumnDefinitions="Auto,*,Auto">
+            <TextBlock Classes="label" Text="{loc:Tr Key=Crop.Zoom}" VerticalAlignment="Center" />
+            <Slider x:Name="ZoomSlider" Grid.Column="1" Margin="14,0,14,0" Minimum="1" Maximum="4"
+                    Value="1" TickFrequency="0.05" ValueChanged="ZoomSlider_ValueChanged" />
+            <TextBlock x:Name="ZoomText" Grid.Column="2" Classes="mono" Text="1.00×" VerticalAlignment="Center"
+                       MinWidth="48" TextAlignment="Right" />
+          </Grid>
+          <TextBlock Classes="caption" Text="{loc:Tr Key=Crop.Tip}" />
+        </StackPanel>
+
+        <Border x:Name="ErrorPanel" Classes="panel" Padding="10" IsVisible="False"
+                Background="{DynamicResource DangerSoftBrush}" BorderBrush="{DynamicResource DangerBrush}">
+          <TextBlock x:Name="ErrorText" Classes="errorText" />
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+
+    <Border Grid.Row="2" Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource DividerBrush}"
+            BorderThickness="0,1,0,0" Padding="22,14">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+        <Button Classes="ghost small" Content="{loc:Tr Key=Crop.Reset}" Click="ResetButton_Click" />
+        <TextBlock Grid.Column="1" Classes="caption" VerticalAlignment="Center" Margin="14,0,0,0"
+                   Text="{loc:Tr Key=Crop.Formats}" />
+        <Button Grid.Column="2" Classes="outline" Content="{loc:Tr Key=Crop.Cancel}" Click="CloseButton_Click" Margin="0,0,10,0" />
+        <Button x:Name="UseButton" Grid.Column="3" Classes="primary" Content="{loc:Tr Key=Crop.Use}" Click="UseButton_Click" />
+      </Grid>
+    </Border>
+  </Grid>
+  </Border>
+</Window>

@@ -1,0 +1,273 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DimoxLauncher.ViewModels"
+             xmlns:controls="using:DimoxLauncher.Controls"
+             xmlns:conv="using:DimoxLauncher.Converters"
+             xmlns:loc="using:DimoxLauncher.Localization"
+             x:Class="DimoxLauncher.Views.HomeView"
+             x:DataType="vm:HomeViewModel">
+  <Grid RowDefinitions="Auto,*" RowSpacing="14">
+
+    <!-- ── Sign-in success ───────────────────────────────────────────── -->
+    <Border Grid.Row="0" Classes="card" Padding="18,16" MinHeight="88" IsVisible="{Binding ShowSignInSuccess}"
+            BorderBrush="{DynamicResource SuccessBrush}" Background="{DynamicResource SuccessSoftBrush}">
+      <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="14" RowSpacing="4">
+        <Border Grid.RowSpan="2" Width="42" Height="42" CornerRadius="0" VerticalAlignment="Center"
+                Background="{DynamicResource SuccessBrush}">
+          <PathIcon Data="{StaticResource IconCheck}" Width="21" Height="21"
+                    Foreground="{DynamicResource TextOnAccentBrush}" />
+        </Border>
+        <StackPanel Grid.Column="1" Grid.Row="0" Orientation="Horizontal" Spacing="8">
+          <TextBlock Classes="h3" FontSize="16" Text="{Binding SuccessTitle}" />
+          <Border Classes="chip" Padding="6,1" BorderBrush="{DynamicResource SuccessBrush}">
+            <TextBlock Text="{Binding SuccessReadyLabel}" FontSize="8" FontWeight="Bold"
+                       Foreground="{DynamicResource SuccessBrush}" />
+          </Border>
+        </StackPanel>
+        <TextBlock Grid.Column="1" Grid.Row="1" Classes="caption" Text="{Binding SuccessBody}"
+                   TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" />
+        <Button Grid.Column="2" Grid.RowSpan="2" Classes="outline small" VerticalAlignment="Center"
+                Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenAccountsCommand}"
+                Content="{loc:Tr Key=Home.Success.Profile}" />
+      </Grid>
+    </Border>
+
+    <Grid Grid.Row="1" ColumnDefinitions="330,*" ColumnSpacing="18">
+
+      <!-- ── Account + 3D skin panel ─────────────────────────────────── -->
+      <Border Grid.Column="0" Classes="card" Padding="16">
+        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
+
+          <StackPanel Spacing="2">
+            <Grid ColumnDefinitions="*,Auto">
+              <StackPanel Spacing="2">
+                <TextBlock Classes="label" Text="{loc:Tr Key=Home.YourProfile}" />
+                <TextBlock Text="{Binding AccountName}" FontWeight="SemiBold" FontSize="14"
+                           TextTrimming="CharacterEllipsis" IsVisible="{Binding !ShowGuestPrompt}" />
+                <TextBlock Text="{Binding GuestTitle}" FontWeight="SemiBold" FontSize="14"
+                           TextTrimming="CharacterEllipsis" IsVisible="{Binding ShowGuestPrompt}" />
+                <TextBlock Classes="caption" Text="{Binding AccountTypeLabel}"
+                           IsVisible="{Binding !ShowGuestPrompt}" />
+              </StackPanel>
+              <Border Grid.Column="1" Classes="chip" Classes.accent="{Binding ShowSignInSuccess}"
+                      VerticalAlignment="Top">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <Rectangle Width="6" Height="6" VerticalAlignment="Center"
+                             Fill="{DynamicResource SuccessBrush}" IsVisible="{Binding ShowSignInSuccess}" />
+                  <Rectangle Width="6" Height="6" VerticalAlignment="Center"
+                             Fill="{DynamicResource WarningBrush}" IsVisible="{Binding !ShowSignInSuccess}" />
+                  <TextBlock Text="{Binding ProfileChipLabel}" FontSize="9" Classes="pixel" />
+                </StackPanel>
+              </Border>
+            </Grid>
+            <TextBlock Classes="caption" FontSize="10" Text="{Binding AccountUuid}"
+                       TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding AccountUuid}"
+                       IsVisible="{Binding HasAccountUuid}" />
+          </StackPanel>
+
+          <Border Grid.Row="1" Classes="skinViewport" Background="{DynamicResource HeroGradientBrush}"
+                  ClipToBounds="True" MinHeight="400">
+            <Grid>
+              <Border Background="{DynamicResource PixelBackdropGridBrush}" IsHitTestVisible="False" />
+              <controls:SkinPreviewControl SkinBytes="{Binding SkinBytes}"
+                                           CapeBytes="{Binding CapeBytes}"
+                                           SkinModel="{Binding PreviewModel}"
+                                           ShowCape="{Binding ShowCape}" />
+              <ProgressBar IsIndeterminate="True" Width="120" Height="3" VerticalAlignment="Center"
+                           HorizontalAlignment="Center" IsVisible="{Binding IsLoadingSkin}" />
+              <Border HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,12"
+                      Classes="chip" Background="{DynamicResource ScrimSoftBrush}" IsHitTestVisible="False">
+                <TextBlock Text="{loc:Tr Key=Home.Skin.DragHint}" FontSize="10"
+                           Foreground="{DynamicResource TextSecondaryBrush}" />
+              </Border>
+              <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="12"
+                      Classes="chip" Background="{DynamicResource ScrimSoftBrush}"
+                      IsVisible="{Binding IsFallbackSkin}" IsHitTestVisible="False">
+                <TextBlock Text="{loc:Tr Key=Home.Skin.Fallback}" FontSize="9"
+                           Foreground="{DynamicResource TextSecondaryBrush}" />
+              </Border>
+            </Grid>
+          </Border>
+
+          <StackPanel Grid.Row="2" Spacing="10">
+            <TextBlock Text="{Binding SkinLabel}" Classes="caption" TextTrimming="CharacterEllipsis" />
+
+            <!-- Before sign-in: the launcher shows the bundled base skin and invites a login. -->
+            <Button Classes="primary wide playButton" Height="44" IsVisible="{Binding ShowGuestPrompt}"
+                    Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenAccountsCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="9">
+                <PathIcon Data="{StaticResource IconUser}" Width="16" Height="16" />
+                <TextBlock Text="{Binding GuestSignInLabel}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+
+            <Button Classes="primary wide playButton" Height="44" Command="{Binding OpenSkinEditorCommand}"
+                    IsEnabled="{Binding CanUseSkin}" IsVisible="{Binding !ShowGuestPrompt}">
+              <StackPanel Orientation="Horizontal" Spacing="9">
+                <PathIcon Data="{StaticResource IconShirt}" Width="16" Height="16" />
+                <TextBlock Text="{Binding SkinButtonLabel}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+
+            <Button Classes="outline wide" Height="38" Command="{Binding OpenLobbyCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="9">
+                <PathIcon Data="{StaticResource IconUsers}" Width="15" Height="15" />
+                <TextBlock Text="{Binding LibraryButtonLabel}" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+
+            <Border Classes="panel" Padding="12" IsVisible="{Binding ShowAccountReady}">
+              <StackPanel Spacing="4">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <PathIcon Data="{StaticResource IconShield}" Width="13" Height="13"
+                            Foreground="{DynamicResource SuccessBrush}" />
+                  <TextBlock Text="{loc:Tr Key=Home.Account.ReadyTitle}" FontWeight="SemiBold" FontSize="12" />
+                </StackPanel>
+                <TextBlock Classes="caption" Text="{Binding AccountHint}" TextWrapping="Wrap" />
+              </StackPanel>
+            </Border>
+
+            <Border Classes="panel" Padding="12" IsVisible="{Binding !ShowAccountReady}">
+              <StackPanel Spacing="8">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <PathIcon Data="{StaticResource IconUser}" Width="13" Height="13"
+                            Foreground="{DynamicResource WarningBrush}" />
+                  <TextBlock Text="{loc:Tr Key=Home.Account.NeedTitle}" FontWeight="SemiBold" FontSize="12" />
+                </StackPanel>
+                <TextBlock Classes="caption" Text="{Binding AccountHint}" TextWrapping="Wrap" />
+                <TextBlock Classes="caption" Text="{Binding GuestBody}" TextWrapping="Wrap"
+                           IsVisible="{Binding ShowGuestPrompt}" />
+                <Button Classes="outline small" HorizontalAlignment="Left"
+                        Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenAccountsCommand}"
+                        Content="{loc:Tr Key=Home.Account.OpenAccounts}" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- ── Installations ─────────────────────────────────────────────── -->
+      <Border Grid.Column="1" Classes="card" Padding="20">
+        <Grid RowDefinitions="Auto,*" RowSpacing="16">
+
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <StackPanel Spacing="4">
+              <TextBlock Classes="label" Text="{loc:Tr Key=Home.Installations.Eyebrow}" />
+              <TextBlock Classes="h2" FontSize="22" Text="{loc:Tr Key=Home.Installations.Title}" />
+              <TextBlock Classes="muted" Text="{loc:Tr Key=Home.Installations.Subtitle}" TextWrapping="Wrap" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+              <Button Classes="outline small"
+                      Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenInstallationsCommand}"
+                      Content="{loc:Tr Key=Home.Installations.All}" />
+              <Button Classes="primary small" Command="{Binding CreateInstallationCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <PathIcon Data="{StaticResource IconPlus}" Width="12" Height="12" />
+                  <TextBlock Text="{loc:Tr Key=Home.Installations.Create}" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+          </Grid>
+
+          <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <Grid>
+              <ItemsControl ItemsSource="{Binding Cards}" IsVisible="{Binding HasCards}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate>
+                    <WrapPanel />
+                  </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:InstallationCardViewModel">
+                    <Border Classes="installationCard" Width="300" Margin="0,0,14,14" Padding="14">
+                      <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="12">
+
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                          <Border Width="56" Height="56" CornerRadius="0" ClipToBounds="True"
+                                  Background="{DynamicResource SurfaceSunkenBrush}"
+                                  BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="2">
+                            <controls:InstallationIcon IconKey="{Binding IconKey}"
+                                                       CustomIconPath="{Binding CustomIconPath}" />
+                          </Border>
+                          <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock Classes="caption" Text="{Binding VersionLabel}"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock Classes="caption" Text="{Binding LastPlayedLabel}" FontSize="10" />
+                          </StackPanel>
+                        </Grid>
+
+                        <Grid Grid.Row="1" ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                          <Border Classes="chip" Padding="7,3">
+                            <TextBlock Text="{Binding LoaderLabel}" FontSize="10" />
+                          </Border>
+                          <TextBlock Grid.Column="1" Text="{Binding StatusDetail}" Classes="caption"
+                                     FontSize="10" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                        </Grid>
+
+                        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                          <Button Classes="primary cardAction" Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).PrimaryActionCommand}"
+                                  CommandParameter="{Binding}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                              <PathIcon Data="{Binding PrimaryActionIcon, Converter={x:Static conv:GeometryResourceConverter.Instance}}"
+                                        Width="13" Height="13" />
+                              <TextBlock Text="{Binding PrimaryActionLabel}" VerticalAlignment="Center" />
+                            </StackPanel>
+                          </Button>
+                          <Button Grid.Column="1" Classes="outline cardAction" Padding="10,0"
+                                  Command="{Binding $parent[UserControl].((vm:HomeViewModel)DataContext).EditInstallationCommand}"
+                                  CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Key=Home.Card.Settings}">
+                            <PathIcon Data="{StaticResource IconSliders}" Width="14" Height="14" />
+                          </Button>
+                        </Grid>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+
+              <Border Classes="panel" Padding="32" IsVisible="{Binding !HasCards}">
+                <StackPanel Spacing="12" HorizontalAlignment="Center" VerticalAlignment="Center">
+                  <Border Width="72" Height="72" CornerRadius="0" Background="{DynamicResource AccentSoftBrush}"
+                          BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2"
+                          HorizontalAlignment="Center">
+                    <PathIcon Data="{StaticResource IconCube}" Width="36" Height="36"
+                              Foreground="{DynamicResource AccentBrush}" />
+                  </Border>
+                  <TextBlock Classes="h2" FontSize="19" Text="{loc:Tr Key=Home.Empty.Title}"
+                             HorizontalAlignment="Center" />
+                  <TextBlock Classes="muted" Text="{loc:Tr Key=Home.Empty.Body}" TextWrapping="Wrap"
+                             MaxWidth="460" TextAlignment="Center" />
+                  <WrapPanel HorizontalAlignment="Center" Orientation="Horizontal">
+                    <Button Classes="primary" Margin="5"
+                            Command="{Binding CreateInstallationCommand}">
+                      <StackPanel Orientation="Horizontal" Spacing="7">
+                        <PathIcon Data="{StaticResource IconPlus}" Width="14" Height="14" />
+                        <TextBlock Text="{loc:Tr Key=Home.Empty.Create}" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                    <Button Classes="outline" Margin="5"
+                            Command="{Binding ImportDimoxCommand}">
+                      <StackPanel Orientation="Horizontal" Spacing="7">
+                        <PathIcon Data="{StaticResource IconUpload}" Width="14" Height="14" />
+                        <TextBlock Text="{loc:Tr Key=Home.Empty.ImportDimox}" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                    <Button Classes="outline" Margin="5"
+                            Command="{Binding ImportModpackCommand}">
+                      <StackPanel Orientation="Horizontal" Spacing="7">
+                        <PathIcon Data="{StaticResource IconPackage}" Width="14" Height="14" />
+                        <TextBlock Text="{loc:Tr Key=Home.Empty.ImportModrinth}" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                  </WrapPanel>
+                </StackPanel>
+              </Border>
+            </Grid>
+          </ScrollViewer>
+        </Grid>
+      </Border>
+    </Grid>
+  </Grid>
+</UserControl>

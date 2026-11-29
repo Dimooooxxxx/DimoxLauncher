@@ -1,0 +1,299 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DimoxLauncher.ViewModels"
+             xmlns:controls="using:DimoxLauncher.Controls"
+             xmlns:conv="using:DimoxLauncher.Converters"
+             xmlns:loc="using:DimoxLauncher.Localization"
+             x:Class="DimoxLauncher.Views.InstallationsView"
+             x:DataType="vm:InstallationsViewModel">
+  <Grid RowDefinitions="Auto,Auto,*">
+
+    <!-- Toolbar -->
+    <Border Grid.Row="0" Classes="card" Padding="16,14">
+      <Grid RowDefinitions="Auto,Auto" RowSpacing="12">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+            <Grid Width="320" VerticalAlignment="Center">
+              <TextBox Classes="search" Text="{Binding SearchText}" Watermark="{loc:Tr Key=Installations.Search}" />
+              <PathIcon Data="{StaticResource IconSearch}" Width="14" Height="14" Margin="12,0,0,0"
+                        HorizontalAlignment="Left" VerticalAlignment="Center" IsHitTestVisible="False"
+                        Foreground="{DynamicResource TextMutedBrush}" />
+            </Grid>
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+              <Border Classes="chip">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Rectangle Width="6" Height="6" Fill="{DynamicResource SuccessBrush}" VerticalAlignment="Center" />
+                  <TextBlock Classes="caption" Text="{Binding ReadyLabel}" />
+                </StackPanel>
+              </Border>
+              <Border Classes="chip" IsVisible="{Binding HasSetup}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <Rectangle Width="6" Height="6" Fill="{DynamicResource WarningBrush}" VerticalAlignment="Center" />
+                  <TextBlock Classes="caption" Text="{Binding SetupLabel}" />
+                </StackPanel>
+              </Border>
+            </StackPanel>
+          </Grid>
+
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Button Classes="outline small" Command="{Binding ImportModpackCommand}" ToolTip.Tip="{loc:Tr Key=Installations.ImportModrinth}">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <PathIcon Data="{StaticResource IconPackage}" Width="14" Height="14" />
+                <TextBlock Text="Modrinth" FontSize="12" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Classes="outline small" Command="{Binding ImportCommand}" ToolTip.Tip="{loc:Tr Key=Installations.ImportTip}">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <PathIcon Data="{StaticResource IconUpload}" Width="14" Height="14" />
+                <TextBlock Text="{loc:Tr Key=Common.Import}" FontSize="12" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Classes="iconButton" Command="{Binding RefreshCommand}" ToolTip.Tip="{loc:Tr Key=Installations.RefreshTip}">
+              <PathIcon Data="{StaticResource IconRefresh}" Width="15" Height="15" />
+            </Button>
+            <Button Classes="primary small" Command="{Binding NewInstallationCommand}" Padding="14,7">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <PathIcon Data="{StaticResource IconPlus}" Width="14" Height="14" />
+                <TextBlock Text="{loc:Tr Key=Installations.New}" FontSize="12" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <Button Classes="filter" Classes.active="{Binding IsAllFilter}" Content="{loc:Tr Key=Installations.All}"
+                    Command="{Binding SetFilterCommand}" CommandParameter="all" />
+            <Button Classes="filter" Classes.active="{Binding IsReadyFilter}" Content="{loc:Tr Key=Installations.Ready}"
+                    Command="{Binding SetFilterCommand}" CommandParameter="ready" />
+            <Button Classes="filter" Classes.active="{Binding IsSetupFilter}" Content="{loc:Tr Key=Installations.NeedsSetup}"
+                    Command="{Binding SetFilterCommand}" CommandParameter="setup" />
+            <Button Classes="filter" Classes.active="{Binding IsModdedFilter}" Content="{loc:Tr Key=Installations.Modded}"
+                    Command="{Binding SetFilterCommand}" CommandParameter="modded" />
+          </StackPanel>
+          <TextBlock Grid.Column="1" Classes="caption" Text="{Binding VisibleSummary}" VerticalAlignment="Center" />
+        </Grid>
+      </Grid>
+    </Border>
+
+    <!-- Active work -->
+    <Border Grid.Row="1" Classes="card" Margin="0,12,0,0" Padding="14" IsVisible="{Binding IsWorking}"
+            BorderBrush="{DynamicResource AccentBrush}" Background="{DynamicResource AccentSoftBrush}">
+      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+        <Border Width="38" Height="38" CornerRadius="0" Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2">
+          <PathIcon Data="{StaticResource IconDownload}" Width="18" Height="18"
+                    Foreground="{DynamicResource AccentBrush}" />
+        </Border>
+        <StackPanel Grid.Column="1" Spacing="5" VerticalAlignment="Center">
+          <TextBlock Text="{Binding WorkTitle}" FontWeight="SemiBold" FontSize="13" />
+          <TextBlock Text="{Binding WorkMessage}" Classes="caption" TextTrimming="CharacterEllipsis" />
+          <ProgressBar IsIndeterminate="True" Height="3" Margin="0,2,0,0" />
+        </StackPanel>
+        <Button Grid.Column="2" Classes="outline small" Content="{loc:Tr Key=Common.Cancel}"
+                Command="{Binding CancelWorkCommand}" IsVisible="{Binding CanCancelWork}"
+                VerticalAlignment="Center" />
+      </Grid>
+    </Border>
+
+    <!-- Cards + empty states -->
+    <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                  Margin="0,14,0,0">
+      <StackPanel>
+        <ItemsControl ItemsSource="{Binding VisibleCards}" IsVisible="{Binding HasVisibleCards}">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <WrapPanel Orientation="Horizontal" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:InstallationCardViewModel">
+              <Border Classes="installationCard" Classes.selected="{Binding IsSelected}"
+                      Width="356" Margin="0,0,14,14">
+                <Grid RowDefinitions="3,Auto,Auto">
+                  <Border Grid.Row="0" Height="3"
+                          Background="{Binding Loader, Converter={x:Static conv:LoaderToBrushConverter.Instance}}" />
+
+                  <Grid Grid.Row="1" Margin="15,13,15,11" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                    <Border Width="62" Height="62" CornerRadius="0" Background="{DynamicResource SurfaceSunkenBrush}"
+                            BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="2">
+                      <controls:InstallationIcon Width="50" Height="50" HorizontalAlignment="Center"
+                                                 VerticalAlignment="Center"
+                                                 IconKey="{Binding IconKey}" CustomIconPath="{Binding CustomIconPath}" />
+                    </Border>
+
+                    <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="14"
+                                 TextTrimming="CharacterEllipsis" />
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <TextBlock Text="{Binding MinecraftVersion}" FontSize="11" Classes="muted" VerticalAlignment="Center" />
+                        <Border Classes="chip" Padding="6,1">
+                          <StackPanel Orientation="Horizontal" Spacing="5">
+                            <Rectangle Width="5" Height="5" VerticalAlignment="Center"
+                                       Fill="{Binding Loader, Converter={x:Static conv:LoaderToBrushConverter.Instance}}" />
+                            <TextBlock Text="{Binding LoaderLabel}" FontSize="9" />
+                          </StackPanel>
+                        </Border>
+                        <Border Classes="chip" Padding="6,1" IsVisible="{Binding IsModded}">
+                          <TextBlock Text="{Binding MemoryLabel}" FontSize="9" />
+                        </Border>
+                      </StackPanel>
+                      <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,2,0,0">
+                        <Rectangle Width="6" Height="6" VerticalAlignment="Center"
+                                   Fill="{Binding IsInstalled, Converter={x:Static conv:InstalledStatusBrushConverter.Instance}}" />
+                        <TextBlock Text="{Binding StatusLabel}" FontSize="10" Classes="muted"
+                                   TextTrimming="CharacterEllipsis" MaxWidth="170" />
+                        <TextBlock Text="·" FontSize="10" Classes="faint" />
+                        <TextBlock Text="{Binding LastPlayedLabel}" FontSize="10" Classes="faint" />
+                      </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Grid.Column="2" Spacing="6" VerticalAlignment="Top">
+                      <Border Width="22" Height="22" CornerRadius="0" Background="{DynamicResource AccentSoftBrush}"
+                              BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2"
+                              IsVisible="{Binding IsSelected}" ToolTip.Tip="{loc:Tr Key=Installations.SelectedTip}">
+                        <PathIcon Data="{StaticResource IconCheck}" Width="10" Height="10"
+                                  Foreground="{DynamicResource AccentBrush}" />
+                      </Border>
+                      <Border Classes="chip warn" Padding="5,1" IsVisible="{Binding ShowInstallBadge}">
+                        <TextBlock Text="{loc:Tr Key=Installations.SetupBadge}" FontSize="8" FontWeight="SemiBold"
+                                   Foreground="{DynamicResource WarningBrush}" />
+                      </Border>
+                    </StackPanel>
+                  </Grid>
+
+                  <StackPanel Grid.Row="2" Margin="15,0,15,13" Spacing="9">
+                    <StackPanel IsVisible="{Binding IsBusy}" Spacing="5">
+                      <TextBlock Text="{Binding BusyMessage}" Classes="caption" TextTrimming="CharacterEllipsis" />
+                      <ProgressBar IsIndeterminate="True" Height="3" />
+                    </StackPanel>
+
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                      <Button Classes="cardAction" Classes.primary="{Binding !IsRunning}"
+                              Classes.dangerSolid="{Binding IsRunning}"
+                              Command="{Binding $parent[UserControl].((vm:InstallationsViewModel)DataContext).PrimaryActionCommand}"
+                              CommandParameter="{Binding}" IsEnabled="{Binding !IsBusy}" MinWidth="94">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                          <PathIcon Width="12" Height="12"
+                                    Data="{Binding PrimaryActionIcon, Converter={x:Static conv:GeometryResourceConverter.Instance}}" />
+                          <TextBlock Text="{Binding PrimaryActionLabel}" FontSize="12" />
+                        </StackPanel>
+                      </Button>
+
+                      <TextBlock Grid.Column="1" Text="{Binding StatusDetail}" Classes="caption"
+                                 VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="2,0,0,0" />
+
+                      <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="1">
+                        <Button Classes="iconButton" Width="29" Height="29" ToolTip.Tip="{loc:Tr Key=Installations.Button.Verify}"
+                                IsVisible="{Binding IsInstalled}"
+                                Command="{Binding $parent[UserControl].((vm:InstallationsViewModel)DataContext).RepairCommand}"
+                                CommandParameter="{Binding}">
+                          <PathIcon Data="{StaticResource IconRefresh}" Width="13" Height="13" />
+                        </Button>
+                        <Button Classes="iconButton" Width="29" Height="29" ToolTip.Tip="{loc:Tr Key=Installations.Button.Duplicate}"
+                                Command="{Binding $parent[UserControl].((vm:InstallationsViewModel)DataContext).DuplicateCommand}"
+                                CommandParameter="{Binding}">
+                          <PathIcon Data="{StaticResource IconCopy}" Width="13" Height="13" />
+                        </Button>
+                        <Button Classes="iconButton" Width="29" Height="29" ToolTip.Tip="{loc:Tr Key=Installations.Button.Export}"
+                                Command="{Binding $parent[UserControl].((vm:InstallationsViewModel)DataContext).ExportCommand}"
+                                CommandParameter="{Binding}">
+                          <PathIcon Data="{StaticResource IconPackage}" Width="13" Height="13" />
+                        </Button>
+                        <Button Classes="iconButton" Width="29" Height="29" ToolTip.Tip="{loc:Tr Key=Installations.Button.OpenFolder}"
+                                Command="{Binding $parent[UserControl].((vm:InstallationsViewModel)DataContext).OpenFolderCommand}"
+                                CommandParameter="{Binding}">
+                          <PathIcon Data="{StaticResource IconFolder}" Width="13" Height="13" />
+                        </Button>
+                        <Button Classes="iconButton" Width="29" Height="29" ToolTip.Tip="{loc:Tr Key=Installations.Button.Edit}"
+                                Command="{Binding $parent[UserControl].((vm:InstallationsViewModel)DataContext).EditCommand}"
+                                CommandParameter="{Binding}">
+                          <PathIcon Data="{StaticResource IconEdit}" Width="13" Height="13" />
+                        </Button>
+                        <Button Classes="iconButton dangerIcon" Width="29" Height="29" ToolTip.Tip="{loc:Tr Key=Installations.Button.Delete}"
+                                Command="{Binding $parent[UserControl].((vm:InstallationsViewModel)DataContext).DeleteCommand}"
+                                CommandParameter="{Binding}">
+                          <PathIcon Data="{StaticResource IconTrash}" Width="13" Height="13" />
+                        </Button>
+                      </StackPanel>
+                    </Grid>
+                  </StackPanel>
+                </Grid>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <!-- First-run empty state -->
+        <Border Classes="card" IsVisible="{Binding HasNoInstallations}" Padding="38" MaxWidth="680"
+                Margin="0,10,0,0" HorizontalAlignment="Center" Background="{DynamicResource HeroGradientBrush}">
+          <StackPanel Spacing="16" HorizontalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="4" HorizontalAlignment="Center">
+              <controls:InstallationIcon Width="74" Height="74" IconKey="grass" Opacity="0.95" />
+              <controls:InstallationIcon Width="90" Height="90" IconKey="diamond" Margin="4,0" />
+              <controls:InstallationIcon Width="74" Height="74" IconKey="nether" Opacity="0.95" />
+            </StackPanel>
+            <StackPanel Spacing="6" HorizontalAlignment="Center">
+              <TextBlock Classes="pixel" FontSize="10" Text="{loc:Tr Key=Installations.FirstWorld}" HorizontalAlignment="Center"
+                         Foreground="{DynamicResource AccentBrush}" />
+              <TextBlock Classes="h2" Text="{loc:Tr Key=Installations.BuildTitle}" HorizontalAlignment="Center" />
+              <TextBlock Classes="muted" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="470"
+                         Text="{loc:Tr Key=Installations.BuildBody}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
+              <Button Classes="primary" Command="{Binding NewInstallationCommand}" Padding="18,10">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <PathIcon Data="{StaticResource IconPlus}" Width="15" Height="15" />
+                  <TextBlock Text="{loc:Tr Key=Installations.Create}" FontWeight="Bold" FontSize="12" />
+                </StackPanel>
+              </Button>
+              <Button Classes="outline" Command="{Binding ImportCommand}" Padding="18,10">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <PathIcon Data="{StaticResource IconUpload}" Width="14" Height="14" />
+                  <TextBlock Text="{loc:Tr Key=Installations.ImportDimox}" FontSize="12" />
+                </StackPanel>
+              </Button>
+              <Button Classes="outline" Command="{Binding ImportModpackCommand}" Padding="18,10">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <PathIcon Data="{StaticResource IconPackage}" Width="14" Height="14" />
+                  <TextBlock Text="{loc:Tr Key=Installations.ImportModrinth}" FontSize="12" />
+                </StackPanel>
+              </Button>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="14" HorizontalAlignment="Center">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <PathIcon Data="{StaticResource IconShield}" Width="12" Height="12" Foreground="{DynamicResource SuccessBrush}" />
+                <TextBlock Classes="caption" Text="{loc:Tr Key=Installations.ShaVerified}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <PathIcon Data="{StaticResource IconFolder}" Width="12" Height="12" Foreground="{DynamicResource InfoBrush}" />
+                <TextBlock Classes="caption" Text="{loc:Tr Key=Installations.Isolated}" />
+              </StackPanel>
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <PathIcon Data="{StaticResource IconPuzzle}" Width="12" Height="12" Foreground="{DynamicResource AmethystBrush}" />
+                <TextBlock Classes="caption" Text="{loc:Tr Key=Installations.Loaders}" />
+              </StackPanel>
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <!-- No search results -->
+        <Border Classes="card" IsVisible="{Binding HasNoMatches}" Padding="38" MaxWidth="560"
+                Margin="0,10,0,0" HorizontalAlignment="Center">
+          <StackPanel Spacing="12" HorizontalAlignment="Center">
+            <Border Width="58" Height="58" CornerRadius="0" Background="{DynamicResource SurfaceSunkenBrush}"
+                    BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="2">
+              <PathIcon Data="{StaticResource IconSearch}" Width="26" Height="26"
+                        Foreground="{DynamicResource TextMutedBrush}" />
+            </Border>
+            <TextBlock Classes="h3" Text="{loc:Tr Key=Installations.EmptyTitle}" HorizontalAlignment="Center" />
+            <TextBlock Classes="muted" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="380"
+                       Text="{loc:Tr Key=Installations.EmptyBody}" />
+            <Button Classes="outline" Content="{loc:Tr Key=Installations.ClearFilters}" Command="{Binding ClearFiltersCommand}"
+                    HorizontalAlignment="Center" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </ScrollViewer>
+  </Grid>
+</UserControl>

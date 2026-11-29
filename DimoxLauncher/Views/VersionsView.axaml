@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DimoxLauncher.ViewModels"
+             xmlns:loc="using:DimoxLauncher.Localization"
+             x:Class="DimoxLauncher.Views.VersionsView"
+             x:DataType="vm:VersionsViewModel">
+  <ScrollViewer>
+    <StackPanel Spacing="18">
+      <Border Classes="card" Padding="30">
+        <StackPanel Spacing="10">
+          <TextBlock Classes="pixel" FontSize="11" Text="{loc:Tr Key=Versions.Eyebrow}"
+                     Foreground="{DynamicResource AccentBrush}" />
+          <TextBlock Classes="h2" Text="{loc:Tr Key=Versions.Title}" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" MaxWidth="620"
+                     Text="{loc:Tr Key=Versions.Body}" />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

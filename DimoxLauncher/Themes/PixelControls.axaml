@@ -1,0 +1,85 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- Crisp repeating pixel grid tile used on launcher backdrops and viewports -->
+  <DrawingBrush x:Key="PixelBackdropGridBrush"
+                TileMode="Tile"
+                DestinationRect="0,0,24,24"
+                Stretch="None">
+    <DrawingBrush.Drawing>
+      <DrawingGroup>
+        <GeometryDrawing Brush="{DynamicResource PixelGridLineBrush}">
+          <GeometryDrawing.Geometry>
+            <GeometryGroup>
+              <RectangleGeometry Rect="0,0,24,1" />
+              <RectangleGeometry Rect="0,0,1,24" />
+            </GeometryGroup>
+          </GeometryDrawing.Geometry>
+        </GeometryDrawing>
+        <GeometryDrawing Brush="{DynamicResource PixelGridDotBrush}">
+          <GeometryDrawing.Geometry>
+            <RectangleGeometry Rect="12,12,2,2" />
+          </GeometryDrawing.Geometry>
+        </GeometryDrawing>
+      </DrawingGroup>
+    </DrawingBrush.Drawing>
+  </DrawingBrush>
+
+  <!-- Base pixel-art ControlTheme for Button with tactile 3D bevel, hard shadow, and flicker-free hover lift -->
+  <ControlTheme x:Key="{x:Type Button}" TargetType="Button">
+    <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource BorderStrongBrush}" />
+    <Setter Property="BorderThickness" Value="2" />
+    <Setter Property="CornerRadius" Value="0" />
+    <Setter Property="Padding" Value="16,9" />
+    <Setter Property="FontFamily" Value="{DynamicResource PixelFont}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel Background="Transparent">
+          <Border x:Name="PART_Border"
+                  Background="{TemplateBinding Background}"
+                  BorderBrush="{TemplateBinding BorderBrush}"
+                  BorderThickness="{TemplateBinding BorderThickness}"
+                  CornerRadius="{TemplateBinding CornerRadius}"
+                  BoxShadow="3 3 0 0 #7004060A"
+                  RenderTransform="translateY(0px)">
+            <Border.Transitions>
+              <Transitions>
+                <BrushTransition Property="Background" Duration="0:0:0.11" />
+                <BrushTransition Property="BorderBrush" Duration="0:0:0.11" />
+                <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.11" />
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.11" Easing="CubicEaseOut" />
+              </Transitions>
+            </Border.Transitions>
+            <Grid>
+              <Border x:Name="PART_BevelTop"
+                      VerticalAlignment="Top"
+                      Height="2"
+                      Background="{DynamicResource PixelBevelTopBrush}"
+                      IsHitTestVisible="False" />
+              <Border x:Name="PART_BevelBottom"
+                      VerticalAlignment="Bottom"
+                      Height="2"
+                      Background="{DynamicResource PixelBevelBottomBrush}"
+                      IsHitTestVisible="False" />
+              <ContentPresenter x:Name="PART_ContentPresenter"
+                                Margin="{TemplateBinding Padding}"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
+                                RecognizesAccessKey="True" />
+            </Grid>
+          </Border>
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+  </ControlTheme>
+
+</ResourceDictionary>

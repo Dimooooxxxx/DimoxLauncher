@@ -1,0 +1,38 @@
+# Local, machine-specific configuration (Microsoft Entra client ID)
+DimoxLauncher/appsettings.Local.json
+appsettings.Local.json
+
+# Build output
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# IDE
+.vs/
+.vscode/
+.idea/
+*.swp
+*~
+
+# Test and publish output
+TestResults/
+publish/
+dist/
+*.pdb
+*.nupkg
+
+# OS metadata
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Launcher data (never committed)
+DimoxLauncher/data/
+*.db
+*.db-shm
+*.db-wal

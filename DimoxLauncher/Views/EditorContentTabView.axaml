@@ -1,0 +1,241 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DimoxLauncher.ViewModels"
+             xmlns:conv="using:DimoxLauncher.Converters"
+             xmlns:loc="using:DimoxLauncher.Localization"
+             x:Class="DimoxLauncher.Views.EditorContentTabView"
+             x:DataType="vm:EditorContentTabViewModel">
+  <UserControl.Resources>
+    <!-- Installed content row: project logo (or a pack/jar icon), name and actions. -->
+    <DataTemplate x:Key="InstalledContentTemplate" x:DataType="vm:EditorContentItemViewModel">
+      <Border Classes="interactivePanel" Padding="9,7" Margin="0,0,0,6">
+        <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" RowSpacing="4">
+          <Border Grid.RowSpan="2" Width="34" Height="34" CornerRadius="0"
+                  Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource BorderBrush}"
+                  BorderThickness="1" ClipToBounds="True" VerticalAlignment="Top">
+            <Panel>
+              <PathIcon Data="{StaticResource IconMod}" Width="16" Height="16" Opacity="0.35"
+                        HorizontalAlignment="Center" VerticalAlignment="Center"
+                        IsVisible="{Binding IsMod}" />
+              <PathIcon Data="{StaticResource IconPalette}" Width="16" Height="16" Opacity="0.35"
+                        HorizontalAlignment="Center" VerticalAlignment="Center"
+                        IsVisible="{Binding !IsMod}" />
+              <Image Source="{Binding Icon}" Stretch="UniformToFill" />
+            </Panel>
+          </Border>
+          <StackPanel Grid.Column="1" Spacing="1">
+            <TextBlock Text="{Binding Title}" FontSize="11" FontWeight="SemiBold"
+                       TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding Subtitle}" Classes="caption" FontSize="9"
+                       TextTrimming="CharacterEllipsis" />
+          </StackPanel>
+          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="2" VerticalAlignment="Top">
+            <Button Classes="tiny outline" Content="{Binding ToggleLabel}"
+                    Command="{Binding $parent[UserControl].((vm:EditorContentTabViewModel)DataContext).ToggleCommand}"
+                    CommandParameter="{Binding}" />
+            <Button Classes="tiny ghost" Content="{loc:Tr Key=Editor.Content.ChangeVersion}"
+                    IsVisible="{Binding CanUpdate}"
+                    Command="{Binding $parent[UserControl].((vm:EditorContentTabViewModel)DataContext).ToggleVersionPickerCommand}"
+                    CommandParameter="{Binding}" />
+            <Button Classes="tiny ghost" Content="{loc:Tr Key=Editor.Content.Update}"
+                    IsVisible="{Binding CanUpdate}"
+                    IsEnabled="{Binding $parent[UserControl].((vm:EditorContentTabViewModel)DataContext).CanChangeContent}"
+                    Command="{Binding $parent[UserControl].((vm:EditorContentTabViewModel)DataContext).UpdateCommand}"
+                    CommandParameter="{Binding}" />
+            <Button Classes="iconButton dangerIcon" Width="24" Height="24"
+                    Command="{Binding $parent[UserControl].((vm:EditorContentTabViewModel)DataContext).RemoveCommand}"
+                    CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Key=Common.Delete}">
+              <PathIcon Data="{StaticResource IconTrash}" Width="10" Height="10" />
+            </Button>
+          </StackPanel>
+          <Border Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Classes="chip" Padding="5,0"
+                  HorizontalAlignment="Left" IsVisible="{Binding !IsEnabled}">
+            <TextBlock Text="{loc:Tr Key=Editor.Content.Disabled}" FontSize="8" />
+          </Border>
+          <Grid Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" ColumnDefinitions="*,Auto" ColumnSpacing="6"
+                Margin="0,4,0,0" IsVisible="{Binding IsVersionPickerOpen}">
+            <ComboBox ItemsSource="{Binding AvailableVersions}"
+                      SelectedItem="{Binding SelectedVersion}"
+                      IsEnabled="{Binding !IsLoadingVersions}"
+                      MinHeight="30" Padding="8,4" FontSize="11"
+                      HorizontalAlignment="Stretch" />
+            <Button Grid.Column="1" Classes="primary tiny"
+                    Content="{loc:Tr Key=Editor.Content.ApplyVersion}"
+                    IsEnabled="{Binding $parent[UserControl].((vm:EditorContentTabViewModel)DataContext).CanChangeContent}"
+                    Command="{Binding $parent[UserControl].((vm:EditorContentTabViewModel)DataContext).ApplyVersionCommand}"
+                    CommandParameter="{Binding}" />
+          </Grid>
+        </Grid>
+      </Border>
+    </DataTemplate>
+  </UserControl.Resources>
+
+  <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="10">
+
+    <!-- Header -->
+    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" ColumnSpacing="12">
+      <StackPanel Spacing="3">
+        <TextBlock Classes="h4" Text="{Binding Title}" />
+        <TextBlock Classes="caption" Text="{Binding Description}" TextWrapping="Wrap" MaxWidth="520" />
+      </StackPanel>
+      <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
+        <Button Classes="tiny outline" Command="{Binding CheckCompatibilityCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="5">
+            <PathIcon Data="{StaticResource IconShield}" Width="11" Height="11" />
+            <TextBlock Text="{Binding CheckLabel}" FontSize="10" />
+          </StackPanel>
+        </Button>
+        <Button Classes="iconButton" Width="30" Height="30" Command="{Binding OpenContentFolderCommand}"
+                ToolTip.Tip="{loc:Tr Key=Editor.Content.OpenFolder}">
+          <PathIcon Data="{StaticResource IconFolder}" Width="13" Height="13" />
+        </Button>
+      </StackPanel>
+    </Grid>
+
+    <!-- Mods: dedicated download window. Packs and shaders: inline search. -->
+    <Border Grid.Row="1" Classes="panel" Padding="12,10" IsVisible="{Binding IsModTab}"
+            Background="{DynamicResource SurfaceSunkenBrush}">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+        <StackPanel Spacing="6" VerticalAlignment="Center">
+          <TextBlock Classes="caption" Text="{Binding ModBrowserHint}" TextWrapping="Wrap" MaxWidth="520" />
+          <StackPanel Orientation="Horizontal" Spacing="16">
+            <StackPanel Spacing="1">
+              <TextBlock Classes="label" FontSize="8" Text="{Binding GameVersionLabel}" />
+              <TextBlock Text="{Binding CurrentGameVersion}" FontSize="11" FontWeight="SemiBold"
+                         TextTrimming="CharacterEllipsis" MaxWidth="220" />
+            </StackPanel>
+            <StackPanel Spacing="1">
+              <TextBlock Classes="label" FontSize="8" Text="{Binding LoaderCaption}" />
+              <TextBlock Text="{Binding CurrentLoader}" FontSize="11" FontWeight="SemiBold" />
+            </StackPanel>
+          </StackPanel>
+        </StackPanel>
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Button Classes="outline small" Command="{Binding ImportLocalCommand}"
+                  IsEnabled="{Binding CanChangeContent}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="{StaticResource IconUpload}" Width="12" Height="12" />
+              <TextBlock Text="{Binding ImportLabel}" FontSize="11" />
+            </StackPanel>
+          </Button>
+          <Button Classes="primary small" Command="{Binding OpenBrowserCommand}"
+                  IsEnabled="{Binding CanOpenBrowser}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="{StaticResource IconDownload}" Width="12" Height="12" />
+              <TextBlock Text="{Binding OpenBrowserLabel}" FontSize="11" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- Inline search and import for resource packs and shaders -->
+    <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6"
+          IsVisible="{Binding ShowInlineBrowser}">
+      <TextBox Text="{Binding SearchText}" Watermark="{Binding SearchPlaceholder}" />
+      <Button Grid.Column="1" Classes="primary small" Command="{Binding SearchCommand}" IsEnabled="{Binding CanChangeContent}">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <PathIcon Data="{StaticResource IconSearch}" Width="12" Height="12" />
+          <TextBlock Text="{loc:Tr Key=Editor.Content.Search}" FontSize="11" />
+        </StackPanel>
+      </Button>
+      <Button Grid.Column="2" Classes="outline small" Command="{Binding ImportLocalCommand}" IsEnabled="{Binding CanChangeContent}">
+        <StackPanel Orientation="Horizontal" Spacing="6">
+          <PathIcon Data="{StaticResource IconUpload}" Width="12" Height="12" />
+          <TextBlock Text="{Binding ImportLabel}" FontSize="11" />
+        </StackPanel>
+      </Button>
+    </Grid>
+
+    <!-- Status + compatibility -->
+    <StackPanel Grid.Row="2" Spacing="6">
+      <Border Classes="panel" Padding="9,7" IsVisible="{Binding ShowVanillaWarning}"
+              Background="{DynamicResource DangerSoftBrush}" BorderBrush="{DynamicResource WarningBrush}">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+          <PathIcon Data="{StaticResource IconWarning}" Width="14" Height="14"
+                    Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Top" />
+          <TextBlock Grid.Column="1" Text="{Binding VanillaWarning}" FontSize="11" TextWrapping="Wrap" />
+        </Grid>
+      </Border>
+      <Grid ColumnDefinitions="*,Auto">
+        <TextBlock Classes="caption" Text="{Binding StatusMessage}" TextTrimming="CharacterEllipsis" />
+        <ProgressBar Grid.Column="1" IsIndeterminate="True" Width="60" Height="3" IsVisible="{Binding IsBusy}" />
+      </Grid>
+      <Border Classes="panel" Padding="9,7" IsVisible="{Binding ErrorMessage, Converter={x:Static conv:StringNotEmptyConverter.Instance}}"
+              Background="{DynamicResource DangerSoftBrush}" BorderBrush="{DynamicResource DangerBrush}">
+        <TextBlock Text="{Binding ErrorMessage}" Classes="caption" TextWrapping="Wrap" />
+      </Border>
+      <Border Classes="panel" Padding="9,7">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+          <PathIcon Data="{StaticResource IconShield}" Width="13" Height="13"
+                    Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Top" />
+          <StackPanel Grid.Column="1" Spacing="2">
+            <TextBlock Text="{Binding CompatibilitySummary}" FontSize="11" TextWrapping="Wrap" />
+            <TextBlock Classes="caption" Text="{Binding CompatibilityDetails}" TextWrapping="Wrap"
+                       IsVisible="{Binding HasCompatibilityIssues}" MaxHeight="66" />
+          </StackPanel>
+        </Grid>
+      </Border>
+    </StackPanel>
+
+    <!-- Installed + Modrinth results -->
+    <Grid Grid.Row="3" ColumnDefinitions="*,16,*" ColumnSpacing="0">
+      <Grid ColumnSpan="{Binding InstalledColumnSpan}" RowDefinitions="Auto,*" RowSpacing="6">
+        <TextBlock Classes="label" Text="{Binding InstalledHeader}" />
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="6">
+            <ItemsControl ItemsSource="{Binding Installed}"
+                          ItemTemplate="{StaticResource InstalledContentTemplate}" />
+            <TextBlock Classes="caption" Text="{Binding NoInstalledLabel}" TextWrapping="Wrap"
+                       IsVisible="{Binding HasNoInstalled}" />
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+
+      <Grid Grid.Column="2" RowDefinitions="Auto,*" RowSpacing="6"
+            IsVisible="{Binding ShowInlineBrowser}">
+        <TextBlock Classes="label" Text="{Binding FindHeader}" />
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="6">
+            <ItemsControl ItemsSource="{Binding Results}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:EditorModrinthHitViewModel">
+                  <Border Classes="interactivePanel" Padding="9,7" Margin="0,0,0,6">
+                    <Grid RowDefinitions="Auto,Auto" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" RowSpacing="4">
+                      <Border Width="32" Height="32" CornerRadius="0" Background="{DynamicResource SurfaceSunkenBrush}"
+                              BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" ClipToBounds="True">
+                        <Panel>
+                          <PathIcon Data="{StaticResource IconMod}" Width="16" Height="16" Opacity="0.35"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center" />
+                          <Image Source="{Binding Icon}" Stretch="UniformToFill" />
+                        </Panel>
+                      </Border>
+                      <StackPanel Grid.Column="1" Spacing="1">
+                        <TextBlock Text="{Binding Title}" FontSize="11" FontWeight="SemiBold"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Author}" Classes="caption" FontSize="9" />
+                      </StackPanel>
+                      <Button Grid.Column="2" Classes="primary tiny" Content="{loc:Tr Key=Editor.Content.Install}"
+                              IsEnabled="{Binding $parent[UserControl].((vm:EditorContentTabViewModel)DataContext).CanChangeContent}"
+                              Command="{Binding $parent[UserControl].((vm:EditorContentTabViewModel)DataContext).InstallCommand}"
+                              CommandParameter="{Binding}" />
+                      <TextBlock Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Classes="caption" FontSize="9"
+                                 Text="{Binding Description}" TextWrapping="Wrap" MaxHeight="34" />
+                      <StackPanel Grid.Row="1" Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Bottom">
+                        <TextBlock Classes="faint" FontSize="8" Text="{Binding Downloads}" />
+                        <TextBlock Classes="faint" FontSize="8" Text="·" />
+                        <TextBlock Classes="faint" FontSize="8" Text="{Binding TypeLabel}" />
+                      </StackPanel>
+                    </Grid>
+                  </Border>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock Classes="caption" Text="{Binding NoResultsLabel}" TextWrapping="Wrap"
+                       IsVisible="{Binding HasNoResults}" />
+          </StackPanel>
+        </ScrollViewer>
+      </Grid>
+    </Grid>
+  </Grid>
+</UserControl>

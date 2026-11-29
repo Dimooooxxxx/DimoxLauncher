@@ -1,0 +1,128 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+  <!-- Accent resources are replaced at runtime by ThemeService. -->
+  <Color x:Key="AccentColor">#84E15A</Color>
+  <SolidColorBrush x:Key="AccentBrush" Color="#84E15A" />
+  <SolidColorBrush x:Key="AccentHoverBrush" Color="#9BEC78" />
+  <SolidColorBrush x:Key="AccentPressedBrush" Color="#68B840" />
+  <SolidColorBrush x:Key="AccentSoftBrush" Color="#2E84E15A" />
+  <SolidColorBrush x:Key="AccentGlowBrush" Color="#3C84E15A" />
+  <SolidColorBrush x:Key="AccentForegroundBrush" Color="#0A1208" />
+
+  <ResourceDictionary.ThemeDictionaries>
+
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="AppBackgroundBrush" Color="#090C11" />
+      <SolidColorBrush x:Key="WindowBackdropBrush" Color="#0B0F16" />
+      <SolidColorBrush x:Key="SidebarBrush" Color="#0C1017" />
+      <SolidColorBrush x:Key="TitleBarBrush" Color="#070A0F" />
+      <SolidColorBrush x:Key="SurfaceBrush" Color="#121822" />
+      <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="#192230" />
+      <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#222E40" />
+      <SolidColorBrush x:Key="SurfaceSunkenBrush" Color="#0D121A" />
+      <SolidColorBrush x:Key="SurfaceSelectedBrush" Color="#1B2B21" />
+      <SolidColorBrush x:Key="BorderBrush" Color="#29374C" />
+      <SolidColorBrush x:Key="BorderStrongBrush" Color="#425775" />
+      <SolidColorBrush x:Key="DividerBrush" Color="#1D2736" />
+      <SolidColorBrush x:Key="TextPrimaryBrush" Color="#EEF3FA" />
+      <SolidColorBrush x:Key="TextSecondaryBrush" Color="#A1B1C6" />
+      <SolidColorBrush x:Key="TextMutedBrush" Color="#7D8FA6" />
+      <SolidColorBrush x:Key="TextOnAccentBrush" Color="#0A1208" />
+      <SolidColorBrush x:Key="GoldBrush" Color="#F4C95D" />
+      <SolidColorBrush x:Key="DiamondBrush" Color="#5CD7F2" />
+      <SolidColorBrush x:Key="AmethystBrush" Color="#B68CFF" />
+      <SolidColorBrush x:Key="RedstoneBrush" Color="#F05D5E" />
+      <SolidColorBrush x:Key="EmeraldBrush" Color="#3FDE9C" />
+      <SolidColorBrush x:Key="DangerBrush" Color="#F05D5E" />
+      <SolidColorBrush x:Key="DangerSoftBrush" Color="#2EF05D5E" />
+      <SolidColorBrush x:Key="SuccessBrush" Color="#3FDE9C" />
+      <SolidColorBrush x:Key="SuccessSoftBrush" Color="#223FDE9C" />
+      <SolidColorBrush x:Key="WarningBrush" Color="#F4C95D" />
+      <SolidColorBrush x:Key="InfoBrush" Color="#5CD7F2" />
+      <SolidColorBrush x:Key="OverlayBrush" Color="#B305080C" />
+      <SolidColorBrush x:Key="ScrimBrush" Color="#DE070A0F" />
+      <SolidColorBrush x:Key="ScrimSoftBrush" Color="#B0070A0F" />
+      <SolidColorBrush x:Key="HoverTintBrush" Color="#16FFFFFF" />
+      <SolidColorBrush x:Key="SelectedTintBrush" Color="#2484E15A" />
+      <SolidColorBrush x:Key="SkeletonBrush" Color="#1B2635" />
+      <SolidColorBrush x:Key="WindowShadowBrush" Color="#90000000" />
+      <SolidColorBrush x:Key="PreviewBackdropBrush" Color="#0D131C" />
+      <SolidColorBrush x:Key="PreviewFloorBrush" Color="#16212D" />
+      <SolidColorBrush x:Key="PixelBevelTopBrush" Color="#28FFFFFF" />
+      <SolidColorBrush x:Key="PixelBevelBottomBrush" Color="#58000000" />
+      <SolidColorBrush x:Key="PixelGridLineBrush" Color="#0DFFFFFF" />
+      <SolidColorBrush x:Key="PixelGridDotBrush" Color="#1CFFFFFF" />
+      <LinearGradientBrush x:Key="HeroGradientBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Offset="0" Color="#192534" />
+        <GradientStop Offset="0.55" Color="#131B26" />
+        <GradientStop Offset="1" Color="#0E151E" />
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="CardShineBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Offset="0" Color="#12FFFFFF" />
+        <GradientStop Offset="1" Color="#00FFFFFF" />
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="SidebarFadeBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Offset="0" Color="#0C1017" />
+        <GradientStop Offset="1" Color="#0A0D13" />
+      </LinearGradientBrush>
+    </ResourceDictionary>
+
+    <ResourceDictionary x:Key="Light">
+      <SolidColorBrush x:Key="AppBackgroundBrush" Color="#E6ECF4" />
+      <SolidColorBrush x:Key="WindowBackdropBrush" Color="#EDF2F8" />
+      <SolidColorBrush x:Key="SidebarBrush" Color="#E0E7F1" />
+      <SolidColorBrush x:Key="TitleBarBrush" Color="#D8E1EE" />
+      <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="SurfaceRaisedBrush" Color="#F7FAFD" />
+      <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#E6EFF9" />
+      <SolidColorBrush x:Key="SurfaceSunkenBrush" Color="#EAF0F7" />
+      <SolidColorBrush x:Key="SurfaceSelectedBrush" Color="#DCF2D8" />
+      <SolidColorBrush x:Key="BorderBrush" Color="#C2CFE0" />
+      <SolidColorBrush x:Key="BorderStrongBrush" Color="#93A7C1" />
+      <SolidColorBrush x:Key="DividerBrush" Color="#D2DDEB" />
+      <SolidColorBrush x:Key="TextPrimaryBrush" Color="#151E2B" />
+      <SolidColorBrush x:Key="TextSecondaryBrush" Color="#4D5E74" />
+      <SolidColorBrush x:Key="TextMutedBrush" Color="#77879C" />
+      <SolidColorBrush x:Key="TextOnAccentBrush" Color="#0A1208" />
+      <SolidColorBrush x:Key="GoldBrush" Color="#C99A24" />
+      <SolidColorBrush x:Key="DiamondBrush" Color="#1187A8" />
+      <SolidColorBrush x:Key="AmethystBrush" Color="#7C53CC" />
+      <SolidColorBrush x:Key="RedstoneBrush" Color="#C93F40" />
+      <SolidColorBrush x:Key="EmeraldBrush" Color="#179B69" />
+      <SolidColorBrush x:Key="DangerBrush" Color="#C93F40" />
+      <SolidColorBrush x:Key="DangerSoftBrush" Color="#22C93F40" />
+      <SolidColorBrush x:Key="SuccessBrush" Color="#179B69" />
+      <SolidColorBrush x:Key="SuccessSoftBrush" Color="#1F179B69" />
+      <SolidColorBrush x:Key="WarningBrush" Color="#B7880A" />
+      <SolidColorBrush x:Key="InfoBrush" Color="#1187A8" />
+      <SolidColorBrush x:Key="OverlayBrush" Color="#3D0F1720" />
+      <SolidColorBrush x:Key="ScrimBrush" Color="#A6101720" />
+      <SolidColorBrush x:Key="ScrimSoftBrush" Color="#78101720" />
+      <SolidColorBrush x:Key="HoverTintBrush" Color="#0C000000" />
+      <SolidColorBrush x:Key="SelectedTintBrush" Color="#2884E15A" />
+      <SolidColorBrush x:Key="SkeletonBrush" Color="#E2E9F2" />
+      <SolidColorBrush x:Key="WindowShadowBrush" Color="#40000000" />
+      <SolidColorBrush x:Key="PreviewBackdropBrush" Color="#E6EEF7" />
+      <SolidColorBrush x:Key="PreviewFloorBrush" Color="#D4E0EE" />
+      <SolidColorBrush x:Key="PixelBevelTopBrush" Color="#85FFFFFF" />
+      <SolidColorBrush x:Key="PixelBevelBottomBrush" Color="#26141E2B" />
+      <SolidColorBrush x:Key="PixelGridLineBrush" Color="#0C142030" />
+      <SolidColorBrush x:Key="PixelGridDotBrush" Color="#1A142030" />
+      <LinearGradientBrush x:Key="HeroGradientBrush" StartPoint="0%,0%" EndPoint="100%,100%">
+        <GradientStop Offset="0" Color="#FFFFFF" />
+        <GradientStop Offset="0.6" Color="#F2F7FC" />
+        <GradientStop Offset="1" Color="#E6EEF7" />
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="CardShineBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Offset="0" Color="#0A000000" />
+        <GradientStop Offset="1" Color="#00000000" />
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="SidebarFadeBrush" StartPoint="0%,0%" EndPoint="0%,100%">
+        <GradientStop Offset="0" Color="#E0E7F1" />
+        <GradientStop Offset="1" Color="#EAEFF6" />
+      </LinearGradientBrush>
+    </ResourceDictionary>
+
+  </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

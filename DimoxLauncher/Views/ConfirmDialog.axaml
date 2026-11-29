@@ -1,0 +1,61 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:DimoxLauncher.Localization"
+        x:Class="DimoxLauncher.Views.ConfirmDialog"
+        Width="460" SizeToContent="Height"
+        CanResize="False" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaChromeHints="NoChrome"
+        ExtendClientAreaTitleBarHeightHint="36"
+        Background="{DynamicResource SurfaceBrush}"
+        Title="DimoxLauncher">
+  <Border BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1">
+  <Grid RowDefinitions="36,Auto">
+    <Border Grid.Row="0" Background="{DynamicResource TitleBarBrush}" PointerPressed="TitleBar_PointerPressed"
+            BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,2">
+      <Grid ColumnDefinitions="*,Auto" Margin="14,0,4,0">
+        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Rectangle Width="6" Height="6" Fill="{DynamicResource AccentBrush}" />
+          <TextBlock Classes="pixel" FontSize="9" Text="DIMOXLAUNCHER" Foreground="{DynamicResource TextMutedBrush}" />
+        </StackPanel>
+        <Button Grid.Column="1" Classes="chrome" Click="CloseButton_Click" ToolTip.Tip="{loc:Tr Key=Common.Close}">
+          <PathIcon Data="{StaticResource IconClose}" Width="10" Height="10" />
+        </Button>
+      </Grid>
+    </Border>
+
+    <StackPanel Grid.Row="1" Margin="26,22,26,24" Spacing="16">
+      <Grid ColumnDefinitions="Auto,*">
+        <Border Width="44" Height="44" CornerRadius="0" x:Name="IconSurface"
+                Background="{DynamicResource DangerSoftBrush}" BorderBrush="{DynamicResource DangerBrush}"
+                BorderThickness="2">
+          <PathIcon x:Name="DialogIcon" Data="{StaticResource IconWarning}" Width="21" Height="21"
+                    Foreground="{DynamicResource DangerBrush}" />
+        </Border>
+        <StackPanel Grid.Column="1" Margin="14,1,0,0" Spacing="4">
+          <TextBlock Classes="label" Text="{loc:Tr Key=Confirm.Eyebrow}" />
+          <TextBlock x:Name="TitleText" Classes="h3" Text="{loc:Tr Key=Confirm.Title}" TextWrapping="Wrap" />
+        </StackPanel>
+      </Grid>
+
+      <TextBlock x:Name="MessageText" Classes="muted" TextWrapping="Wrap" LineHeight="19"
+                 Text="{loc:Tr Key=Confirm.Body}" />
+
+      <Border x:Name="OptionPanel" Classes="panel" Padding="12,10" IsVisible="False">
+        <CheckBox x:Name="OptionCheck" FontSize="12" />
+      </Border>
+
+      <Border x:Name="ErrorPanel" Classes="panel" Padding="10" IsVisible="False"
+              Background="{DynamicResource DangerSoftBrush}" BorderBrush="{DynamicResource DangerBrush}">
+        <TextBlock x:Name="ErrorText" Classes="errorText" />
+      </Border>
+
+      <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Right" Margin="0,4,0,0">
+        <Button x:Name="CancelButton" Classes="outline" Content="{loc:Tr Key=Common.Cancel}" Click="CancelButton_Click" />
+        <Button x:Name="ConfirmButton" Classes="primary" Content="{loc:Tr Key=Common.Confirm}" Click="ConfirmButton_Click" />
+      </StackPanel>
+    </StackPanel>
+  </Grid>
+  </Border>
+</Window>

@@ -1,0 +1,91 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DimoxLauncher.ViewModels"
+             xmlns:loc="using:DimoxLauncher.Localization"
+             x:Class="DimoxLauncher.Views.FriendsView"
+             x:DataType="vm:FriendsViewModel">
+  <Grid RowDefinitions="Auto,*" RowSpacing="16">
+
+    <!-- Header -->
+    <Border Grid.Row="0" Classes="card" Padding="22,18">
+      <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="pixel" FontSize="10" Text="{loc:Tr Key=Friends.Eyebrow}"
+                     Foreground="{DynamicResource AccentBrush}" />
+          <TextBlock Classes="h2" Text="{loc:Tr Key=Friends.Title}" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" MaxWidth="720"
+                     Text="{loc:Tr Key=Friends.Body}" />
+        </StackPanel>
+        <Border Grid.Column="1" Classes="chip" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal" Spacing="7">
+            <Rectangle Width="6" Height="6" VerticalAlignment="Center"
+                       Fill="{DynamicResource SuccessBrush}" IsVisible="{Binding HasMicrosoftAccount}" />
+            <Rectangle Width="6" Height="6" VerticalAlignment="Center"
+                       Fill="{DynamicResource WarningBrush}" IsVisible="{Binding !HasMicrosoftAccount}" />
+            <TextBlock Text="{Binding AccountName}" FontSize="10" />
+          </StackPanel>
+        </Border>
+      </Grid>
+    </Border>
+
+    <!-- Account state explanation -->
+    <Border Grid.Row="1" Classes="card" Padding="26">
+      <StackPanel Spacing="18" MaxWidth="720" HorizontalAlignment="Center" VerticalAlignment="Center">
+
+        <Border Width="76" Height="76" CornerRadius="0" Background="{DynamicResource AccentSoftBrush}"
+                BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2" HorizontalAlignment="Center">
+          <PathIcon Data="{StaticResource IconUsers}" Width="36" Height="36"
+                    Foreground="{DynamicResource AccentBrush}" />
+        </Border>
+
+        <TextBlock Classes="h2" FontSize="21" Text="{Binding StatusTitle}"
+                   HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
+        <TextBlock Classes="muted" Text="{Binding StatusBody}" TextWrapping="Wrap"
+                   TextAlignment="Center" />
+
+        <!-- Not signed in -->
+        <StackPanel Spacing="10" IsVisible="{Binding ShowSignIn}" HorizontalAlignment="Center">
+          <Button Classes="primary" HorizontalAlignment="Center"
+                  Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenAccountsCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <PathIcon Data="{StaticResource IconUser}" Width="14" Height="14" />
+              <TextBlock Text="{loc:Tr Key=Friends.OpenAccounts}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <TextBlock Classes="caption" HorizontalAlignment="Center"
+                     Text="{loc:Tr Key=Friends.SignInHint}" />
+        </StackPanel>
+
+        <!-- Microsoft account: explain the real API requirement -->
+        <Border Classes="panel" Padding="16" IsVisible="{Binding ShowMicrosoftNote}">
+          <StackPanel Spacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <PathIcon Data="{StaticResource IconShield}" Width="14" Height="14"
+                        Foreground="{DynamicResource AccentBrush}" />
+              <TextBlock Text="{loc:Tr Key=Friends.Microsoft.Title}" FontWeight="SemiBold" FontSize="12" />
+            </StackPanel>
+            <TextBlock Classes="caption" Text="{loc:Tr Key=Friends.Microsoft.Body}" TextWrapping="Wrap" />
+            <Border Classes="chip" HorizontalAlignment="Left">
+              <TextBlock Text="{loc:Tr Key=Friends.Microsoft.Status}" FontSize="9" />
+            </Border>
+          </StackPanel>
+        </Border>
+
+        <!-- Offline account -->
+        <Border Classes="panel" Padding="16" IsVisible="{Binding ShowOfflineNote}">
+          <StackPanel Spacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <PathIcon Data="{StaticResource IconWarning}" Width="14" Height="14"
+                        Foreground="{DynamicResource WarningBrush}" />
+              <TextBlock Text="{loc:Tr Key=Friends.Offline.Title}" FontWeight="SemiBold" FontSize="12" />
+            </StackPanel>
+            <TextBlock Classes="caption" Text="{loc:Tr Key=Friends.Offline.Body}" TextWrapping="Wrap" />
+          </StackPanel>
+        </Border>
+
+        <TextBlock Classes="faint" FontSize="10" Text="{loc:Tr Key=Friends.Note}"
+                   TextWrapping="Wrap" TextAlignment="Center" MaxWidth="560" />
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>

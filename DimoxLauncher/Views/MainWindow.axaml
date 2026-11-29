@@ -1,0 +1,195 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:DimoxLauncher.ViewModels"
+        xmlns:models="using:DimoxLauncher.Models"
+        xmlns:conv="using:DimoxLauncher.Converters"
+        xmlns:loc="using:DimoxLauncher.Localization"
+        x:Class="DimoxLauncher.Views.MainWindow"
+        x:DataType="vm:MainWindowViewModel"
+        Title="DimoxLauncher"
+        Width="1440" Height="900"
+        MinWidth="1180" MinHeight="760"
+        WindowStartupLocation="CenterScreen"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaChromeHints="NoChrome"
+        ExtendClientAreaTitleBarHeightHint="48"
+        Background="{DynamicResource AppBackgroundBrush}">
+
+  <Border BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1">
+  <Grid RowDefinitions="48,*" ClipToBounds="True">
+
+    <!-- ── Top bar: brand, primary navigation, account and window chrome ── -->
+    <Border Grid.Row="0" Background="{DynamicResource TitleBarBrush}"
+            BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,2"
+            PointerPressed="TitleBar_PointerPressed">
+      <Grid ColumnDefinitions="Auto,*,Auto" Margin="18,0,10,0">
+
+        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <Border Width="26" Height="26" CornerRadius="0" Background="{DynamicResource AccentSoftBrush}"
+                  BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2">
+            <PathIcon Data="{StaticResource IconCube}" Width="14" Height="14"
+                      Foreground="{DynamicResource AccentBrush}" />
+          </Border>
+          <TextBlock Classes="display" FontSize="10" Text="DIMOX" VerticalAlignment="Center" />
+          <TextBlock Classes="pixel" FontSize="9" Text="LAUNCHER" Foreground="{DynamicResource TextMutedBrush}"
+                     VerticalAlignment="Center" Margin="1,1,0,0" />
+        </StackPanel>
+
+        <ItemsControl Grid.Column="1" ItemsSource="{Binding TopNavItems}"
+                      HorizontalAlignment="Center" VerticalAlignment="Stretch">
+          <ItemsControl.ItemsPanel>
+            <ItemsPanelTemplate>
+              <StackPanel Orientation="Horizontal" Spacing="6" />
+            </ItemsPanelTemplate>
+          </ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:NavItemViewModel">
+              <Grid Margin="0,7" ToolTip.Tip="{Binding DisabledTip}">
+                <Button Classes="topNav" Classes.active="{Binding IsActive}"
+                        IsEnabled="{Binding IsEnabled}"
+                        Command="{Binding SelectCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="7">
+                    <PathIcon Data="{Binding IconKey, Converter={x:Static conv:GeometryResourceConverter.Instance}}"
+                              Width="14" Height="14" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Title}" VerticalAlignment="Center" />
+                  </StackPanel>
+                </Button>
+                <Border Width="26" Height="3" CornerRadius="0" VerticalAlignment="Bottom"
+                        HorizontalAlignment="Center" Background="{DynamicResource AccentBrush}"
+                        IsVisible="{Binding IsActive}" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+          <Button Classes="accountCard" Padding="8,4" Height="34" Command="{Binding OpenAccountsCommand}"
+                  ToolTip.Tip="{loc:Tr Key=App.ActiveAccountTip}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Border Width="22" Height="22" CornerRadius="0" Background="{DynamicResource SurfaceSunkenBrush}"
+                      BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1">
+                <TextBlock Text="{Binding ActiveAccount.Initial, FallbackValue='?'}" FontWeight="Bold"
+                           FontSize="10" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+              <StackPanel VerticalAlignment="Center">
+                <TextBlock Text="{Binding ActiveAccountName}" FontSize="11" MaxWidth="130"
+                           TextTrimming="CharacterEllipsis" />
+                <TextBlock Text="{Binding ActiveAccountTypeLabel}" Classes="caption" FontSize="9" />
+              </StackPanel>
+              <PathIcon Data="{StaticResource IconChevronDown}" Width="9" Height="9"
+                        Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Classes="iconButton" Width="32" Height="32" Command="{Binding OpenDownloadsCommand}"
+                  ToolTip.Tip="{loc:Tr Key=App.OpenDownloadsTip}">
+            <PathIcon Data="{StaticResource IconDownload}" Width="14" Height="14" />
+          </Button>
+          <Rectangle Width="2" Height="18" Fill="{DynamicResource DividerBrush}" Margin="4,0" />
+          <Button Classes="chrome" Click="MinimizeButton_Click" ToolTip.Tip="{loc:Tr Key=App.Minimize}">
+            <PathIcon Data="{StaticResource IconMinimize}" />
+          </Button>
+          <Button Classes="chrome" Click="MaximizeButton_Click" ToolTip.Tip="{loc:Tr Key=App.MaximizeRestore}">
+            <PathIcon Data="{StaticResource IconMaximize}" Width="11" Height="11" />
+          </Button>
+          <Button Classes="chrome close" Click="CloseButton_Click" ToolTip.Tip="{loc:Tr Key=App.Close}">
+            <PathIcon Data="{StaticResource IconClose}" />
+          </Button>
+        </StackPanel>
+      </Grid>
+    </Border>
+
+    <!-- ── Main content ──────────────────────────────────────────────── -->
+    <Grid Grid.Row="1" Background="{DynamicResource WindowBackdropBrush}">
+      <Border IsHitTestVisible="False" Background="{DynamicResource PixelBackdropGridBrush}" />
+      <Canvas IsHitTestVisible="False" ClipToBounds="True">
+        <!-- Crisp voxel pixel corner accents -->
+        <Rectangle Width="12" Height="12" Fill="{DynamicResource AccentBrush}" Opacity="0.14" Canvas.Right="24" Canvas.Top="18" />
+        <Rectangle Width="6" Height="6" Fill="{DynamicResource AccentBrush}" Opacity="0.22" Canvas.Right="42" Canvas.Top="24" />
+        <Rectangle Width="6" Height="6" Fill="{DynamicResource DiamondBrush}" Opacity="0.16" Canvas.Right="24" Canvas.Top="36" />
+        <Rectangle Width="10" Height="10" Fill="{DynamicResource DiamondBrush}" Opacity="0.10" Canvas.Left="24" Canvas.Bottom="20" />
+        <Rectangle Width="6" Height="6" Fill="{DynamicResource AccentBrush}" Opacity="0.16" Canvas.Left="40" Canvas.Bottom="20" />
+      </Canvas>
+
+      <Grid RowDefinitions="Auto,*">
+        <Grid Grid.Row="0" Margin="28,18,28,14" ColumnDefinitions="*,Auto"
+              IsVisible="{Binding ShowPageHeader}">
+          <StackPanel Spacing="3">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Classes="label" Text="DIMOXLAUNCHER" />
+              <TextBlock Classes="label" Text="/" Foreground="{DynamicResource BorderStrongBrush}" />
+              <TextBlock Classes="label" Text="{Binding CurrentPage.Title}" Foreground="{DynamicResource AccentBrush}" />
+            </StackPanel>
+            <TextBlock Classes="h1" FontSize="26" Text="{Binding CurrentPage.Title}" />
+            <TextBlock Classes="muted" FontSize="12" Text="{Binding CurrentPage.Subtitle}" />
+          </StackPanel>
+
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+            <Button Classes="outline" Padding="12,8" Command="{Binding OpenInstallationsCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Data="{StaticResource IconGrid}" Width="15" Height="15"
+                          Foreground="{DynamicResource TextSecondaryBrush}" />
+                <TextBlock Text="{loc:Tr Key=Nav.Installations}" FontSize="12" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <Button Classes="outline" Padding="12,8" Command="{Binding OpenDownloadsCommand}"
+                    ToolTip.Tip="{loc:Tr Key=App.OpenDownloadsTip}">
+              <PathIcon Data="{StaticResource IconDownload}" Width="15" Height="15"
+                        Foreground="{DynamicResource TextSecondaryBrush}" />
+            </Button>
+            <Button Classes="outline" Padding="12,8" Command="{Binding OpenSettingsCommand}"
+                    ToolTip.Tip="{loc:Tr Key=App.SettingsTip}">
+              <PathIcon Data="{StaticResource IconSettings}" Width="15" Height="15"
+                        Foreground="{DynamicResource TextSecondaryBrush}" />
+            </Button>
+          </StackPanel>
+        </Grid>
+
+        <ContentControl Grid.Row="1" Content="{Binding CurrentPage}" Margin="28,18,28,24"
+                        HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+      </Grid>
+
+      <!-- Toasts -->
+      <ItemsControl ItemsSource="{Binding Notifications}" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                    Margin="0,0,28,24" ZIndex="30" IsHitTestVisible="True">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="models:AppNotification">
+            <Border Classes="notification" Margin="0,8,0,0">
+              <Grid ColumnDefinitions="4,*,Auto">
+                <Border Width="4" CornerRadius="0" Background="{Binding Kind, Converter={x:Static conv:NotificationKindToBrushConverter.Instance}}" />
+                <StackPanel Grid.Column="1" Margin="12,0,10,0" Spacing="3">
+                  <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="12" />
+                  <TextBlock Text="{Binding Message}" Classes="caption" TextWrapping="Wrap" />
+                </StackPanel>
+                <Button Grid.Column="2" Classes="iconButton" Width="24" Height="24"
+                        VerticalAlignment="Top"
+                        Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).DismissNotificationCommand}"
+                        CommandParameter="{Binding}">
+                  <PathIcon Data="{StaticResource IconClose}" Width="10" Height="10" />
+                </Button>
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Grid>
+
+    <!-- Loading overlay -->
+    <Border Grid.Row="0" Grid.RowSpan="2" Background="{DynamicResource ScrimBrush}"
+            IsVisible="{Binding !IsReady}" ZIndex="100">
+      <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="20" Width="280">
+        <Border Width="64" Height="64" CornerRadius="0" Background="{DynamicResource SurfaceBrush}"
+                BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2" HorizontalAlignment="Center"
+                BoxShadow="4 4 0 0 #A004060A">
+          <PathIcon Data="{StaticResource IconCube}" Width="34" Height="34"
+                    Foreground="{DynamicResource AccentBrush}" />
+        </Border>
+        <TextBlock Classes="display" FontSize="14" Text="DIMOX" HorizontalAlignment="Center" />
+        <TextBlock Classes="pixel" FontSize="11" Text="{loc:Tr Key=App.LoadingWorkspace}" HorizontalAlignment="Center"
+                   Foreground="{DynamicResource TextMutedBrush}" />
+        <ProgressBar IsIndeterminate="True" Height="6" Width="220" />
+        <TextBlock Text="{Binding BusyMessage}" Classes="caption" HorizontalAlignment="Center" />
+      </StackPanel>
+    </Border>
+  </Grid>
+  </Border>
+</Window>

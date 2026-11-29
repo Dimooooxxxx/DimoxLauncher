@@ -1,0 +1,389 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DimoxLauncher.ViewModels"
+             xmlns:loc="using:DimoxLauncher.Localization"
+             x:Class="DimoxLauncher.Views.SettingsView"
+             x:DataType="vm:SettingsViewModel">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Spacing="16" Margin="0,0,4,4">
+
+      <!-- ── Page header ─────────────────────────────────────────── -->
+      <Border Classes="card" Padding="26,22" Background="{DynamicResource HeroGradientBrush}">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="18">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="pixel" FontSize="10" Foreground="{DynamicResource AccentBrush}"
+                       Text="{loc:Tr Key=Settings.Eyebrow}" />
+            <TextBlock Classes="h2" Text="{loc:Tr Key=Settings.Title}" TextWrapping="Wrap" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" MaxWidth="640"
+                       Text="{loc:Tr Key=Settings.Body}" />
+          </StackPanel>
+          <Border Grid.Column="1" Classes="chip accent" VerticalAlignment="Top">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="{StaticResource IconGlobe}" Width="12" Height="12"
+                        Foreground="{DynamicResource AccentBrush}" />
+              <TextBlock Text="{Binding DisplayLanguage}" FontSize="10" FontWeight="SemiBold"
+                         Foreground="{DynamicResource AccentBrush}" />
+            </StackPanel>
+          </Border>
+        </Grid>
+      </Border>
+
+      <!-- ── Language ────────────────────────────────────────────── -->
+      <Border Classes="card" Padding="22">
+        <StackPanel Spacing="16">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="14">
+            <Border Width="40" Height="40" CornerRadius="0" Background="{DynamicResource AccentSoftBrush}"
+                    BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2" VerticalAlignment="Top">
+              <PathIcon Data="{StaticResource IconGlobe}" Width="18" Height="18"
+                        Foreground="{DynamicResource AccentBrush}" />
+            </Border>
+            <StackPanel Grid.Column="1" Spacing="3">
+              <TextBlock Classes="h3" Text="{loc:Tr Key=Settings.Language.Title}" />
+              <TextBlock Classes="muted" TextWrapping="Wrap" MaxWidth="680"
+                         Text="{loc:Tr Key=Settings.Language.Description}" />
+            </StackPanel>
+            <Border Grid.Column="2" Classes="chip" VerticalAlignment="Top">
+              <StackPanel Orientation="Horizontal" Spacing="5">
+                <PathIcon Data="{StaticResource IconSparkle}" Width="11" Height="11"
+                          Foreground="{DynamicResource SuccessBrush}" />
+                <TextBlock Text="{loc:Tr Key=Settings.Language.InstantLabel}" FontSize="9" Classes="muted" />
+              </StackPanel>
+            </Border>
+          </Grid>
+
+          <ItemsControl ItemsSource="{Binding Languages}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <WrapPanel Orientation="Horizontal" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:LanguageOptionViewModel">
+                <Button Classes="optionCard" Classes.active="{Binding IsActive}"
+                        Command="{Binding SelectCommand}" MinWidth="252" Margin="0,0,10,10">
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                    <StackPanel Spacing="4" VerticalAlignment="Center">
+                      <StackPanel Orientation="Horizontal" Spacing="7">
+                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="13" />
+                        <Border Classes="chip accent" Padding="6,1" IsVisible="{Binding IsActive}">
+                          <TextBlock Text="{Binding ActiveLabel}" FontSize="8" FontWeight="SemiBold"
+                                     Foreground="{DynamicResource AccentBrush}" />
+                        </Border>
+                      </StackPanel>
+                      <TextBlock Text="{Binding Detail}" Classes="caption"
+                                 TextTrimming="CharacterEllipsis" MaxWidth="212" />
+                    </StackPanel>
+                    <Border Grid.Column="1" Width="21" Height="21" CornerRadius="0"
+                            Background="{DynamicResource AccentSoftBrush}"
+                            BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2"
+                            IsVisible="{Binding IsActive}" VerticalAlignment="Center">
+                      <PathIcon Data="{StaticResource IconCheck}" Width="10" Height="10"
+                                Foreground="{DynamicResource AccentBrush}" />
+                    </Border>
+                  </Grid>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <Border Classes="panel" Padding="12,10">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
+              <PathIcon Data="{StaticResource IconInfo}" Width="14" Height="14"
+                        Foreground="{DynamicResource InfoBrush}" VerticalAlignment="Center" />
+              <StackPanel Grid.Column="1" Spacing="3">
+                <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding SystemLanguageDetail}" />
+                <TextBlock Classes="caption" TextWrapping="Wrap" Text="{loc:Tr Key=Settings.Language.Instant}" />
+              </StackPanel>
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <!-- ── Live preview ────────────────────────────────────────── -->
+      <Border Classes="card" Padding="22">
+        <StackPanel Spacing="14">
+          <StackPanel Spacing="3">
+            <TextBlock Classes="pixel" FontSize="9" Foreground="{DynamicResource AccentBrush}"
+                       Text="{loc:Tr Key=Settings.Preview.Eyebrow}" />
+            <TextBlock Classes="h3" Text="{loc:Tr Key=Settings.Preview.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap"
+                       Text="{loc:Tr Key=Settings.Preview.Body}" />
+          </StackPanel>
+
+          <Border Classes="panel" Padding="14">
+            <Grid ColumnDefinitions="148,*" ColumnSpacing="16">
+              <StackPanel Spacing="8">
+                <TextBlock Classes="label" Text="{loc:Tr Key=Settings.Preview.Menu}" />
+                <Border Background="{DynamicResource SelectedTintBrush}" CornerRadius="0"
+                        BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" Padding="9,7">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <PathIcon Data="{StaticResource IconHome}" Width="13" Height="13"
+                              Foreground="{DynamicResource AccentBrush}" />
+                    <TextBlock Text="{loc:Tr Key=Settings.Preview.Home}" FontSize="11" FontWeight="SemiBold"
+                               Foreground="{DynamicResource AccentBrush}" />
+                  </StackPanel>
+                </Border>
+                <Border Padding="9,7">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <PathIcon Data="{StaticResource IconGrid}" Width="13" Height="13" />
+                    <TextBlock Text="{loc:Tr Key=Settings.Preview.Instances}" FontSize="11" Classes="muted" />
+                  </StackPanel>
+                </Border>
+                <Border Padding="9,7">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <PathIcon Data="{StaticResource IconSettings}" Width="13" Height="13" />
+                    <TextBlock Text="{loc:Tr Key=Settings.Preview.Settings}" FontSize="11" Classes="muted" />
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+
+              <StackPanel Grid.Column="1" Spacing="10" VerticalAlignment="Center">
+                <TextBlock Classes="display" FontSize="14" Text="{loc:Tr Key=Settings.Preview.Title}"
+                           TextWrapping="Wrap" />
+                <TextBlock Classes="caption" TextWrapping="Wrap" Text="{loc:Tr Key=Settings.Preview.Body}" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <Button Classes="primary small">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <PathIcon Data="{StaticResource IconPlay}" Width="11" Height="11" />
+                      <TextBlock Text="{loc:Tr Key=Settings.Preview.Play}" FontSize="11" />
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="outline small">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <PathIcon Data="{StaticResource IconSettings}" Width="11" Height="11" />
+                      <TextBlock Text="{loc:Tr Key=Settings.Preview.Settings}" FontSize="11" />
+                    </StackPanel>
+                  </Button>
+                </StackPanel>
+                <Border Classes="panel" Padding="10,8" Background="{DynamicResource SurfaceRaisedBrush}">
+                  <StackPanel Orientation="Horizontal" Spacing="8">
+                    <PathIcon Data="{StaticResource IconInfo}" Width="13" Height="13"
+                              Foreground="{DynamicResource SuccessBrush}" VerticalAlignment="Center" />
+                    <StackPanel Spacing="1">
+                      <TextBlock Text="{loc:Tr Key=Settings.Preview.NotificationTitle}" FontSize="10"
+                                 FontWeight="SemiBold" />
+                      <TextBlock Text="{loc:Tr Key=Settings.Preview.NotificationBody}" FontSize="9" Classes="faint"
+                                 TextWrapping="Wrap" MaxWidth="340" />
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <!-- ── Appearance ──────────────────────────────────────────── -->
+      <Border Classes="card" Padding="22">
+        <StackPanel Spacing="16">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+            <Border Width="40" Height="40" CornerRadius="0" Background="{DynamicResource SurfaceSunkenBrush}"
+                    BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="2" VerticalAlignment="Top">
+              <PathIcon Data="{StaticResource IconPalette}" Width="18" Height="18"
+                        Foreground="{DynamicResource TextSecondaryBrush}" />
+            </Border>
+            <StackPanel Grid.Column="1" Spacing="3">
+              <TextBlock Classes="h3" Text="{loc:Tr Key=Settings.Appearance.Title}" />
+              <TextBlock Classes="muted" TextWrapping="Wrap" MaxWidth="680"
+                         Text="{loc:Tr Key=Settings.Appearance.Description}" />
+            </StackPanel>
+          </Grid>
+
+          <StackPanel Spacing="8">
+            <TextBlock Classes="label" Text="{loc:Tr Key=Settings.Theme.Label}" />
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <Button Classes="optionCard" Classes.active="{Binding IsDarkTheme}" MinWidth="210"
+                      Command="{Binding SelectThemeCommand}" CommandParameter="Dark">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="11">
+                  <Border Width="34" Height="30" CornerRadius="0" Background="#12161C"
+                          BorderBrush="#2A3340" BorderThickness="2">
+                    <StackPanel Margin="5" Spacing="3">
+                      <Border Height="4" CornerRadius="0" Background="#6EE86E" />
+                      <Border Height="3" CornerRadius="0" Background="#39424F" />
+                      <Border Height="3" CornerRadius="0" Background="#39424F" />
+                    </StackPanel>
+                  </Border>
+                  <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Text="{loc:Tr Key=Settings.Theme.Dark}" FontWeight="SemiBold" FontSize="12" />
+                    <TextBlock Text="{loc:Tr Key=Settings.Theme.Dark.Description}" Classes="caption" />
+                  </StackPanel>
+                  <Border Grid.Column="2" Width="18" Height="18" CornerRadius="0"
+                          Background="{DynamicResource AccentSoftBrush}"
+                          BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2"
+                          IsVisible="{Binding IsDarkTheme}" VerticalAlignment="Center">
+                    <PathIcon Data="{StaticResource IconCheck}" Width="9" Height="9"
+                              Foreground="{DynamicResource AccentBrush}" />
+                  </Border>
+                </Grid>
+              </Button>
+
+              <Button Classes="optionCard" Classes.active="{Binding IsLightTheme}" MinWidth="210"
+                      Command="{Binding SelectThemeCommand}" CommandParameter="Light">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="11">
+                  <Border Width="34" Height="30" CornerRadius="0" Background="#F4F6F8"
+                          BorderBrush="#C8D0DA" BorderThickness="2">
+                    <StackPanel Margin="5" Spacing="3">
+                      <Border Height="4" CornerRadius="0" Background="#3E9C3E" />
+                      <Border Height="3" CornerRadius="0" Background="#C8D0DA" />
+                      <Border Height="3" CornerRadius="0" Background="#C8D0DA" />
+                    </StackPanel>
+                  </Border>
+                  <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                    <TextBlock Text="{loc:Tr Key=Settings.Theme.Light}" FontWeight="SemiBold" FontSize="12" />
+                    <TextBlock Text="{loc:Tr Key=Settings.Theme.Light.Description}" Classes="caption" />
+                  </StackPanel>
+                  <Border Grid.Column="2" Width="18" Height="18" CornerRadius="0"
+                          Background="{DynamicResource AccentSoftBrush}"
+                          BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2"
+                          IsVisible="{Binding IsLightTheme}" VerticalAlignment="Center">
+                    <PathIcon Data="{StaticResource IconCheck}" Width="9" Height="9"
+                              Foreground="{DynamicResource AccentBrush}" />
+                  </Border>
+                </Grid>
+              </Button>
+            </StackPanel>
+          </StackPanel>
+
+          <StackPanel Spacing="8">
+            <TextBlock Classes="label" Text="{loc:Tr Key=Settings.Accent.Label}" />
+            <TextBlock Classes="caption" TextWrapping="Wrap" Text="{loc:Tr Key=Settings.Accent.Description}" />
+            <ItemsControl ItemsSource="{Binding Accents}">
+              <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                  <WrapPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+              </ItemsControl.ItemsPanel>
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:AccentOptionViewModel">
+                  <Button Classes="optionCard" Classes.active="{Binding IsActive}" MinWidth="172"
+                          Margin="0,0,10,10" Command="{Binding SelectCommand}">
+                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9">
+                      <Border Width="26" Height="26" CornerRadius="0" Background="{Binding Swatch}"
+                              BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="2"
+                              VerticalAlignment="Center" />
+                      <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="11"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Description}" FontSize="9" Classes="muted"
+                                   TextTrimming="CharacterEllipsis" MaxWidth="112" />
+                      </StackPanel>
+                      <PathIcon Grid.Column="2" Data="{StaticResource IconCheck}" Width="11" Height="11"
+                                Foreground="{DynamicResource AccentBrush}"
+                                IsVisible="{Binding IsActive}" VerticalAlignment="Center" />
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- ── Storage ─────────────────────────────────────────────── -->
+      <Border Classes="card" Padding="22">
+        <StackPanel Spacing="16">
+          <Grid ColumnDefinitions="Auto,*" ColumnSpacing="14">
+            <Border Width="40" Height="40" CornerRadius="0" Background="{DynamicResource SurfaceSunkenBrush}"
+                    BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="2" VerticalAlignment="Top">
+              <PathIcon Data="{StaticResource IconDrive}" Width="18" Height="18"
+                        Foreground="{DynamicResource TextSecondaryBrush}" />
+            </Border>
+            <StackPanel Grid.Column="1" Spacing="3">
+              <TextBlock Classes="h3" Text="{loc:Tr Key=Settings.Storage.Title}" />
+              <TextBlock Classes="muted" TextWrapping="Wrap" MaxWidth="680"
+                         Text="{loc:Tr Key=Settings.Storage.Description}" />
+            </StackPanel>
+          </Grid>
+
+          <StackPanel Spacing="13">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="label" Text="{loc:Tr Key=Settings.Storage.Minecraft}" />
+              <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                <TextBox Text="{Binding MinecraftDirectory, Mode=OneWay}" IsReadOnly="True"
+                         FontSize="12" />
+                <Button Grid.Column="1" Classes="outline small"
+                        Command="{Binding BrowseMinecraftDirectoryCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <PathIcon Data="{StaticResource IconFolder}" Width="12" Height="12" />
+                    <TextBlock Text="{loc:Tr Key=Common.Browse}" FontSize="11" />
+                  </StackPanel>
+                </Button>
+                <Button Grid.Column="2" Classes="outline small"
+                        Command="{Binding OpenMinecraftDirectoryCommand}"
+                        ToolTip.Tip="{loc:Tr Key=Common.OpenFolder}">
+                  <PathIcon Data="{StaticResource IconExternal}" Width="12" Height="12" />
+                </Button>
+              </Grid>
+              <TextBlock Classes="caption" Text="{loc:Tr Key=Settings.Storage.MinecraftHint}" />
+            </StackPanel>
+
+            <StackPanel Spacing="6">
+              <TextBlock Classes="label" Text="{loc:Tr Key=Settings.Storage.Downloads}" />
+              <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                <TextBox Text="{Binding DownloadDirectory, Mode=OneWay}" IsReadOnly="True"
+                         FontSize="12" />
+                <Button Grid.Column="1" Classes="outline small"
+                        Command="{Binding BrowseDownloadDirectoryCommand}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <PathIcon Data="{StaticResource IconFolder}" Width="12" Height="12" />
+                    <TextBlock Text="{loc:Tr Key=Common.Browse}" FontSize="11" />
+                  </StackPanel>
+                </Button>
+                <Button Grid.Column="2" Classes="outline small"
+                        Command="{Binding OpenDownloadDirectoryCommand}"
+                        ToolTip.Tip="{loc:Tr Key=Common.OpenFolder}">
+                  <PathIcon Data="{StaticResource IconExternal}" Width="12" Height="12" />
+                </Button>
+              </Grid>
+              <TextBlock Classes="caption" Text="{loc:Tr Key=Settings.Storage.DownloadsHint}" />
+            </StackPanel>
+
+            <Border Classes="panel" Padding="12,9">
+              <StackPanel Orientation="Horizontal" Spacing="9">
+                <PathIcon Data="{StaticResource IconInfo}" Width="13" Height="13"
+                          Foreground="{DynamicResource InfoBrush}" VerticalAlignment="Center" />
+                <TextBlock Classes="caption" Text="{Binding DataLocation}"
+                           TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- ── About ───────────────────────────────────────────────── -->
+      <Border Classes="card" Padding="22">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="18">
+          <StackPanel Spacing="8">
+            <StackPanel Orientation="Horizontal" Spacing="10">
+              <TextBlock Classes="h3" Text="{loc:Tr Key=Settings.About.Title}" />
+              <Border Classes="chip accent">
+                <TextBlock Text="{Binding AppVersion}" FontSize="9" FontWeight="SemiBold"
+                           Foreground="{DynamicResource AccentBrush}" />
+              </Border>
+            </StackPanel>
+            <TextBlock Classes="muted" TextWrapping="Wrap" MaxWidth="620"
+                       Text="{Binding AboutDescription}" />
+            <TextBlock Classes="caption" Text="{Binding DataLocation}"
+                       TextTrimming="CharacterEllipsis" MaxWidth="620" />
+          </StackPanel>
+
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+            <Button Classes="outline small" Command="{Binding OpenLogsFolderCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{StaticResource IconTerminal}" Width="12" Height="12" />
+                <TextBlock Text="{loc:Tr Key=Settings.About.Logs}" FontSize="11" />
+              </StackPanel>
+            </Button>
+            <Button Classes="outline small" Command="{Binding OpenDataFolderCommand}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{StaticResource IconFolder}" Width="12" Height="12" />
+                <TextBlock Text="{loc:Tr Key=Settings.About.Data}" FontSize="11" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

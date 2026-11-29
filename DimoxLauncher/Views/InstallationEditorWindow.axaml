@@ -1,0 +1,804 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:DimoxLauncher.ViewModels"
+        xmlns:controls="using:DimoxLauncher.Controls"
+        xmlns:views="using:DimoxLauncher.Views"
+        xmlns:minecraft="using:DimoxLauncher.Services.Minecraft"
+        xmlns:conv="using:DimoxLauncher.Converters"
+        xmlns:loc="using:DimoxLauncher.Localization"
+        x:Class="DimoxLauncher.Views.InstallationEditorWindow"
+        x:DataType="vm:InstallationEditorViewModel"
+        Title="{loc:Tr Key=Editor.WindowTitle}"
+        Width="1200" Height="880"
+        MinWidth="1040" MinHeight="760"
+        CanResize="True" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaChromeHints="NoChrome"
+        ExtendClientAreaTitleBarHeightHint="40"
+        Background="{DynamicResource AppBackgroundBrush}">
+  <Border BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1">
+  <Grid RowDefinitions="40,*,Auto">
+
+    <!-- Title bar -->
+    <Border Grid.Row="0" Background="{DynamicResource TitleBarBrush}" PointerPressed="TitleBar_PointerPressed"
+            BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,2">
+      <Grid ColumnDefinitions="*,Auto" Margin="18,0,4,0">
+        <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+          <Border Width="22" Height="22" CornerRadius="0" Background="{DynamicResource AccentSoftBrush}"
+                  BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2">
+            <PathIcon Data="{StaticResource IconGrid}" Width="12" Height="12" Foreground="{DynamicResource AccentBrush}" />
+          </Border>
+          <TextBlock Classes="pixel" FontSize="9" Text="{loc:Tr Key=Editor.Header}" Foreground="{DynamicResource TextMutedBrush}" />
+          <TextBlock Classes="caption" Text="·" />
+          <TextBlock Classes="caption" Text="{Binding WindowTitle}" TextTrimming="CharacterEllipsis" MaxWidth="420" />
+        </StackPanel>
+        <Button Grid.Column="1" Classes="chrome" Click="CloseButton_Click" ToolTip.Tip="{loc:Tr Key=App.Close}">
+          <PathIcon Data="{StaticResource IconClose}" Width="10" Height="10" />
+        </Button>
+      </Grid>
+    </Border>
+
+    <!-- Body -->
+    <Grid Grid.Row="1" ColumnDefinitions="*,348" Margin="26,18,26,10" ColumnSpacing="20">
+      <Grid Grid.Column="0" RowDefinitions="Auto,*" RowSpacing="10">
+        <StackPanel Grid.Row="0" Spacing="4">
+          <TextBlock Classes="pixel" FontSize="10" Text="{Binding Eyebrow}" Foreground="{DynamicResource AccentBrush}" />
+          <TextBlock Classes="h2" Text="{Binding WindowTitle}" TextTrimming="CharacterEllipsis" />
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:Tr Key=Editor.Intro}" />
+        </StackPanel>
+
+        <TabControl Grid.Row="1" Classes="editorTabs" SelectedIndex="{Binding SelectedTabIndex}">
+
+          <!-- GENERAL -->
+          <TabItem Header="{loc:Tr Key=Editor.Tabs.General}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,10,0,0">
+              <StackPanel Spacing="16" Margin="0,0,8,0">
+
+                <!-- Identity -->
+                <Border Classes="card" Padding="18">
+                  <StackPanel Spacing="14">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel Spacing="3">
+                        <TextBlock Classes="h4" Text="{loc:Tr Key=Editor.Identity.Title}" />
+                        <TextBlock Classes="caption" Text="{loc:Tr Key=Editor.Identity.Description}" />
+                      </StackPanel>
+                      <Border Grid.Column="1" Classes="chip accent">
+                        <TextBlock Classes="pixel" FontSize="9" Text="{loc:Tr Key=Editor.Identity.Profile}" Foreground="{DynamicResource AccentBrush}" />
+                      </Border>
+                    </Grid>
+
+                    <StackPanel Spacing="6">
+                      <TextBlock Classes="label" Text="{loc:Tr Key=Editor.Name.Label}" />
+                      <TextBox Text="{Binding Name}" Watermark="{loc:Tr Key=Editor.Name.Watermark}" MaxLength="64" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="8">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="label" Text="{loc:Tr Key=Editor.Icon.Label}" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                          <Button Classes="tiny outline" Command="{Binding UploadIconCommand}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                              <PathIcon Data="{StaticResource IconUpload}" Width="11" Height="11" />
+                              <TextBlock Text="{loc:Tr Key=Editor.Icon.Upload}" FontSize="11" />
+                            </StackPanel>
+                          </Button>
+                          <Button Classes="tiny ghost" Content="{loc:Tr Key=Common.Reset}" Command="{Binding ResetIconCommand}" />
+                        </StackPanel>
+                      </Grid>
+                      <ItemsControl ItemsSource="{Binding IconChoices}">
+                        <ItemsControl.ItemsPanel>
+                          <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal" />
+                          </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:IconChoice">
+                            <Button Classes="iconOption" Classes.active="{Binding IsSelected}"
+                                    Command="{Binding $parent[Window].((vm:InstallationEditorViewModel)DataContext).SelectIconCommand}"
+                                    CommandParameter="{Binding Key}" ToolTip.Tip="{Binding Tagline}">
+                              <StackPanel Spacing="3" HorizontalAlignment="Center">
+                                <controls:InstallationIcon Width="34" Height="34" IconKey="{Binding Key}" />
+                                <TextBlock Text="{Binding Name}" FontSize="9" HorizontalAlignment="Center" />
+                              </StackPanel>
+                            </Button>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <TextBlock Classes="caption" TextWrapping="Wrap" Text="{loc:Tr Key=Editor.Icon.Hint}" />
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+
+                <!-- Version + loader -->
+                <Border Classes="card" Padding="18">
+                  <StackPanel Spacing="14">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <StackPanel Spacing="3">
+                        <TextBlock Classes="h4" Text="{loc:Tr Key=Editor.Version.Title}" />
+                        <TextBlock Classes="caption" Text="{loc:Tr Key=Editor.Version.Description}" />
+                      </StackPanel>
+                      <Border Grid.Column="1" Classes="chip">
+                        <TextBlock Classes="caption" Text="{Binding RequiredJavaLabel}" />
+                      </Border>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                      <StackPanel Spacing="6">
+                        <TextBlock Classes="label" Text="{loc:Tr Key=Editor.Version.Label}" />
+                        <ComboBox ItemsSource="{Binding Versions}" SelectedItem="{Binding SelectedVersion}"
+                                  IsEnabled="{Binding !IsLoadingVersions}" HorizontalAlignment="Stretch">
+                          <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:MinecraftVersionChoice">
+                              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                                <TextBlock Text="{Binding Id}" FontSize="12" VerticalAlignment="Center" />
+                                <Border Grid.Column="1" Classes="chip" Padding="6,1" HorizontalAlignment="Left">
+                                  <TextBlock Text="{Binding TypeLabel}" FontSize="9" />
+                                </Border>
+                                <TextBlock Grid.Column="2" Text="{Binding ReleasedLabel}" Classes="caption"
+                                           VerticalAlignment="Center" />
+                              </Grid>
+                            </DataTemplate>
+                          </ComboBox.ItemTemplate>
+                        </ComboBox>
+                      </StackPanel>
+                      <StackPanel Grid.Column="1" Spacing="6" Width="170">
+                        <TextBlock Classes="label" Text="{loc:Tr Key=Editor.Version.Search}" />
+                        <TextBox Text="{Binding VersionFilter}" Watermark="{loc:Tr Key=Editor.Version.Filter}" />
+                      </StackPanel>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Classes="caption" Text="{Binding VersionStatus}" TextTrimming="CharacterEllipsis" />
+                      <CheckBox Grid.Column="1" Content="{loc:Tr Key=Editor.Version.ShowSnapshots}" FontSize="11" IsChecked="{Binding ShowSnapshots}" />
+                    </Grid>
+
+                    <Separator Margin="0,2" />
+
+                    <TextBlock Classes="label" Text="{loc:Tr Key=Editor.Loader.Label}" />
+                    <ItemsControl ItemsSource="{Binding LoaderChoices}">
+                      <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                          <WrapPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                      </ItemsControl.ItemsPanel>
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:LoaderChoice">
+                          <Button Classes="loaderOption" Classes.active="{Binding IsSelected}"
+                                  Command="{Binding $parent[Window].((vm:InstallationEditorViewModel)DataContext).SelectLoaderCommand}"
+                                  CommandParameter="{Binding}">
+                            <StackPanel Spacing="1" HorizontalAlignment="Center">
+                              <TextBlock Text="{Binding Label}" FontWeight="SemiBold" FontSize="12" HorizontalAlignment="Center" />
+                              <TextBlock Text="{Binding Tagline}" FontSize="9" Classes="caption" HorizontalAlignment="Center" />
+                            </StackPanel>
+                          </Button>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" IsVisible="{Binding Loader, Converter={x:Static conv:NotVanillaLoaderConverter.Instance}}">
+                      <StackPanel Spacing="6">
+                        <TextBlock Classes="label" Text="{loc:Tr Key=Editor.Loader.Build}" />
+                        <ComboBox ItemsSource="{Binding LoaderVersions}" SelectedItem="{Binding SelectedLoaderVersion}"
+                                  IsEnabled="{Binding !IsLoadingLoaders}" HorizontalAlignment="Stretch">
+                          <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="minecraft:LoaderVersionOption">
+                              <Grid ColumnDefinitions="*,Auto">
+                                <TextBlock Text="{Binding Version}" FontSize="12" />
+                                <Border Grid.Column="1" Classes="chip accent" Padding="6,1" IsVisible="{Binding IsRecommended}">
+                                  <TextBlock Text="{loc:Tr Key=Common.Recommended}" FontSize="8" Foreground="{DynamicResource AccentBrush}" />
+                                </Border>
+                              </Grid>
+                            </DataTemplate>
+                          </ComboBox.ItemTemplate>
+                        </ComboBox>
+                      </StackPanel>
+                      <Button Grid.Column="1" Classes="iconButton" VerticalAlignment="Bottom" Margin="0,0,0,1"
+                              Command="{Binding RefreshLoaderVersionsCommand}" ToolTip.Tip="{loc:Tr Key=Editor.Loader.RefreshTip}">
+                        <PathIcon Data="{StaticResource IconRefresh}" Width="15" Height="15" />
+                      </Button>
+                    </Grid>
+
+                    <TextBlock Classes="caption" Text="{Binding LoaderStatus}" TextWrapping="Wrap" />
+
+                    <!-- Vanilla policy: mods and shaders are disabled by renaming, never deleted. -->
+                    <Border Classes="panel" Padding="11,9" IsVisible="{Binding ShowVanillaWarning}"
+                            Background="{DynamicResource DangerSoftBrush}" BorderBrush="{DynamicResource WarningBrush}">
+                      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="9">
+                        <PathIcon Data="{StaticResource IconWarning}" Width="15" Height="15"
+                                  Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Top" />
+                        <StackPanel Grid.Column="1" Spacing="3">
+                          <TextBlock Text="{Binding VanillaWarning}" FontSize="11" FontWeight="SemiBold" TextWrapping="Wrap" />
+                          <TextBlock Classes="caption" Text="{loc:Tr Key=Content.Policy.VanillaExplanation}" TextWrapping="Wrap" />
+                        </StackPanel>
+                      </Grid>
+                    </Border>
+
+                    <Border Classes="panel" Padding="10,8" IsVisible="{Binding HasLoaderPolicyMessage}">
+                      <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                        <PathIcon Data="{StaticResource IconShield}" Width="14" Height="14"
+                                  Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Top" />
+                        <TextBlock Grid.Column="1" Text="{Binding LoaderPolicyMessage}" FontSize="11" TextWrapping="Wrap" />
+                        <ProgressBar Grid.Column="2" IsIndeterminate="True" Width="46" Height="3"
+                                     VerticalAlignment="Center" IsVisible="{Binding IsLoaderPolicyBusy}" />
+                      </Grid>
+                    </Border>
+
+                    <!-- Compatibility report after switching away from Vanilla. -->
+                    <Border Classes="panel" Padding="12" IsVisible="{Binding HasLoaderPolicyReport}"
+                            Background="{DynamicResource SurfaceSunkenBrush}">
+                      <StackPanel Spacing="8">
+                        <StackPanel Spacing="2">
+                          <TextBlock Classes="label" Text="{loc:Tr Key=Content.Policy.ReportTitle}" />
+                          <TextBlock Classes="caption" Text="{loc:Tr Key=Content.Policy.ReportHint}" TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <StackPanel Spacing="5" IsVisible="{Binding HasRestorableContent}">
+                          <Grid ColumnDefinitions="*,Auto">
+                            <TextBlock Text="{Binding RestorableHeader}" FontSize="11" FontWeight="SemiBold"
+                                       VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Classes="tiny outline" Content="{Binding EnableCompatibleLabel}"
+                                    Command="{Binding EnableCompatibleContentCommand}"
+                                    IsEnabled="{Binding !IsLoaderPolicyBusy}" />
+                          </Grid>
+                          <ScrollViewer MaxHeight="160" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding RestorableContent}">
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ContentPolicyItemViewModel">
+                                  <Border Classes="panel" Padding="7" Margin="0,0,0,5">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                      <StackPanel Spacing="1">
+                                        <TextBlock Text="{Binding Title}" FontSize="11" FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Classes="caption" FontSize="9" Text="{Binding Reason}"
+                                                   TextWrapping="Wrap" MaxHeight="34" />
+                                      </StackPanel>
+                                      <StackPanel Grid.Column="1" Spacing="3" HorizontalAlignment="Right"
+                                                  VerticalAlignment="Center">
+                                        <Border Classes="chip accent" Padding="5,0" HorizontalAlignment="Right">
+                                          <TextBlock Text="{Binding StateLabel}" FontSize="8"
+                                                     Foreground="{DynamicResource AccentBrush}" />
+                                        </Border>
+                                        <Button Classes="tiny outline" Content="{loc:Tr Key=Content.Policy.EnableOne}"
+                                                IsVisible="{Binding IsCompatible}"
+                                                Command="{Binding $parent[Window].((vm:InstallationEditorViewModel)DataContext).EnablePolicyItemCommand}"
+                                                CommandParameter="{Binding}" />
+                                      </StackPanel>
+                                    </Grid>
+                                  </Border>
+                                </DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                          </ScrollViewer>
+                        </StackPanel>
+
+                        <StackPanel Spacing="5" IsVisible="{Binding HasBlockedContent}">
+                          <TextBlock Text="{Binding BlockedHeader}" FontSize="11" FontWeight="SemiBold" />
+                          <ScrollViewer MaxHeight="160" VerticalScrollBarVisibility="Auto">
+                            <ItemsControl ItemsSource="{Binding BlockedContent}">
+                              <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:ContentPolicyItemViewModel">
+                                  <Border Classes="panel" Padding="7" Margin="0,0,0,5">
+                                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                      <StackPanel Spacing="1">
+                                        <TextBlock Text="{Binding Title}" FontSize="11" FontWeight="SemiBold"
+                                                   TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Classes="caption" FontSize="9" Text="{Binding Reason}"
+                                                   TextWrapping="Wrap" MaxHeight="34" />
+                                      </StackPanel>
+                                      <Border Grid.Column="1" Classes="chip" Padding="5,0" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding StateLabel}" FontSize="8" />
+                                      </Border>
+                                    </Grid>
+                                  </Border>
+                                </DataTemplate>
+                              </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                          </ScrollViewer>
+                        </StackPanel>
+                      </StackPanel>
+                    </Border>
+                  </StackPanel>
+                </Border>
+
+                <!-- Java and memory -->
+                <Border Classes="card" Padding="18">
+                  <StackPanel Spacing="14">
+                    <StackPanel Spacing="3">
+                      <TextBlock Classes="h4" Text="{loc:Tr Key=Editor.Runtime.Title}" />
+                      <TextBlock Classes="caption" Text="{loc:Tr Key=Editor.Runtime.Description}" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="6">
+                      <Grid ColumnDefinitions="*,Auto">
+                        <TextBlock Classes="label" Text="{loc:Tr Key=Editor.Runtime.Java}" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4">
+                          <Button Classes="tiny outline" Command="{Binding BrowseJavaCommand}" Content="{loc:Tr Key=Common.Browse}" />
+                          <Button Classes="tiny ghost" Command="{Binding RefreshJavaCommand}" Content="{loc:Tr Key=Common.Detect}" />
+                        </StackPanel>
+                      </Grid>
+                      <ComboBox ItemsSource="{Binding JavaChoices}" SelectedItem="{Binding SelectedJava}"
+                                MinHeight="48" HorizontalAlignment="Stretch">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate x:DataType="vm:JavaChoice">
+                            <StackPanel Spacing="1">
+                              <TextBlock Text="{Binding Label}" FontSize="12" />
+                              <TextBlock Text="{Binding Detail}" Classes="caption" FontSize="9" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                      <Border Classes="panel" Padding="9,7" IsVisible="{Binding JavaWarning, Converter={x:Static conv:StringNotEmptyConverter.Instance}}"
+                              Background="{DynamicResource DangerSoftBrush}" BorderBrush="{DynamicResource WarningBrush}">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                          <PathIcon Data="{StaticResource IconWarning}" Width="14" Height="14"
+                                    Foreground="{DynamicResource WarningBrush}" />
+                          <TextBlock Text="{Binding JavaWarning}" Classes="caption" TextWrapping="Wrap" MaxWidth="560" />
+                        </StackPanel>
+                      </Border>
+                    </StackPanel>
+
+                    <Grid ColumnDefinitions="*,16,*">
+                      <StackPanel Spacing="6">
+                        <TextBlock Classes="label" Text="{loc:Tr Key=Editor.Runtime.MinRam}" />
+                        <NumericUpDown Value="{Binding MinMemoryMb}" Minimum="256" Maximum="65536" Increment="256"
+                                       FormatString="0" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="2" Spacing="6">
+                        <TextBlock Classes="label" Text="{loc:Tr Key=Editor.Runtime.MaxRam}" />
+                        <NumericUpDown Value="{Binding MaxMemoryMb}" Minimum="256" Maximum="65536" Increment="256"
+                                       FormatString="0" />
+                      </StackPanel>
+                    </Grid>
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Classes="caption" Text="{Binding MemoryHint}" TextWrapping="Wrap" MaxWidth="520" />
+                      <TextBlock Grid.Column="1" Classes="caption" Text="{Binding MemoryBudgetLabel}" VerticalAlignment="Top" />
+                    </Grid>
+                  </StackPanel>
+                </Border>
+
+                <!-- Paths and arguments -->
+                <Border Classes="card" Padding="18">
+                  <StackPanel Spacing="14">
+                    <StackPanel Spacing="3">
+                      <TextBlock Classes="h4" Text="{loc:Tr Key=Editor.Paths.Title}" />
+                      <TextBlock Classes="caption" Text="{loc:Tr Key=Editor.Paths.Description}" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="6">
+                      <TextBlock Classes="label" Text="{loc:Tr Key=Editor.Paths.GameDirectory}" />
+                      <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="6">
+                        <TextBox Text="{Binding GameDirectory}" Watermark="{loc:Tr Key=Editor.Paths.GameDirectoryWatermark}" />
+                        <Button Grid.Column="1" Classes="small outline" Command="{Binding BrowseGameDirectoryCommand}" Content="{loc:Tr Key=Common.Browse}" />
+                        <Button Grid.Column="2" Classes="small ghost" Command="{Binding OpenGameDirectoryCommand}" ToolTip.Tip="{loc:Tr Key=Editor.Paths.OpenTip}">
+                          <PathIcon Data="{StaticResource IconFolder}" Width="14" Height="14" />
+                        </Button>
+                      </Grid>
+                      <TextBlock Classes="caption" Text="{Binding GameDirectoryHint}" />
+                    </StackPanel>
+
+                    <Grid ColumnDefinitions="*,16,*">
+                      <StackPanel Spacing="6">
+                        <TextBlock Classes="label" Text="{loc:Tr Key=Editor.Paths.JvmArguments}" />
+                        <TextBox Text="{Binding JvmArguments}" Watermark="-XX:+UseG1GC" AcceptsReturn="True"
+                                 TextWrapping="Wrap" MinHeight="66" MaxHeight="104" />
+                      </StackPanel>
+                      <StackPanel Grid.Column="2" Spacing="6">
+                        <TextBlock Classes="label" Text="{loc:Tr Key=Editor.Paths.GameArguments}" />
+                        <TextBox Text="{Binding GameArguments}" Watermark="--width 1920 --height 1080" AcceptsReturn="True"
+                                 TextWrapping="Wrap" MinHeight="66" MaxHeight="104" />
+                      </StackPanel>
+                    </Grid>
+
+                    <StackPanel Spacing="6">
+                      <TextBlock Classes="label" Text="{loc:Tr Key=Editor.Paths.Notes}" />
+                      <TextBox Text="{Binding Notes}" Watermark="{loc:Tr Key=Editor.Paths.NotesWatermark}" AcceptsReturn="True"
+                               TextWrapping="Wrap" MinHeight="58" MaxHeight="100" />
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </ScrollViewer>
+          </TabItem>
+
+          <!-- SCREENSHOTS -->
+          <TabItem Header="{loc:Tr Key=Editor.Tabs.Screenshots}">
+            <Grid RowDefinitions="Auto,Auto,*" RowSpacing="10" Margin="0,10,0,0">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="3">
+                  <TextBlock Classes="h4" Text="{loc:Tr Key=Editor.Screenshots.Title}" />
+                  <TextBlock Classes="caption" Text="{loc:Tr Key=Editor.Screenshots.Description}" TextWrapping="Wrap" MaxWidth="480" />
+                  <TextBlock Classes="faint" FontSize="10" Text="{Binding ScreenshotCountLabel}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
+                  <Button Classes="tiny outline" Command="{Binding RefreshScreenshotsCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                      <PathIcon Data="{StaticResource IconRefresh}" Width="11" Height="11" />
+                      <TextBlock Text="{loc:Tr Key=Common.Refresh}" FontSize="10" />
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="iconButton" Width="30" Height="30" Command="{Binding OpenScreenshotsFolderCommand}"
+                          ToolTip.Tip="{loc:Tr Key=Editor.Screenshots.OpenFolder}">
+                    <PathIcon Data="{StaticResource IconFolder}" Width="13" Height="13" />
+                  </Button>
+                </StackPanel>
+              </Grid>
+
+              <Border Grid.Row="1" Classes="panel" Padding="9,7" IsVisible="{Binding TabStatus, Converter={x:Static conv:StringNotEmptyConverter.Instance}}">
+                <TextBlock Text="{Binding TabStatus}" Classes="caption" TextWrapping="Wrap" />
+              </Border>
+
+              <Grid Grid.Row="2">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                  <ItemsControl ItemsSource="{Binding Screenshots}" Margin="0,0,8,0">
+                    <ItemsControl.ItemsPanel>
+                      <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal" />
+                      </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:EditorScreenshotViewModel">
+                        <Border Classes="tile" Width="214" Padding="8" Margin="0,0,10,10">
+                          <StackPanel Spacing="6">
+                            <Border Height="118" CornerRadius="0" ClipToBounds="True"
+                                    Background="{DynamicResource SurfaceSunkenBrush}"
+                                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                              <Image Source="{Binding Thumbnail}" Stretch="UniformToFill" />
+                            </Border>
+                            <TextBlock Text="{Binding FileName}" FontSize="10" FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis" />
+                            <Grid ColumnDefinitions="*,Auto">
+                              <TextBlock Classes="faint" FontSize="9" Text="{Binding CreatedLabel}" />
+                              <TextBlock Grid.Column="1" Classes="faint" FontSize="9" Text="{Binding SizeLabel}" />
+                            </Grid>
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                              <Button Classes="tiny outline" Content="{loc:Tr Key=Editor.Screenshots.Open}"
+                                      Command="{Binding $parent[Window].((vm:InstallationEditorViewModel)DataContext).OpenScreenshotCommand}"
+                                      CommandParameter="{Binding}" />
+                              <Button Classes="tiny ghost dangerIcon" Content="{loc:Tr Key=Common.Delete}"
+                                      Command="{Binding $parent[Window].((vm:InstallationEditorViewModel)DataContext).DeleteScreenshotCommand}"
+                                      CommandParameter="{Binding}" />
+                            </StackPanel>
+                          </StackPanel>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+                <StackPanel IsVisible="{Binding HasNoScreenshots}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Spacing="10" MaxWidth="380">
+                  <PathIcon Data="{StaticResource IconCamera}" Width="38" Height="38" Opacity="0.4" HorizontalAlignment="Center" />
+                  <TextBlock Classes="h4" Text="{loc:Tr Key=Editor.Screenshots.EmptyTitle}" HorizontalAlignment="Center" />
+                  <TextBlock Classes="caption" Text="{loc:Tr Key=Editor.Screenshots.EmptyBody}" TextWrapping="Wrap" TextAlignment="Center" />
+                  <ProgressBar IsIndeterminate="True" Height="3" Width="140" IsVisible="{Binding IsTabBusy}" />
+                </StackPanel>
+              </Grid>
+            </Grid>
+          </TabItem>
+
+          <!-- WORLDS -->
+          <TabItem Header="{loc:Tr Key=Editor.Tabs.Worlds}">
+            <Grid RowDefinitions="Auto,Auto,*" RowSpacing="10" Margin="0,10,0,0">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="3">
+                  <TextBlock Classes="h4" Text="{loc:Tr Key=Editor.Worlds.Title}" />
+                  <TextBlock Classes="caption" Text="{loc:Tr Key=Editor.Worlds.Description}" TextWrapping="Wrap" MaxWidth="480" />
+                  <TextBlock Classes="faint" FontSize="10" Text="{Binding WorldCountLabel}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
+                  <Button Classes="tiny outline" Command="{Binding RefreshWorldsCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                      <PathIcon Data="{StaticResource IconRefresh}" Width="11" Height="11" />
+                      <TextBlock Text="{loc:Tr Key=Common.Refresh}" FontSize="10" />
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="iconButton" Width="30" Height="30" Command="{Binding OpenWorldsFolderCommand}"
+                          ToolTip.Tip="{loc:Tr Key=Editor.Worlds.OpenFolder}">
+                    <PathIcon Data="{StaticResource IconFolder}" Width="13" Height="13" />
+                  </Button>
+                </StackPanel>
+              </Grid>
+
+              <Border Grid.Row="1" Classes="panel" Padding="9,7" IsVisible="{Binding TabStatus, Converter={x:Static conv:StringNotEmptyConverter.Instance}}">
+                <TextBlock Text="{Binding TabStatus}" Classes="caption" TextWrapping="Wrap" />
+              </Border>
+
+              <Grid Grid.Row="2">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                  <ItemsControl ItemsSource="{Binding Worlds}" Margin="0,0,8,0">
+                    <ItemsControl.ItemTemplate>
+                      <DataTemplate x:DataType="vm:EditorWorldViewModel">
+                        <Border Classes="interactivePanel" Padding="10" Margin="0,0,0,8">
+                          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                            <Border Width="52" Height="52" CornerRadius="0" ClipToBounds="True"
+                                    Background="{DynamicResource SurfaceSunkenBrush}"
+                                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                              <Panel>
+                                <PathIcon Data="{StaticResource IconWorld}" Width="24" Height="24" Opacity="0.35"
+                                          HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <Image Source="{Binding Icon}" Stretch="UniformToFill" />
+                              </Panel>
+                            </Border>
+                            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                              <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="12"
+                                         TextTrimming="CharacterEllipsis" />
+                              <TextBlock Classes="caption" FontSize="10">
+                                <Run Text="{Binding VersionLabel}" />
+                                <Run Text=" · " />
+                                <Run Text="{Binding LastModifiedLabel}" />
+                                <Run Text=" · " />
+                                <Run Text="{Binding SizeLabel}" />
+                              </TextBlock>
+                              <TextBlock Classes="faint" FontSize="9" Text="{Binding FolderPath}"
+                                         TextTrimming="CharacterEllipsis" MaxWidth="520" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                              <Button Classes="tiny outline" Content="{loc:Tr Key=Editor.Worlds.Open}"
+                                      Command="{Binding $parent[Window].((vm:InstallationEditorViewModel)DataContext).OpenWorldFolderCommand}"
+                                      CommandParameter="{Binding}" />
+                              <Button Classes="tiny ghost dangerIcon" Content="{loc:Tr Key=Common.Delete}"
+                                      Command="{Binding $parent[Window].((vm:InstallationEditorViewModel)DataContext).DeleteWorldCommand}"
+                                      CommandParameter="{Binding}" />
+                            </StackPanel>
+                          </Grid>
+                        </Border>
+                      </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                  </ItemsControl>
+                </ScrollViewer>
+                <StackPanel IsVisible="{Binding HasNoWorlds}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                            Spacing="10" MaxWidth="380">
+                  <PathIcon Data="{StaticResource IconWorld}" Width="38" Height="38" Opacity="0.4" HorizontalAlignment="Center" />
+                  <TextBlock Classes="h4" Text="{loc:Tr Key=Editor.Worlds.EmptyTitle}" HorizontalAlignment="Center" />
+                  <TextBlock Classes="caption" Text="{loc:Tr Key=Editor.Worlds.EmptyBody}" TextWrapping="Wrap" TextAlignment="Center" />
+                  <ProgressBar IsIndeterminate="True" Height="3" Width="140" IsVisible="{Binding IsTabBusy}" />
+                </StackPanel>
+              </Grid>
+            </Grid>
+          </TabItem>
+
+          <!-- SERVERS -->
+          <TabItem Header="{loc:Tr Key=Editor.Tabs.Servers}">
+            <Grid RowDefinitions="Auto,Auto,*" RowSpacing="10" Margin="0,10,0,0">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel Spacing="3">
+                  <TextBlock Classes="h4" Text="{loc:Tr Key=Editor.Servers.Title}" />
+                  <TextBlock Classes="caption" Text="{loc:Tr Key=Editor.Servers.Description}" TextWrapping="Wrap" MaxWidth="480" />
+                  <TextBlock Classes="faint" FontSize="10" Text="{Binding ServerCountLabel}" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" VerticalAlignment="Top">
+                  <Button Classes="tiny outline" Command="{Binding RefreshServersCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="5">
+                      <PathIcon Data="{StaticResource IconRefresh}" Width="11" Height="11" />
+                      <TextBlock Text="{loc:Tr Key=Common.Refresh}" FontSize="10" />
+                    </StackPanel>
+                  </Button>
+                  <Button Classes="iconButton" Width="30" Height="30" Command="{Binding OpenServerFolderCommand}"
+                          ToolTip.Tip="{loc:Tr Key=Editor.Servers.OpenFolder}">
+                    <PathIcon Data="{StaticResource IconFolder}" Width="13" Height="13" />
+                  </Button>
+                </StackPanel>
+              </Grid>
+
+              <Border Grid.Row="1" Classes="panel" Padding="9,7" IsVisible="{Binding TabStatus, Converter={x:Static conv:StringNotEmptyConverter.Instance}}">
+                <TextBlock Text="{Binding TabStatus}" Classes="caption" TextWrapping="Wrap" />
+              </Border>
+
+              <Grid Grid.Row="2" ColumnDefinitions="*,266" ColumnSpacing="14">
+                <Grid RowDefinitions="*">
+                  <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <ItemsControl ItemsSource="{Binding Servers}">
+                      <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:EditorServerViewModel">
+                          <Border Classes="interactivePanel" Padding="9" Margin="0,0,0,7">
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                              <Border Width="40" Height="40" CornerRadius="0" Background="{DynamicResource SurfaceSunkenBrush}"
+                                      BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                                      ClipToBounds="True">
+                                <Panel>
+                                  <PathIcon Data="{StaticResource IconServer2}" Width="18" Height="18" Opacity="0.4"
+                                            HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                  <Image Source="{Binding Icon}" Stretch="UniformToFill" />
+                                </Panel>
+                              </Border>
+                              <StackPanel Grid.Column="1" Spacing="1" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Name}" FontSize="12" FontWeight="SemiBold"
+                                           TextTrimming="CharacterEllipsis" />
+                                <TextBlock Classes="caption" FontSize="10" Text="{Binding Address}" />
+                                <TextBlock Classes="faint" FontSize="9" Text="{Binding Description}"
+                                           IsVisible="{Binding HasDescription}" TextTrimming="CharacterEllipsis" />
+                              </StackPanel>
+                              <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="3" VerticalAlignment="Center">
+                                <Button Classes="tiny outline" Content="{loc:Tr Key=Common.Edit}"
+                                        Command="{Binding $parent[Window].((vm:InstallationEditorViewModel)DataContext).EditServerCommand}"
+                                        CommandParameter="{Binding}" />
+                                <Button Classes="iconButton dangerIcon" Width="26" Height="26"
+                                        Command="{Binding $parent[Window].((vm:InstallationEditorViewModel)DataContext).DeleteServerCommand}"
+                                        CommandParameter="{Binding}" ToolTip.Tip="{loc:Tr Key=Common.Delete}">
+                                  <PathIcon Data="{StaticResource IconTrash}" Width="10" Height="10" />
+                                </Button>
+                              </StackPanel>
+                            </Grid>
+                          </Border>
+                        </DataTemplate>
+                      </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                  </ScrollViewer>
+                  <TextBlock Classes="caption" Text="{loc:Tr Key=Editor.Servers.Empty}" TextWrapping="Wrap"
+                             VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="320"
+                             IsVisible="{Binding HasNoServers}" TextAlignment="Center" />
+                </Grid>
+
+                <Border Grid.Column="1" Classes="card" Padding="14">
+                  <StackPanel Spacing="9">
+                    <TextBlock Classes="h4" Text="{Binding ServerFormTitle}" />
+                    <StackPanel Spacing="4">
+                      <TextBlock Classes="label" Text="{loc:Tr Key=Editor.Servers.Name}" />
+                      <TextBox Text="{Binding ServerName}" MaxLength="64" />
+                    </StackPanel>
+                    <StackPanel Spacing="4">
+                      <TextBlock Classes="label" Text="{loc:Tr Key=Editor.Servers.Address}" />
+                      <TextBox Text="{Binding ServerAddress}" Watermark="play.example.com:25565" />
+                    </StackPanel>
+                    <StackPanel Spacing="4">
+                      <TextBlock Classes="label" Text="{loc:Tr Key=Editor.Servers.Description}" />
+                      <TextBox Text="{Binding ServerDescription}" AcceptsReturn="True" TextWrapping="Wrap"
+                               MinHeight="54" MaxHeight="80" MaxLength="256" />
+                    </StackPanel>
+                    <TextBlock Classes="caption errorText" Text="{Binding ServerError}" TextWrapping="Wrap"
+                               IsVisible="{Binding ServerError, Converter={x:Static conv:StringNotEmptyConverter.Instance}}" />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <Button Classes="primary small" Content="{loc:Tr Key=Editor.Servers.Save}"
+                              Command="{Binding SaveServerCommand}" IsEnabled="{Binding !IsTabBusy}" />
+                      <Button Classes="ghost small" Content="{loc:Tr Key=Common.Reset}" Command="{Binding NewServerCommand}" />
+                    </StackPanel>
+                    <TextBlock Classes="faint" FontSize="9" Text="{loc:Tr Key=Editor.Servers.Hint}" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Border>
+              </Grid>
+            </Grid>
+          </TabItem>
+
+          <!-- RESOURCE PACKS -->
+          <TabItem Header="{loc:Tr Key=Editor.Tabs.ResourcePacks}">
+            <views:EditorContentTabView Margin="0,10,0,0"
+                                        DataContext="{Binding $parent[Window].((vm:InstallationEditorViewModel)DataContext).ResourcePacksTab}" />
+          </TabItem>
+
+          <!-- MODS -->
+          <TabItem Header="{loc:Tr Key=Editor.Tabs.Mods}">
+            <views:EditorContentTabView Margin="0,10,0,0"
+                                        DataContext="{Binding $parent[Window].((vm:InstallationEditorViewModel)DataContext).ModsTab}" />
+          </TabItem>
+
+          <!-- SHADERS -->
+          <TabItem Header="{loc:Tr Key=Editor.Tabs.Shaders}">
+            <views:EditorContentTabView Margin="0,10,0,0"
+                                        DataContext="{Binding $parent[Window].((vm:InstallationEditorViewModel)DataContext).ShadersTab}" />
+          </TabItem>
+        </TabControl>
+      </Grid>
+
+      <!-- Live preview -->
+      <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto">
+        <StackPanel Spacing="14">
+          <Border Classes="card" Padding="20" Background="{DynamicResource HeroGradientBrush}">
+            <StackPanel Spacing="14">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Classes="pixel" FontSize="9" Text="{loc:Tr Key=Editor.Preview.Live}" Foreground="{DynamicResource AccentBrush}" />
+                <Border Classes="chip" Padding="6,1" IsVisible="{Binding IsNew}">
+                  <TextBlock Text="{loc:Tr Key=Editor.Preview.New}" FontSize="8" />
+                </Border>
+              </StackPanel>
+
+              <StackPanel HorizontalAlignment="Center" Spacing="10" Margin="0,6,0,2">
+                <Border Classes="skinViewport" Width="124" Height="124" Background="{DynamicResource SurfaceSunkenBrush}">
+                  <controls:InstallationIcon Width="96" Height="96" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                             IconKey="{Binding IconKey}" CustomIconPath="{Binding CustomIconPath}" />
+                </Border>
+                <TextBlock Text="{Binding PreviewName}" FontWeight="SemiBold" FontSize="17"
+                           HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" MaxWidth="280" />
+                <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                  <Border Classes="chip"><TextBlock Classes="caption" Text="{Binding VersionSummary}" /></Border>
+                  <Border Classes="chip"><TextBlock Classes="caption" Text="{Binding LoaderSummary}" /></Border>
+                </StackPanel>
+              </StackPanel>
+
+              <Border Classes="panel" Padding="13">
+                <StackPanel Spacing="10">
+                  <Grid ColumnDefinitions="Auto,*">
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                      <PathIcon Data="{StaticResource IconJava}" Width="13" Height="13" />
+                      <TextBlock Classes="caption" Text="{loc:Tr Key=Editor.Preview.Java}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Text="{Binding JavaSummary}" FontSize="11" TextAlignment="Right"
+                               TextTrimming="CharacterEllipsis" />
+                  </Grid>
+                  <Grid ColumnDefinitions="Auto,*">
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                      <PathIcon Data="{StaticResource IconMemory}" Width="13" Height="13" />
+                      <TextBlock Classes="caption" Text="{loc:Tr Key=Editor.Preview.Memory}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Text="{Binding MemorySummary}" FontSize="11" TextAlignment="Right" />
+                  </Grid>
+                  <Grid ColumnDefinitions="Auto,*">
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                      <PathIcon Data="{StaticResource IconFolder}" Width="13" Height="13" />
+                      <TextBlock Classes="caption" Text="{loc:Tr Key=Editor.Preview.Folder}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Text="{Binding GameDirectoryShort}" FontSize="11" TextAlignment="Right"
+                               TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding GameDirectory}" />
+                  </Grid>
+                  <Grid ColumnDefinitions="Auto,*">
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                      <PathIcon Data="{StaticResource IconCheck}" Width="13" Height="13" />
+                      <TextBlock Classes="caption" Text="{loc:Tr Key=Editor.Preview.State}" />
+                    </StackPanel>
+                    <TextBlock Grid.Column="1" Text="{Binding PreviewState}"
+                               FontSize="11" TextAlignment="Right" />
+                  </Grid>
+                </StackPanel>
+              </Border>
+
+              <Border Classes="panel" Padding="12" Background="{DynamicResource AccentSoftBrush}"
+                      BorderBrush="{DynamicResource AccentBrush}">
+                <StackPanel Orientation="Horizontal" Spacing="9">
+                  <PathIcon Data="{StaticResource IconDownload}" Width="15" Height="15"
+                            Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Top" />
+                  <TextBlock Text="{Binding InstallHint}" FontSize="11" TextWrapping="Wrap" MaxWidth="256" />
+                </StackPanel>
+              </Border>
+
+              <CheckBox Content="{loc:Tr Key=Editor.Preview.Enabled}" IsChecked="{Binding IsEnabled}" FontSize="12" />
+            </StackPanel>
+          </Border>
+
+          <Border Classes="panel" Padding="14">
+            <StackPanel Spacing="7">
+              <StackPanel Orientation="Horizontal" Spacing="7">
+                <PathIcon Data="{StaticResource IconInfo}" Width="14" Height="14" Foreground="{DynamicResource InfoBrush}" />
+                <TextBlock Classes="label" Text="{loc:Tr Key=Editor.Preview.GoodToKnow}" />
+              </StackPanel>
+              <TextBlock Classes="caption" TextWrapping="Wrap"
+                         Text="{loc:Tr Key=Editor.Preview.GoodToKnowBody}" />
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- Busy overlay -->
+      <Border Grid.ColumnSpan="2" Background="{DynamicResource ScrimBrush}" IsVisible="{Binding IsBusy}"
+              CornerRadius="0" ZIndex="20">
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="14" Width="320">
+          <Border Width="54" Height="54" CornerRadius="0" Background="{DynamicResource SurfaceBrush}"
+                  BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2" HorizontalAlignment="Center">
+            <PathIcon Data="{StaticResource IconCube}" Width="28" Height="28" Foreground="{DynamicResource AccentBrush}" />
+          </Border>
+          <TextBlock Text="{Binding BusyMessage}" TextAlignment="Center" TextWrapping="Wrap" FontSize="12" />
+          <ProgressBar IsIndeterminate="True" Height="4" Width="220" />
+        </StackPanel>
+      </Border>
+    </Grid>
+
+    <!-- Footer -->
+    <Border Grid.Row="2" Background="{DynamicResource SurfaceSunkenBrush}" BorderBrush="{DynamicResource DividerBrush}"
+            BorderThickness="0,1,0,0" Padding="26,13">
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="10">
+        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <PathIcon Data="{StaticResource IconWarning}" Width="14" Height="14"
+                    Foreground="{DynamicResource DangerBrush}"
+                    IsVisible="{Binding ValidationError, Converter={x:Static conv:StringNotEmptyConverter.Instance}}" />
+          <TextBlock Text="{Binding ValidationError}" Classes="errorText" MaxWidth="520" TextWrapping="Wrap"
+                     IsVisible="{Binding ValidationError, Converter={x:Static conv:StringNotEmptyConverter.Instance}}" />
+          <TextBlock Classes="caption" Text="{loc:Tr Key=Editor.Footer.Downloads}"
+                     IsVisible="{Binding !IsSaving}" />
+        </StackPanel>
+        <Button Grid.Column="1" Classes="ghost" Content="{loc:Tr Key=Common.Cancel}" Command="{Binding CancelCommand}" IsEnabled="{Binding !IsSaving}" />
+        <Button Grid.Column="2" Classes="outline" Content="{loc:Tr Key=Common.Save}" Command="{Binding SaveCommand}" IsEnabled="{Binding !IsBusy}" />
+        <Button Grid.Column="3" Classes="primary" Content="{Binding PrimaryActionLabel}"
+                Command="{Binding SaveAndInstallCommand}" IsEnabled="{Binding !IsBusy}" MinWidth="150" />
+      </Grid>
+    </Border>
+  </Grid>
+  </Border>
+</Window>

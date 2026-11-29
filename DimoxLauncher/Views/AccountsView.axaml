@@ -1,0 +1,260 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:DimoxLauncher.ViewModels"
+             xmlns:controls="using:DimoxLauncher.Controls"
+             xmlns:conv="using:DimoxLauncher.Converters"
+             xmlns:loc="using:DimoxLauncher.Localization"
+             x:Class="DimoxLauncher.Views.AccountsView"
+             x:DataType="vm:AccountsViewModel">
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Spacing="16">
+
+      <!-- Header -->
+      <Border Classes="card" Padding="22,18">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
+          <StackPanel Spacing="6">
+            <TextBlock Classes="pixel" FontSize="10" Text="{loc:Tr Key=Accounts.Eyebrow}"
+                       Foreground="{DynamicResource AccentBrush}" />
+            <TextBlock Classes="h2" Text="{loc:Tr Key=Accounts.Title}" />
+            <TextBlock Classes="muted" TextWrapping="Wrap" MaxWidth="680"
+                       Text="{loc:Tr Key=Accounts.Body}" />
+            <Border Classes="chip" HorizontalAlignment="Left" Margin="0,4,0,0">
+              <TextBlock Classes="caption" Text="{Binding CountLabel}" />
+            </Border>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Spacing="8" VerticalAlignment="Center">
+            <Button Classes="primary" Command="{Binding BeginSignInCommand}"
+                    IsEnabled="{Binding !IsSigningIn}" Padding="18,10">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Data="{StaticResource IconUser}" Width="15" Height="15" />
+                <TextBlock Text="{Binding SignInButtonLabel}" FontSize="12" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+            <TextBlock Classes="caption" HorizontalAlignment="Center"
+                       Text="{loc:Tr Key=Accounts.SignIn.Description}" MaxWidth="300"
+                       TextWrapping="Wrap" TextAlignment="Center" />
+            <Button Classes="outline" Command="{Binding ShowOfflineAccountCommand}" Padding="18,8">
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <PathIcon Data="{StaticResource IconUser}" Width="14" Height="14" />
+                <TextBlock Text="{loc:Tr Key=Accounts.AddOffline}" FontSize="11" VerticalAlignment="Center" />
+              </StackPanel>
+            </Button>
+          </StackPanel>
+        </Grid>
+      </Border>
+
+      <!-- Offline profile creation -->
+      <Border Classes="card" Padding="20" IsVisible="{Binding ShowOfflineEditor}">
+        <StackPanel Spacing="10">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <PathIcon Data="{StaticResource IconUser}" Width="16" Height="16"
+                      Foreground="{DynamicResource AccentBrush}" />
+            <TextBlock Classes="h3" Text="{loc:Tr Key=Accounts.Offline.Title}" />
+          </StackPanel>
+          <TextBlock Classes="caption" TextWrapping="Wrap" MaxWidth="760"
+                     Text="{loc:Tr Key=Accounts.Offline.Body}" />
+
+          <!-- License gate: offline profiles require a verified Microsoft-owned Java license. -->
+          <Border Classes="panel" Padding="11,9" MaxWidth="760" HorizontalAlignment="Left"
+                  Background="{DynamicResource SurfaceSunkenBrush}"
+                  BorderBrush="{DynamicResource AccentBrush}">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="9">
+              <PathIcon Data="{StaticResource IconShield}" Width="16" Height="16" VerticalAlignment="Top"
+                        Foreground="{DynamicResource AccentBrush}" />
+              <StackPanel Grid.Column="1" Spacing="2">
+                <TextBlock Text="{Binding OfflineGateTitle}" FontSize="11" FontWeight="SemiBold" />
+                <TextBlock Text="{Binding OfflineGateMessage}" Classes="caption" TextWrapping="Wrap" />
+              </StackPanel>
+              <Button Grid.Column="2" Classes="tiny outline" VerticalAlignment="Center"
+                      Content="{loc:Tr Key=Accounts.Offline.CheckLicense}"
+                      Command="{Binding CheckLicenseCommand}"
+                      IsVisible="{Binding CanCheckLicense}" />
+            </Grid>
+          </Border>
+
+          <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" MaxWidth="640" HorizontalAlignment="Left">
+            <TextBox Text="{Binding OfflineUsername}" MaxLength="16"
+                     Watermark="{loc:Tr Key=Accounts.Offline.Username}" MinWidth="300" />
+            <Button Grid.Column="1" Classes="primary small" Content="{loc:Tr Key=Accounts.Offline.Create}"
+                    Command="{Binding CreateOfflineAccountCommand}"
+                    IsEnabled="{Binding CanCreateOffline}" />
+            <Button Grid.Column="2" Classes="ghost small" Content="{loc:Tr Key=Common.Cancel}"
+                    Command="{Binding CancelOfflineAccountCommand}" />
+          </Grid>
+          <ProgressBar IsIndeterminate="True" Height="3" MaxWidth="640" HorizontalAlignment="Left"
+                       IsVisible="{Binding IsCheckingLicense}" />
+          <TextBlock Classes="caption errorText" Text="{Binding OfflineError}" TextWrapping="Wrap"
+                     IsVisible="{Binding OfflineError, Converter={x:Static conv:StringNotEmptyConverter.Instance}}" />
+          <TextBlock Classes="faint" FontSize="10" Text="{loc:Tr Key=Accounts.Offline.Hint}" TextWrapping="Wrap" MaxWidth="720" />
+        </StackPanel>
+      </Border>
+
+      <!-- Microsoft client ID setup -->
+      <Border Classes="card" Padding="20" IsVisible="{Binding ShowClientIdEditor}"
+              BorderBrush="{DynamicResource WarningBrush}" Background="{DynamicResource SurfaceSunkenBrush}">
+        <StackPanel Spacing="10">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <PathIcon Data="{StaticResource IconShield}" Width="16" Height="16"
+                      Foreground="{DynamicResource WarningBrush}" />
+            <TextBlock Classes="h3" Text="{loc:Tr Key=Accounts.ClientId.Title}" />
+          </StackPanel>
+          <TextBlock Classes="caption" TextWrapping="Wrap" MaxWidth="760"
+                     Text="{loc:Tr Key=Accounts.ClientId.Description}" />
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10" MaxWidth="820" HorizontalAlignment="Left">
+            <TextBox Text="{Binding ClientIdInput}" Watermark="00000000-0000-0000-0000-000000000000"
+                     MinWidth="420" />
+            <Button Grid.Column="1" Classes="primary small" Content="{loc:Tr Key=Accounts.ClientId.Save}"
+                    Command="{Binding SaveClientIdCommand}" />
+          </Grid>
+          <TextBlock Classes="caption errorText" Text="{loc:Tr Key=Accounts.ClientId.Missing}"
+                     IsVisible="{Binding !IsClientIdConfigured}" />
+        </StackPanel>
+      </Border>
+
+      <!-- System-browser sign-in -->
+      <Border Classes="card" Padding="22" IsVisible="{Binding ShowBrowserSignIn}"
+              BorderBrush="{DynamicResource AccentBrush}" Background="{DynamicResource AccentSoftBrush}">
+        <StackPanel Spacing="14">
+          <StackPanel Orientation="Horizontal" Spacing="9">
+            <PathIcon Data="{StaticResource IconShield}" Width="18" Height="18"
+                      Foreground="{DynamicResource AccentBrush}" />
+            <TextBlock Classes="h3" Text="{loc:Tr Key=Accounts.Browser.Title}" />
+          </StackPanel>
+          <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:Tr Key=Accounts.Browser.Instructions}" />
+          <StackPanel Orientation="Horizontal" Spacing="10">
+            <Button Classes="ghost small" Content="{loc:Tr Key=Accounts.Browser.Cancel}"
+                    Command="{Binding CancelSignInCommand}" />
+          </StackPanel>
+          <TextBlock Classes="caption" Text="{loc:Tr Key=Accounts.Browser.Hint}" TextWrapping="Wrap" />
+          <ProgressBar IsIndeterminate="True" Height="3" />
+        </StackPanel>
+      </Border>
+
+      <!-- Progress / error status -->
+      <Border Classes="panel" Padding="14,10" IsVisible="{Binding HasStatus}">
+        <StackPanel Orientation="Horizontal" Spacing="9">
+          <ProgressBar IsIndeterminate="True" Width="22" Height="4" VerticalAlignment="Center"
+                       IsVisible="{Binding IsSigningIn}" />
+          <TextBlock Classes="caption" Text="{Binding StatusMessage}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        </StackPanel>
+      </Border>
+
+      <!-- Account cards -->
+      <ItemsControl ItemsSource="{Binding Cards}" IsVisible="{Binding HasAccounts}">
+        <ItemsControl.ItemsPanel>
+          <ItemsPanelTemplate>
+            <WrapPanel Orientation="Horizontal" />
+          </ItemsPanelTemplate>
+        </ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="vm:AccountCardViewModel">
+            <Border Classes="installationCard" Width="398" Margin="0,0,14,14" Padding="18,16">
+              <Grid RowDefinitions="Auto,Auto,Auto" RowSpacing="12">
+                <Grid Grid.Row="0" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="13">
+                  <Border Width="56" Height="56" CornerRadius="0" Background="{DynamicResource SurfaceSunkenBrush}"
+                          BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="2">
+                    <TextBlock Text="{Binding Initial}" Classes="pixel" FontWeight="Bold" FontSize="22"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </Border>
+                  <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="15"
+                                 TextTrimming="CharacterEllipsis" MaxWidth="210" />
+                      <Border Classes="chip accent" Padding="6,1" IsVisible="{Binding IsActive}">
+                        <TextBlock Text="{loc:Tr Key=Accounts.Active}" FontSize="8" FontWeight="Bold"
+                                   Foreground="{DynamicResource AccentBrush}" />
+                      </Border>
+                    </StackPanel>
+                    <TextBlock Classes="caption" Text="{Binding Uuid}" />
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <Border Classes="chip" Padding="6,1">
+                        <TextBlock Text="{Binding TypeLabel}" FontSize="9" />
+                      </Border>
+                      <Border Classes="chip" Padding="6,1">
+                        <TextBlock Text="{Binding SkinModelLabel}" FontSize="9" />
+                      </Border>
+                      <Border Classes="chip accent" Padding="6,1" IsVisible="{Binding HasVerifiedLicense}"
+                              ToolTip.Tip="{Binding LicenseVerifiedLabel}">
+                        <TextBlock Text="{Binding LicenseLabel}" FontSize="9"
+                                   Foreground="{DynamicResource AccentBrush}" />
+                      </Border>
+                      <Border Classes="chip" Padding="6,1" IsVisible="{Binding ShowUnverifiedLicense}"
+                              ToolTip.Tip="{Binding LicenseVerifiedLabel}">
+                        <TextBlock Text="{Binding LicenseLabel}" FontSize="9" />
+                      </Border>
+                      <TextBlock Classes="faint" Text="{Binding LastLoginLabel}" FontSize="10"
+                                 VerticalAlignment="Center" />
+                    </StackPanel>
+                  </StackPanel>
+                  <StackPanel Grid.Column="2" Spacing="4" HorizontalAlignment="Right">
+                    <Rectangle Width="8" Height="8" HorizontalAlignment="Right"
+                               Fill="{DynamicResource SuccessBrush}" IsVisible="{Binding ShowValidSession}" />
+                    <Rectangle Width="8" Height="8" HorizontalAlignment="Right"
+                               Fill="{DynamicResource WarningBrush}" IsVisible="{Binding ShowExpiredSession}" />
+                    <TextBlock Classes="faint" FontSize="9" Text="{Binding SessionLabel}" MaxWidth="120"
+                               TextAlignment="Right" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Grid>
+
+                <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                  <Button Classes="primary small" Content="{loc:Tr Key=Accounts.SetActive}"
+                          Command="{Binding $parent[UserControl].((vm:AccountsViewModel)DataContext).SetActiveCommand}"
+                          CommandParameter="{Binding}" IsVisible="{Binding !IsActive}" />
+                  <TextBlock Grid.Column="1" Classes="caption" VerticalAlignment="Center"
+                             Text="{Binding SessionLabel}" IsVisible="{Binding IsActive}" />
+                  <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
+                    <Button Classes="iconButton" Width="30" Height="30"
+                            ToolTip.Tip="{loc:Tr Key=Accounts.RefreshTip}"
+                            Command="{Binding $parent[UserControl].((vm:AccountsViewModel)DataContext).RefreshAccountCommand}"
+                            CommandParameter="{Binding}" IsEnabled="{Binding !IsBusy}"
+                            IsVisible="{Binding CanRefresh}">
+                      <PathIcon Data="{StaticResource IconRefresh}" Width="13" Height="13" />
+                    </Button>
+                    <Button Classes="iconButton dangerIcon" Width="30" Height="30"
+                            ToolTip.Tip="{loc:Tr Key=Accounts.Remove}"
+                            Command="{Binding $parent[UserControl].((vm:AccountsViewModel)DataContext).RemoveAccountCommand}"
+                            CommandParameter="{Binding}">
+                      <PathIcon Data="{StaticResource IconTrash}" Width="13" Height="13" />
+                    </Button>
+                  </StackPanel>
+                </Grid>
+
+                <ProgressBar Grid.Row="2" IsIndeterminate="True" Height="3" IsVisible="{Binding IsBusy}" />
+              </Grid>
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+
+      <!-- Empty state -->
+      <Border Classes="card" Padding="30" IsVisible="{Binding HasNoAccounts}">
+        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="24" MaxWidth="760" HorizontalAlignment="Center">
+          <Border Classes="skinViewport" Width="132" Height="196" ClipToBounds="True"
+                  Background="{DynamicResource HeroGradientBrush}">
+            <Grid>
+              <Border Background="{DynamicResource PixelBackdropGridBrush}" IsHitTestVisible="False" />
+              <controls:SkinPreviewControl SkinBytes="{Binding DefaultSkinBytes}"
+                                           SkinModel="{Binding PreviewModel}"
+                                           ShowCape="False" />
+            </Grid>
+          </Border>
+          <StackPanel Grid.Column="1" Spacing="12" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal" Spacing="9">
+              <PathIcon Data="{StaticResource IconUser}" Width="17" Height="17"
+                        Foreground="{DynamicResource WarningBrush}" />
+              <TextBlock Classes="h3" Text="{loc:Tr Key=Accounts.Empty.Title}" />
+            </StackPanel>
+            <TextBlock Classes="muted" TextWrapping="Wrap" Text="{loc:Tr Key=Accounts.Empty.Body}" />
+            <Border Classes="panel" Padding="11,9">
+              <TextBlock Classes="caption" TextWrapping="Wrap"
+                         Text="{loc:Tr Key=Accounts.Empty.BaseSkin}" />
+            </Border>
+            <Button Classes="primary" Content="{loc:Tr Key=Accounts.SignIn}" HorizontalAlignment="Left"
+                    Command="{Binding BeginSignInCommand}" IsEnabled="{Binding !IsSigningIn}" />
+          </StackPanel>
+        </Grid>
+      </Border>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>
