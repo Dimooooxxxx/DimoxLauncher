@@ -1,6 +1,7 @@
-# Local, machine-specific configuration (Microsoft Entra client ID)
+# Local, machine-specific configuration (Microsoft Entra client ID, CurseForge API key)
 DimoxLauncher/appsettings.Local.json
 appsettings.Local.json
+*.Local.json
 
 # Build output
 [Bb]in/

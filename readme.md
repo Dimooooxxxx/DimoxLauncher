@@ -17,16 +17,18 @@
 - **Пиксельный интерфейс и кастомизация**
   - Тёмная и светлая темы оформления, 6 цветовых акцентов (`Lime`, `Diamond`, `Gold`, `Amethyst`, `Redstone`, `Emerald`) и тактильные hover-эффекты.
   - Переключение языка интерфейса на лету: **Русский**, **English**, **简体中文**.
-- **Аккаунты и 3D-скины**
+- **Аккаунты, друзья и 3D-скины**
   - Авторизация через **Microsoft** (MSAL + Xbox Live + Minecraft Services) с проверкой владения Java Edition и поддержкой оффлайн-профилей.
-  - Интерактивный 3D-просмотр скинов и плащей (Classic / Slim), смена скина в профиле Microsoft и реальная подгрузка официальных плащей аккаунта.
+  - Переработанный интерактивный 3D-просмотр скинов и плащей (Classic / Slim), смена скина в профиле Microsoft и реальная подгрузка официальных плащей аккаунта.
+  - Система друзей по **Minecraft UUID** (с проверкой входа в аккаунт): подгрузка профилей и аватаров Mojang, добавление серверов друзей в сборку и сканер локальных / VPN-миров (`224.0.2.60:4445`).
 - **Сборки и загрузчики**
-  - Изолированные сборки для **Vanilla**, **Fabric**, **Quilt**, **Forge** и **NeoForge**.
-  - Экспорт и импорт сборок в собственном формате `.dimox`.
-  - Управление списком серверов (`servers.dat`) прямо в редакторе сборки, выбор Java и аргументов JVM.
-- **Интеграция с Modrinth**
-  - Поиск и установка **модов**, **ресурспаков** и **шейдеров** из Modrinth с фильтрами, выбором конкретной версии и проверкой совместимости (включая обнаружение конфликтов Fabric `breaks`).
+  - Изолированные сборки для **Vanilla**, **Fabric**, **Quilt**, **Forge** и **NeoForge** (включая поддержку Forge 26.3+).
+  - Быстрый экспорт с главного экрана и облегчённые архивы `.dimox` (ссылки на файлы Modrinth вместо дублирования всех модов в архив).
+  - Управление списком серверов (`servers.dat`), выбор Java, аргументов JVM и перетаскивание (Drag & Drop) локальных `.jar` / `.zip` файлов прямо в списки модов, ресурспаков и шейдеров.
+- **Интеграция с Modrinth и автообновление**
+  - Поиск и пакетный выбор **модов**, **ресурспаков** и **шейдеров** из Modrinth без потери отметки при новом поиске и с окном подтверждения списка перед установкой.
   - Импорт готовых модпаков `.mrpack` из Modrinth с фильтрами по версиям и загрузчикам.
+  - Встроенная проверка обновлений лаунчера через **GitHub Releases** с кнопкой версии и установки новой сборки в правом верхнем углу окна.
 - **Надёжные загрузки**
   - Докачиваемые очереди загрузок с проверкой контрольных сумм SHA-1, автоматическим извлечением нативных библиотек и отчётами о сбоях запуска.
 
@@ -38,13 +40,13 @@
 
 | Платформа | Файл | Примечание |
 | --- | --- | --- |
-| **Windows (x64)** | `DimoxLauncher-1.0.0-win-x64-setup.exe` | Установщик |
-| **Windows (x64, Portable)** | `DimoxLauncher-1.0.0-win-x64-portable.zip` / `DimoxLauncher.exe` | Без установки (`self-contained`) |
-| **macOS (Apple Silicon)** | `DimoxLauncher-1.0.0-osx-arm64.dmg` | Образ диска `.dmg` |
-| **macOS (Intel)** | `DimoxLauncher-1.0.0-osx-x64.dmg` | Образ диска `.dmg` |
-| **Linux (Debian / Ubuntu)** | `dimoxlauncher_1.0.0_amd64.deb` | `sudo apt install ./dimoxlauncher_1.0.0_amd64.deb` |
-| **Linux (Fedora / RHEL)** | `dimoxlauncher-1.0.0-1.x86_64.rpm` | `sudo dnf install ./dimoxlauncher-1.0.0-1.x86_64.rpm` |
-| **Linux (AppImage)** | `DimoxLauncher-1.0.0-x86_64.AppImage` | `chmod +x DimoxLauncher-1.0.0-x86_64.AppImage && ./DimoxLauncher-1.0.0-x86_64.AppImage` |
+| **Windows (x64)** | `DimoxLauncher-1.1.0-win-x64-setup.exe` | Установщик |
+| **Windows (x64, Portable)** | `DimoxLauncher-1.1.0-win-x64-portable.zip` / `DimoxLauncher.exe` | Без установки (`self-contained`) |
+| **macOS (Apple Silicon)** | `DimoxLauncher-1.1.0-osx-arm64.dmg` | Образ диска `.dmg` |
+| **macOS (Intel)** | `DimoxLauncher-1.1.0-osx-x64.dmg` | Образ диска `.dmg` |
+| **Linux (Debian / Ubuntu)** | `dimoxlauncher_1.1.0_amd64.deb` | `sudo apt install ./dimoxlauncher_1.1.0_amd64.deb` |
+| **Linux (Fedora / RHEL)** | `dimoxlauncher-1.1.0-1.x86_64.rpm` | `sudo dnf install ./dimoxlauncher-1.1.0-1.x86_64.rpm` |
+| **Linux (AppImage)** | `DimoxLauncher-1.1.0-x86_64.AppImage` | `chmod +x DimoxLauncher-1.1.0-x86_64.AppImage && ./DimoxLauncher-1.1.0-x86_64.AppImage` |
 
 > **Примечание:** для запуска Minecraft требуется установленная в системе **Java** (Java 8 / 17 / 21+ в зависимости от версии игры).
 

@@ -212,14 +212,19 @@ public sealed class MinecraftVersionService
                     continue;
                 }
 
-                if (!string.IsNullOrEmpty(coordinate.Classifier))
+                if (!string.IsNullOrEmpty(coordinate.Classifier) &&
+                    (coordinate.Classifier.Equals("sources", StringComparison.OrdinalIgnoreCase) ||
+                     coordinate.Classifier.Equals("javadoc", StringComparison.OrdinalIgnoreCase)))
                 {
-                    // Sources, javadoc and other non-runtime classifiers are never on the classpath.
+                    // Sources and javadoc artifacts are never runtime dependencies on the classpath.
                     continue;
                 }
 
                 var classpath = CreateLibrary(library, coordinate, baseUrl, isNative: false);
-                if (classpath is not null && classpathKeys.Add(coordinate.GroupArtifact))
+                var classpathKey = string.IsNullOrEmpty(coordinate.Classifier)
+                    ? coordinate.GroupArtifact
+                    : coordinate.ClassifierKey;
+                if (classpath is not null && classpathKeys.Add(classpathKey))
                     classpathLibraries.Add(classpath);
 
                 if (library.Natives is { Count: > 0 } natives)
@@ -469,7 +474,7 @@ public sealed class MinecraftVersionService
             ["${library_directory}"] = LibrariesDirectory,
             ["${classpath_separator}"] = Path.PathSeparator.ToString(),
             ["${launcher_name}"] = "DimoxLauncher",
-            ["${launcher_version}"] = "1.0.0",
+            ["${launcher_version}"] = "1.1.0",
             ["${resolution_width}"] = width.ToString(CultureInfo.InvariantCulture),
             ["${resolution_height}"] = height.ToString(CultureInfo.InvariantCulture),
             ["${quickPlayPath}"] = string.Empty

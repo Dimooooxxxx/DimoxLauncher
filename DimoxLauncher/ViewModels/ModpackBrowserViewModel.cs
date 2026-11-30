@@ -106,9 +106,6 @@ public sealed partial class ModpackBrowserViewModel : ObservableObject
     public string Header => Loc.T("ModBrowser.Source.Modrinth");
     public string SourcesLabel => Loc.T("ModBrowser.Sources");
     public string BrandsLabel => Loc.T("ModBrowser.Source.Online");
-    public string CurseForgeLabel => Loc.T("ModBrowser.Source.CurseForge");
-    public string SoonLabel => Loc.T("ModBrowser.Source.Soon");
-    public string SourceHint => Loc.T("ModBrowser.Source.Hint");
     public string SearchPlaceholder => Loc.T("ModpackBrowser.SearchPlaceholder");
     public string SearchLabel => Loc.T("ModBrowser.Search");
     public string SortLabel => Loc.T("ModBrowser.Sort");

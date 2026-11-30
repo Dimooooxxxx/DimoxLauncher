@@ -11,9 +11,9 @@ using SkiaSharp;
 namespace DimoxLauncher.Controls;
 
 /// <summary>
-/// Real-time software 3D renderer for Minecraft skins and capes. Every layer of the skin
-/// (base, hat, jacket, sleeves and pants) is drawn as textured boxes with perspective,
-/// painter depth sorting and back-face culling. Drag to rotate, scroll to zoom.
+/// Real-time software 3D renderer for Minecraft skins and capes. Renders base and overlay
+/// layers with perspective projection, UV-inset crisp pixel sampling, subtle directional
+/// face shading and back-face culling. Drag to rotate, scroll to zoom, double-click to reset.
 /// </summary>
 public sealed class SkinPreviewControl : Control
 {
@@ -29,15 +29,19 @@ public sealed class SkinPreviewControl : Control
     public static readonly StyledProperty<bool> ShowCapeProperty =
         AvaloniaProperty.Register<SkinPreviewControl, bool>(nameof(ShowCape), true);
 
+    private const float DefaultYaw = 0.42f;
+    private const float DefaultPitch = 0.08f;
+    private const float DefaultZoom = 1.12f;
+
     private readonly DispatcherTimer _turntable;
     private SKBitmap? _skinBitmap;
     private SKShader? _skinShader;
     private SKBitmap? _capeBitmap;
     private SKShader? _capeShader;
     private int _textureHeight = 64;
-    private float _yaw = 0.42f;
-    private float _pitch = 0.08f;
-    private float _zoom = 1.12f;
+    private float _yaw = DefaultYaw;
+    private float _pitch = DefaultPitch;
+    private float _zoom = DefaultZoom;
     private bool _dragging;
     private Point _lastPointer;
     private DateTime _lastInteractionUtc = DateTime.UtcNow;
@@ -108,6 +112,17 @@ public sealed class SkinPreviewControl : Control
     {
         base.OnPointerPressed(e);
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
+        if (e.ClickCount >= 2)
+        {
+            _yaw = DefaultYaw;
+            _pitch = DefaultPitch;
+            _zoom = DefaultZoom;
+            _lastInteractionUtc = DateTime.UtcNow;
+            InvalidateVisual();
+            e.Handled = true;
+            return;
+        }
+
         _dragging = true;
         _lastPointer = e.GetPosition(this);
         _lastInteractionUtc = DateTime.UtcNow;
@@ -262,27 +277,35 @@ internal sealed class SkinDrawOperation : ICustomDrawOperation
         foreach (var face in faces)
         {
             var rotated = new SkinPoint[4];
+            var sumX = 0f;
+            var sumY = 0f;
             var sumZ = 0f;
             for (var i = 0; i < 4; i++)
             {
                 rotated[i] = Rotate(face.Corners[i] - new SkinPoint(0, 16, 0));
+                sumX += rotated[i].X;
+                sumY += rotated[i].Y;
                 sumZ += rotated[i].Z;
             }
 
             var normal = Rotate(face.Normal);
-            var centerZ = sumZ / 4f;
-            var cx = (rotated[0].X + rotated[1].X + rotated[2].X + rotated[3].X) / 4f;
-            var cy = (rotated[0].Y + rotated[1].Y + rotated[2].Y + rotated[3].Y) / 4f;
-            var toCamera = new SkinPoint(-cx, -cy, CameraDistance - centerZ);
+            var cx = sumX / 4f;
+            var cy = sumY / 4f;
+            var cz = sumZ / 4f;
+            var dz = CameraDistance - cz;
+            var toCamera = new SkinPoint(-cx, -cy, dz);
             if (normal.X * toCamera.X + normal.Y * toCamera.Y + normal.Z * toCamera.Z <= 0) continue;
 
-            projected.Add(new ProjectedFace(rotated, face.Uv, centerZ, face.Overlay, face.Cape));
+            var distSq = cx * cx + cy * cy + dz * dz;
+            var shade = ComputeShade(normal);
+            projected.Add(new ProjectedFace(rotated, face.Uv, distSq, face.Overlay, face.Cape, shade));
         }
 
+        // Draw farthest faces first; break ties so overlays render cleanly over base layers.
         projected.Sort((left, right) =>
         {
-            var depth = left.Depth.CompareTo(right.Depth);
-            if (depth != 0) return depth;
+            var dist = right.DistanceSq.CompareTo(left.DistanceSq);
+            if (dist != 0) return dist;
             return left.Overlay.CompareTo(right.Overlay);
         });
 
@@ -291,11 +314,10 @@ internal sealed class SkinDrawOperation : ICustomDrawOperation
         var screenCenterY = (float)Bounds.Height / 2f + 4f;
         using var paint = new SKPaint
         {
-            IsAntialias = true,
+            IsAntialias = false,
             FilterQuality = SKFilterQuality.None,
             Shader = _skinShader
         };
-        var colors = new[] { SKColors.White, SKColors.White, SKColors.White, SKColors.White, SKColors.White, SKColors.White };
 
         foreach (var face in projected)
         {
@@ -310,20 +332,27 @@ internal sealed class SkinDrawOperation : ICustomDrawOperation
                     screenCenterY - point.Y * perspective * scale);
             }
 
-            // The quad corners are top-left, top-right, bottom-right, bottom-left.
-            // Split it into (0,1,2) and (0,2,3) so the whole face is covered.
             var bottomRight = points[2];
             var bottomLeft = points[3];
             points[3] = points[0];
             points[4] = bottomRight;
             points[5] = bottomLeft;
-            texture[0] = new SKPoint(face.Uv.Left, face.Uv.Top);
-            texture[1] = new SKPoint(face.Uv.Right, face.Uv.Top);
-            texture[2] = new SKPoint(face.Uv.Right, face.Uv.Bottom);
-            texture[3] = new SKPoint(face.Uv.Left, face.Uv.Top);
-            texture[4] = new SKPoint(face.Uv.Right, face.Uv.Bottom);
-            texture[5] = new SKPoint(face.Uv.Left, face.Uv.Bottom);
 
+            // Inset UVs microscopically to avoid sampling neighbor atlas pixels on voxel seams.
+            var left = face.Uv.Left + 0.02f * MathF.Sign(face.Uv.Width);
+            var right = face.Uv.Right - 0.02f * MathF.Sign(face.Uv.Width);
+            var top = face.Uv.Top + 0.02f * MathF.Sign(face.Uv.Height);
+            var bottom = face.Uv.Bottom - 0.02f * MathF.Sign(face.Uv.Height);
+
+            texture[0] = new SKPoint(left, top);
+            texture[1] = new SKPoint(right, top);
+            texture[2] = new SKPoint(right, bottom);
+            texture[3] = new SKPoint(left, top);
+            texture[4] = new SKPoint(right, bottom);
+            texture[5] = new SKPoint(left, bottom);
+
+            var c = new SKColor(face.Shade, face.Shade, face.Shade);
+            var colors = new[] { c, c, c, c, c, c };
             paint.Shader = face.Cape && _capeShader is not null ? _capeShader : _skinShader;
             canvas.DrawVertices(SKVertexMode.Triangles, points, texture, colors, paint);
         }
@@ -333,78 +362,116 @@ internal sealed class SkinDrawOperation : ICustomDrawOperation
 
     private List<SkinFace> BuildFaces()
     {
-        var faces = new List<SkinFace>(64);
+        var faces = new List<SkinFace>(96);
         var modern = _textureHeight >= 64;
         var slim = _model == SkinModel.Slim;
         var armWidth = slim ? 3f : 4f;
-        var armOffset = slim ? 4.5f : 4f;
+        const float armOffset = 4f;
 
-        AddBox(faces, -4, 24, -4, 4, 32, 4, HeadUv(0, 0));
-        if (modern) AddBox(faces, -4.35f, 23.65f, -4.35f, 4.35f, 32.35f, 4.35f, HeadUv(32, 0));
-        AddBox(faces, -4, 12, -2, 4, 24, 2, BodyUv(20, 20));
-        if (modern) AddBox(faces, -4.3f, 11.7f, -2.3f, 4.3f, 24.3f, 2.3f, BodyUv(20, 36));
-        AddBox(faces, -armOffset - armWidth, 12, -2, -armOffset, 24, 2,
-            ArmUv(44, 20, armWidth, modern ? 0 : 0, right: true, slim));
-        if (modern)
-            AddBox(faces, -armOffset - armWidth - 0.25f, 11.7f, -2.25f, -armOffset + 0.25f, 24.3f, 2.25f,
-                ArmUv(44, 36, armWidth, 0, right: true, slim));
-        AddBox(faces, armOffset, 12, -2, armOffset + armWidth, 24, 2,
-            modern ? ArmUv(36, 52, armWidth, 0, right: false, slim) : ArmUv(44, 20, armWidth, 0, right: true, slim));
-        if (modern)
-            AddBox(faces, armOffset - 0.25f, 11.7f, -2.25f, armOffset + armWidth + 0.25f, 24.3f, 2.25f,
-                ArmUv(52, 52, armWidth, 0, right: false, slim));
-        AddBox(faces, -4, 0, -2, 0, 12, 2, LegUv(4, 20));
-        if (modern) AddBox(faces, -4.25f, -0.25f, -2.25f, 0.25f, 12.25f, 2.25f, LegUv(4, 36));
-        AddBox(faces, 0, 0, -2, 4, 12, 2, modern ? LegUv(20, 52) : LegUv(4, 20));
-        if (modern) AddBox(faces, -0.25f, -0.25f, -2.25f, 4.25f, 12.25f, 2.25f, LegUv(4, 52));
+        // Head
+        AddBox(faces, -4, 24, -4, 4, 32, 4, HeadUv(0, 0), overlay: false);
+        if (modern) AddBox(faces, -4.42f, 23.58f, -4.42f, 4.42f, 32.42f, 4.42f, HeadUv(32, 0), overlay: true);
 
+        // Torso
+        AddBox(faces, -4, 12, -2, 4, 24, 2, BodyUv(20, 20), overlay: false);
+        if (modern) AddBox(faces, -4.24f, 11.76f, -2.26f, 4.24f, 24.24f, 2.26f, BodyUv(20, 36), overlay: true);
+
+        // Right arm (viewer left)
+        AddBox(faces, -armOffset - armWidth, 12, -2, -armOffset, 24, 2, ArmUv(44, 20, armWidth), overlay: false);
+        if (modern)
+            AddBox(faces, -armOffset - armWidth - 0.25f, 11.75f, -2.25f, -armOffset + 0.08f, 24.25f, 2.25f,
+                ArmUv(44, 36, armWidth), overlay: true);
+
+        // Left arm (viewer right)
+        var leftArmUv = modern ? ArmUv(36, 52, armWidth) : MirrorHorizontally(ArmUv(44, 20, armWidth));
+        AddBox(faces, armOffset, 12, -2, armOffset + armWidth, 24, 2, leftArmUv, overlay: false);
+        if (modern)
+            AddBox(faces, armOffset - 0.08f, 11.75f, -2.25f, armOffset + armWidth + 0.25f, 24.25f, 2.25f,
+                ArmUv(52, 52, armWidth), overlay: true);
+
+        // Right leg (viewer left)
+        AddBox(faces, -4, 0, -2, 0, 12, 2, LegUv(4, 20), overlay: false);
+        if (modern) AddBox(faces, -4.25f, -0.25f, -2.25f, -0.02f, 12.25f, 2.25f, LegUv(4, 36), overlay: true);
+
+        // Left leg (viewer right)
+        var leftLegUv = modern ? LegUv(20, 52) : MirrorHorizontally(LegUv(4, 20));
+        AddBox(faces, 0, 0, -2, 4, 12, 2, leftLegUv, overlay: false);
+        if (modern) AddBox(faces, 0.02f, -0.25f, -2.25f, 4.25f, 12.25f, 2.25f, LegUv(4, 52), overlay: true);
+
+        // Cape behind torso
         if (_capeShader is not null)
-            AddBox(faces, -5, 8, -3.35f, 5, 24, -2.35f, CapeUv(), cape: true);
+            AddBox(faces, -5, 8, -3.35f, 5, 24, -2.35f, CapeUv(), overlay: false, cape: true);
 
         return faces;
     }
 
-    private static void AddBox(List<SkinFace> faces, float x0, float y0, float z0, float x1, float y1, float z1,
-        BoxUv uv, bool cape = false)
+    private static byte ComputeShade(SkinPoint normal)
     {
+        // Subtle Mojang-style directional lighting so faces remain clearly distinguishable.
+        var light = MathF.Max(0f, normal.X * 0.25f + normal.Y * 0.55f + normal.Z * 0.45f);
+        var val = 205f + light * 50f;
+        return (byte)Math.Clamp((int)val, 185, 255);
+    }
+
+    private static void AddBox(List<SkinFace> faces, float x0, float y0, float z0, float x1, float y1, float z1,
+        BoxUv uv, bool overlay, bool cape = false)
+    {
+        // Front (+Z)
         faces.Add(new SkinFace(new[]
         {
             new SkinPoint(x0, y1, z1), new SkinPoint(x1, y1, z1),
             new SkinPoint(x1, y0, z1), new SkinPoint(x0, y0, z1)
-        }, new SkinPoint(0, 0, 1), uv.Front, false, cape));
+        }, new SkinPoint(0, 0, 1), uv.Front, overlay, cape));
+        // Back (-Z)
         faces.Add(new SkinFace(new[]
         {
             new SkinPoint(x1, y1, z0), new SkinPoint(x0, y1, z0),
             new SkinPoint(x0, y0, z0), new SkinPoint(x1, y0, z0)
-        }, new SkinPoint(0, 0, -1), uv.Back, false, cape));
+        }, new SkinPoint(0, 0, -1), uv.Back, overlay, cape));
+        // Character Left (+X, viewer right)
         faces.Add(new SkinFace(new[]
         {
             new SkinPoint(x1, y1, z1), new SkinPoint(x1, y1, z0),
             new SkinPoint(x1, y0, z0), new SkinPoint(x1, y0, z1)
-        }, new SkinPoint(1, 0, 0), uv.Right, false, cape));
+        }, new SkinPoint(1, 0, 0), uv.Left, overlay, cape));
+        // Character Right (-X, viewer left)
         faces.Add(new SkinFace(new[]
         {
             new SkinPoint(x0, y1, z0), new SkinPoint(x0, y1, z1),
             new SkinPoint(x0, y0, z1), new SkinPoint(x0, y0, z0)
-        }, new SkinPoint(-1, 0, 0), uv.Left, false, cape));
+        }, new SkinPoint(-1, 0, 0), uv.Right, overlay, cape));
+        // Top (+Y)
         faces.Add(new SkinFace(new[]
         {
             new SkinPoint(x0, y1, z0), new SkinPoint(x1, y1, z0),
             new SkinPoint(x1, y1, z1), new SkinPoint(x0, y1, z1)
-        }, new SkinPoint(0, 1, 0), uv.Top, false, cape));
+        }, new SkinPoint(0, 1, 0), uv.Top, overlay, cape));
+        // Bottom (-Y)
         faces.Add(new SkinFace(new[]
         {
             new SkinPoint(x0, y0, z1), new SkinPoint(x1, y0, z1),
             new SkinPoint(x1, y0, z0), new SkinPoint(x0, y0, z0)
-        }, new SkinPoint(0, -1, 0), uv.Bottom, false, cape));
+        }, new SkinPoint(0, -1, 0), uv.Bottom, overlay, cape));
+    }
+
+    private static BoxUv MirrorHorizontally(BoxUv uv)
+    {
+        static SKRect FlipX(SKRect r) => new(r.Right, r.Top, r.Left, r.Bottom);
+        return new BoxUv(
+            FlipX(uv.Top),
+            FlipX(uv.Bottom),
+            FlipX(uv.Left),
+            FlipX(uv.Front),
+            FlipX(uv.Right),
+            FlipX(uv.Back));
     }
 
     private static BoxUv CapeUv() => new(
         SKRect.Create(1, 0, 10, 1),
         SKRect.Create(11, 0, 10, 1),
-        SKRect.Create(11, 1, 1, 16),
-        SKRect.Create(12, 1, 10, 16),
         SKRect.Create(0, 1, 1, 16),
+        SKRect.Create(12, 1, 10, 16),
+        SKRect.Create(11, 1, 1, 16),
         SKRect.Create(1, 1, 10, 16));
 
     private static BoxUv HeadUv(float x, float y) => new(
@@ -423,10 +490,9 @@ internal sealed class SkinDrawOperation : ICustomDrawOperation
         SKRect.Create(x + 8, y, 4, 12),
         SKRect.Create(x + 12, y, 8, 12));
 
-    private static BoxUv ArmUv(float x, float y, float width, int unused, bool right, bool slim)
+    private static BoxUv ArmUv(float x, float y, float width)
     {
-        // x,y is the top-left of the front face; the layout around it follows the skin spec.
-        var side = 4f;
+        const float side = 4f;
         return new BoxUv(
             SKRect.Create(x, y - 4, width, 4),
             SKRect.Create(x + width, y - 4, width, 4),
@@ -457,7 +523,8 @@ internal sealed class SkinDrawOperation : ICustomDrawOperation
         return new SkinPoint(x, y, z);
     }
 
-    private readonly record struct ProjectedFace(SkinPoint[] Points, SKRect Uv, float Depth, bool Overlay, bool Cape = false);
+    private readonly record struct ProjectedFace(SkinPoint[] Points, SKRect Uv, float DistanceSq, bool Overlay,
+        bool Cape, byte Shade);
 
     private readonly record struct BoxUv(SKRect Top, SKRect Bottom, SKRect Right, SKRect Front, SKRect Left, SKRect Back);
 }

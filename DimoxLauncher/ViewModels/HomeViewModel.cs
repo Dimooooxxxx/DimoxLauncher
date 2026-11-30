@@ -156,6 +156,10 @@ public partial class HomeViewModel : PageViewModelBase
         => card is null ? Task.CompletedTask : Installations.OpenEditorAsync(card.Installation);
 
     [RelayCommand]
+    private Task ExportInstallationAsync(InstallationCardViewModel? card)
+        => card is null ? Task.CompletedTask : Installations.ExportCommand.ExecuteAsync(card);
+
+    [RelayCommand]
     private Task SelectInstallationAsync(InstallationCardViewModel? card)
         => card is null ? Task.CompletedTask : Installations.SelectCardFromHomeAsync(card);
 

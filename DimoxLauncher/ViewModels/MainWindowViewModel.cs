@@ -1,4 +1,6 @@
 using System.Collections.ObjectModel;
+using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DimoxLauncher.Localization;
@@ -13,6 +15,8 @@ public partial class MainWindowViewModel : ViewModelBase
     private readonly SettingsService _settings;
     private readonly ThemeService _theme;
     private readonly NotificationService _notifications;
+    private readonly AppUpdateService _updater;
+    private readonly DialogService _dialogs;
     private readonly IAppLogger _logger;
 
     public MainWindowViewModel(
@@ -20,6 +24,8 @@ public partial class MainWindowViewModel : ViewModelBase
         SettingsService settings,
         ThemeService theme,
         NotificationService notifications,
+        AppUpdateService updater,
+        DialogService dialogs,
         IAppLogger logger,
         HomeViewModel home,
         FriendsViewModel friends,
@@ -35,6 +41,8 @@ public partial class MainWindowViewModel : ViewModelBase
         _settings = settings;
         _theme = theme;
         _notifications = notifications;
+        _updater = updater;
+        _dialogs = dialogs;
         _logger = logger;
 
         Home = home;
@@ -50,7 +58,7 @@ public partial class MainWindowViewModel : ViewModelBase
         TopNavItems = new ObservableCollection<NavItemViewModel>
         {
             CreateNav("home", "Nav.Home", "IconHome", home),
-            CreateNav("friends", "Nav.Friends", "IconUsers", friends, isEnabled: false),
+            CreateNav("friends", "Nav.Friends", "IconUsers", friends),
             CreateNav("accounts", "Nav.Accounts", "IconUser", accounts),
             CreateNav("settings", "Nav.Settings", "IconSettings", settingsPage)
         };
@@ -81,6 +89,8 @@ public partial class MainWindowViewModel : ViewModelBase
             OnPropertyChanged(nameof(AccountCountLabel));
             OnPropertyChanged(nameof(ActiveAccountName));
             OnPropertyChanged(nameof(ActiveAccountTypeLabel));
+            OnPropertyChanged(nameof(AppUpdateButtonText));
+            OnPropertyChanged(nameof(AppUpdateButtonTip));
         };
     }
 
@@ -100,6 +110,9 @@ public partial class MainWindowViewModel : ViewModelBase
 
     [ObservableProperty] private PageViewModelBase? _currentPage;
     [ObservableProperty] private bool _isReady;
+    [ObservableProperty] private bool _isCheckingUpdate;
+    [ObservableProperty] private bool _isUpdatingApp;
+    [ObservableProperty] private AppUpdateInfo? _availableUpdate;
 
     public bool IsHome => ReferenceEquals(CurrentPage, Home);
     public bool ShowPageHeader => !IsHome;
@@ -113,7 +126,18 @@ public partial class MainWindowViewModel : ViewModelBase
     public int InstallationCount => _appState.Installations.Count;
     public string InstallationCountLabel => Loc.P("Installations.Count", _appState.Installations.Count);
     public string AccountCountLabel => Loc.P("App.AccountCount", _appState.Accounts.Count);
-    public string AppVersion => "v1.0.0";
+    public string AppVersion => _updater.CurrentVersionDisplay;
+    public bool HasAppUpdate => AvailableUpdate?.HasUpdate == true;
+    public string AppUpdateButtonText => IsUpdatingApp
+        ? Loc.T("App.UpdateDownloading")
+        : IsCheckingUpdate
+            ? Loc.T("App.UpdateChecking")
+            : HasAppUpdate
+                ? Loc.F("App.UpdateAvailable", AvailableUpdate!.LatestVersion)
+                : _updater.CurrentVersionDisplay;
+    public string AppUpdateButtonTip => HasAppUpdate
+        ? Loc.F("App.UpdateAvailableTip", AvailableUpdate!.LatestVersion)
+        : Loc.F("App.UpdateCheckTip", _updater.CurrentVersionDisplay);
 
     public async Task InitializeAsync(CancellationToken cancellationToken = default)
     {
@@ -128,6 +152,7 @@ public partial class MainWindowViewModel : ViewModelBase
             RaiseStateProperties();
             await NavigateToAsync("home", cancellationToken);
             IsReady = true;
+            _ = CheckForUpdatesAsync(silent: true);
 
             if (!HasActiveAccount)
                 _notifications.Show(L("App.WelcomeTitle"), L("App.WelcomeMessage"), NotificationKind.Info);
@@ -209,6 +234,96 @@ public partial class MainWindowViewModel : ViewModelBase
 
     [RelayCommand]
     private Task OpenFriendsAsync() => NavigateToAsync("friends");
+
+    [RelayCommand]
+    private async Task HandleAppUpdateAsync()
+    {
+        if (IsUpdatingApp || IsCheckingUpdate) return;
+
+        if (!HasAppUpdate)
+        {
+            await CheckForUpdatesAsync(silent: false);
+            return;
+        }
+
+        var update = AvailableUpdate;
+        if (update is null) return;
+
+        var notesBlock = string.IsNullOrWhiteSpace(update.Notes) ? string.Empty : $"\n\n{update.Notes}";
+        var confirmed = await _dialogs.ConfirmAsync(
+            Loc.F("App.UpdateConfirmTitle", update.LatestVersion),
+            Loc.F("App.UpdateConfirmBody", update.CurrentVersion, update.LatestVersion, notesBlock),
+            Loc.T("App.UpdateConfirmButton"),
+            Loc.T("Common.Cancel"));
+        if (!confirmed) return;
+
+        IsUpdatingApp = true;
+        try
+        {
+            var result = await _updater.DownloadAndApplyAsync(update);
+            if (result.LaunchedInstaller)
+            {
+                if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
+                    desktop.Shutdown();
+                return;
+            }
+
+            if (!string.IsNullOrWhiteSpace(result.FilePath))
+            {
+                _notifications.Success(
+                    Loc.T("App.UpdateDownloadedTitle"),
+                    Loc.F("App.UpdateDownloadedBody", Path.GetFileName(result.FilePath)));
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.Warning($"Failed to apply launcher update: {ex.Message}", "Updater");
+            _notifications.Error(Loc.T("App.UpdateFailedTitle"), ex.Message);
+        }
+        finally
+        {
+            IsUpdatingApp = false;
+        }
+    }
+
+    private async Task CheckForUpdatesAsync(bool silent)
+    {
+        if (IsCheckingUpdate) return;
+        IsCheckingUpdate = true;
+        try
+        {
+            var info = await _updater.CheckForUpdatesAsync();
+            AvailableUpdate = info;
+            if (!silent)
+            {
+                if (info.HasUpdate)
+                    _notifications.Info(Loc.T("App.UpdateFoundTitle"), Loc.F("App.UpdateFoundBody", info.LatestVersion));
+                else
+                    _notifications.Success(Loc.T("App.UpdateUpToDateTitle"), Loc.F("App.UpdateUpToDateBody", info.CurrentVersion));
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.Debug($"Could not check for launcher updates: {ex.Message}", "Updater");
+            if (!silent)
+                _notifications.Warning(Loc.T("App.UpdateCheckFailedTitle"), ex.Message);
+        }
+        finally
+        {
+            IsCheckingUpdate = false;
+        }
+    }
+
+    partial void OnIsCheckingUpdateChanged(bool value) => OnPropertyChanged(nameof(AppUpdateButtonText));
+
+    partial void OnIsUpdatingAppChanged(bool value) => OnPropertyChanged(nameof(AppUpdateButtonText));
+
+    partial void OnAvailableUpdateChanged(AppUpdateInfo? value)
+    {
+        OnPropertyChanged(nameof(HasAppUpdate));
+        OnPropertyChanged(nameof(AppUpdateButtonText));
+        OnPropertyChanged(nameof(AppUpdateButtonTip));
+    }
 
     public async Task SaveWindowStateAsync(double width, double height, bool maximized)
     {

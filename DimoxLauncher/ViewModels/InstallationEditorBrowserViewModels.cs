@@ -324,6 +324,9 @@ public sealed partial class EditorContentTabViewModel : ObservableObject
         ContentType.ShaderPack => Loc.T("ShaderBrowser.OpenHint"),
         _ => Loc.T("ModBrowser.OpenHint")
     };
+    public string DropHint => _type == ContentType.Mod
+        ? Loc.T("Content.DropHint.Mod")
+        : Loc.T("Content.DropHint.Pack");
     public bool CanOpenBrowser => _openBrowser is not null && !IsLoaderBlocked && !IsBusy;
     public string GameVersionLabel => Loc.T("Editor.Version.Label");
     public string LoaderCaption => Loc.T("Editor.Loader.Label");
@@ -488,6 +491,39 @@ public sealed partial class EditorContentTabViewModel : ObservableObject
     private async Task ImportLocalAsync()
     {
         if (IsBusy) return;
+        var path = await _dialogs.PickContentFileAsync(_type);
+        if (string.IsNullOrWhiteSpace(path)) return;
+        await ImportPathsCoreAsync(new[] { path });
+    }
+
+    public async Task ImportDroppedPathsAsync(IReadOnlyList<string> paths)
+    {
+        if (IsBusy || paths.Count == 0) return;
+
+        var valid = paths.Where(IsCompatibleDropPath).ToList();
+        if (valid.Count == 0)
+        {
+            var expected = _type == ContentType.Mod ? ".jar" : ".zip";
+            var msg = Loc.F("Content.Drop.InvalidFiles", expected);
+            ErrorMessage = msg;
+            _notifications.Warning(Loc.T("Content.Manager.ImportFailedTitle"), msg);
+            return;
+        }
+
+        await ImportPathsCoreAsync(valid);
+    }
+
+    private bool IsCompatibleDropPath(string path)
+    {
+        if (_type == ContentType.Mod)
+            return File.Exists(path) && path.EndsWith(".jar", StringComparison.OrdinalIgnoreCase);
+
+        return Directory.Exists(path) ||
+               (File.Exists(path) && path.EndsWith(".zip", StringComparison.OrdinalIgnoreCase));
+    }
+
+    private async Task ImportPathsCoreAsync(IReadOnlyList<string> paths)
+    {
         var installation = _installationProvider();
         if (installation is null) return;
 
@@ -498,24 +534,29 @@ public sealed partial class EditorContentTabViewModel : ObservableObject
             return;
         }
 
-        var path = await _dialogs.PickContentFileAsync(_type);
-        if (string.IsNullOrWhiteSpace(path)) return;
-
         IsBusy = true;
         ErrorMessage = null;
+        var imported = new List<ContentIndexEntry>();
         try
         {
-            var entry = await _manager.ImportLocalAsync(installation, _type, path);
+            foreach (var path in paths)
+            {
+                var entry = await _manager.ImportLocalAsync(installation, _type, path);
+                imported.Add(entry);
+            }
+
             await ReloadInstalledCoreAsync(installation);
             await RefreshCompatibilityCoreAsync(installation);
-            _notifications.Success(Loc.T("Content.Manager.ImportedTitle"),
-                Loc.F("Content.Manager.ImportedBody", entry.Title));
-            StatusMessage = Loc.F("Content.Manager.ImportedBody", entry.Title);
+            var message = imported.Count == 1
+                ? Loc.F("Content.Manager.ImportedBody", imported[0].Title)
+                : Loc.F("Content.Drop.MultiSuccess", imported.Count);
+            _notifications.Success(Loc.T("Content.Manager.ImportedTitle"), message);
+            StatusMessage = message;
         }
         catch (Exception ex)
         {
             ErrorMessage = ex.Message;
-            _logger.Error($"Could not import local {_type} from {path}.", ex, "Content");
+            _logger.Error($"Could not import local {_type}.", ex, "Content");
             _notifications.Error(Loc.T("Content.Manager.ImportFailedTitle"), ex.Message);
         }
         finally

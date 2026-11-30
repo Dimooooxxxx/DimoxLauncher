@@ -139,8 +139,10 @@ public sealed class LaunchService
                 _logger, cancellationToken);
         }
 
-        var classpath = new List<string> { _versions.GetClientJarPath(version.JarId) };
-        classpath.AddRange(version.ClasspathLibraries.Select(l => l.GetPath(_versions.LibrariesDirectory)));
+        var classpath = version.ClasspathLibraries
+            .Select(l => l.GetPath(_versions.LibrariesDirectory))
+            .ToList();
+        classpath.Add(_versions.GetClientJarPath(version.JarId));
         classpath = classpath.Distinct(StringComparer.OrdinalIgnoreCase).ToList();
 
         var substitutions = _versions.CreateBaseSubstitutions(version, gameDirectory, accountSession.Username, accountSession.Uuid,
@@ -152,7 +154,7 @@ public sealed class LaunchService
             $"-Xms{Math.Max(256, installation.MinMemoryMb)}M",
             $"-Xmx{Math.Max(installation.MinMemoryMb, installation.MaxMemoryMb)}M",
             "-Dminecraft.launcher.brand=DimoxLauncher",
-            "-Dminecraft.launcher.version=1.0.0"
+            "-Dminecraft.launcher.version=1.1.0"
         };
 
         foreach (var argument in SplitArguments(installation.JvmArguments))
@@ -174,8 +176,12 @@ public sealed class LaunchService
                 arguments.Add(Substitute(argument, substitutions));
         }
 
-        arguments.Add("-cp");
-        arguments.Add(string.Join(Path.PathSeparator, classpath));
+        if (!arguments.Contains("-cp", StringComparer.Ordinal) &&
+            !arguments.Contains("--class-path", StringComparer.Ordinal))
+        {
+            arguments.Add("-cp");
+            arguments.Add(string.Join(Path.PathSeparator, classpath));
+        }
         arguments.Add(version.MainClass);
 
         if (version.UsesModernArguments)

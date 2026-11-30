@@ -1,6 +1,8 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:DimoxLauncher.ViewModels"
+             xmlns:models="using:DimoxLauncher.Models"
+             xmlns:conv="using:DimoxLauncher.Converters"
              xmlns:loc="using:DimoxLauncher.Localization"
              x:Class="DimoxLauncher.Views.FriendsView"
              x:DataType="vm:FriendsViewModel">
@@ -14,78 +16,229 @@
                      Foreground="{DynamicResource AccentBrush}" />
           <TextBlock Classes="h2" Text="{loc:Tr Key=Friends.Title}" />
           <TextBlock Classes="muted" TextWrapping="Wrap" MaxWidth="720"
-                     Text="{loc:Tr Key=Friends.Body}" />
+                     Text="{loc:Tr Key=Friends.UuidSubtitle}" />
         </StackPanel>
-        <Border Grid.Column="1" Classes="chip" VerticalAlignment="Center">
-          <StackPanel Orientation="Horizontal" Spacing="7">
-            <Rectangle Width="6" Height="6" VerticalAlignment="Center"
-                       Fill="{DynamicResource SuccessBrush}" IsVisible="{Binding HasMicrosoftAccount}" />
-            <Rectangle Width="6" Height="6" VerticalAlignment="Center"
-                       Fill="{DynamicResource WarningBrush}" IsVisible="{Binding !HasMicrosoftAccount}" />
-            <TextBlock Text="{Binding AccountName}" FontSize="10" />
-          </StackPanel>
-        </Border>
+
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <Border Classes="chip">
+            <StackPanel Orientation="Horizontal" Spacing="7">
+              <Rectangle Width="6" Height="6" VerticalAlignment="Center"
+                         Fill="{DynamicResource SuccessBrush}" IsVisible="{Binding IsSignedIn}" />
+              <Rectangle Width="6" Height="6" VerticalAlignment="Center"
+                         Fill="{DynamicResource WarningBrush}" IsVisible="{Binding !IsSignedIn}" />
+              <TextBlock Text="{Binding AccountName}" FontSize="10" />
+            </StackPanel>
+          </Border>
+          <Button Classes="outline small" Command="{Binding CopyMyUuidCommand}"
+                  IsVisible="{Binding HasAccountUuid}"
+                  ToolTip.Tip="{Binding AccountUuid}">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+              <PathIcon Data="{StaticResource IconCopy}" Width="12" Height="12" />
+              <TextBlock Text="{loc:Tr Key=Friends.CopyMyUuid}" FontSize="10" />
+            </StackPanel>
+          </Button>
+        </StackPanel>
       </Grid>
     </Border>
 
-    <!-- Account state explanation -->
-    <Border Grid.Row="1" Classes="card" Padding="26">
-      <StackPanel Spacing="18" MaxWidth="720" HorizontalAlignment="Center" VerticalAlignment="Center">
-
+    <!-- Gate: Account Sign-In Required -->
+    <Border Grid.Row="1" Classes="card" Padding="28" IsVisible="{Binding ShowSignIn}">
+      <StackPanel Spacing="16" MaxWidth="520" HorizontalAlignment="Center" VerticalAlignment="Center">
         <Border Width="76" Height="76" CornerRadius="0" Background="{DynamicResource AccentSoftBrush}"
                 BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2" HorizontalAlignment="Center">
           <PathIcon Data="{StaticResource IconUsers}" Width="36" Height="36"
                     Foreground="{DynamicResource AccentBrush}" />
         </Border>
-
-        <TextBlock Classes="h2" FontSize="21" Text="{Binding StatusTitle}"
+        <TextBlock Classes="h2" FontSize="20" Text="{loc:Tr Key=Friends.Status.SignIn.Title}"
                    HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
-        <TextBlock Classes="muted" Text="{Binding StatusBody}" TextWrapping="Wrap"
+        <TextBlock Classes="muted" Text="{loc:Tr Key=Friends.SignInRequiredAction}" TextWrapping="Wrap"
                    TextAlignment="Center" />
-
-        <!-- Not signed in -->
-        <StackPanel Spacing="10" IsVisible="{Binding ShowSignIn}" HorizontalAlignment="Center">
-          <Button Classes="primary" HorizontalAlignment="Center"
-                  Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenAccountsCommand}">
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <PathIcon Data="{StaticResource IconUser}" Width="14" Height="14" />
-              <TextBlock Text="{loc:Tr Key=Friends.OpenAccounts}" VerticalAlignment="Center" />
-            </StackPanel>
-          </Button>
-          <TextBlock Classes="caption" HorizontalAlignment="Center"
-                     Text="{loc:Tr Key=Friends.SignInHint}" />
-        </StackPanel>
-
-        <!-- Microsoft account: explain the real API requirement -->
-        <Border Classes="panel" Padding="16" IsVisible="{Binding ShowMicrosoftNote}">
-          <StackPanel Spacing="8">
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <PathIcon Data="{StaticResource IconShield}" Width="14" Height="14"
-                        Foreground="{DynamicResource AccentBrush}" />
-              <TextBlock Text="{loc:Tr Key=Friends.Microsoft.Title}" FontWeight="SemiBold" FontSize="12" />
-            </StackPanel>
-            <TextBlock Classes="caption" Text="{loc:Tr Key=Friends.Microsoft.Body}" TextWrapping="Wrap" />
-            <Border Classes="chip" HorizontalAlignment="Left">
-              <TextBlock Text="{loc:Tr Key=Friends.Microsoft.Status}" FontSize="9" />
-            </Border>
+        <Button Classes="primary" HorizontalAlignment="Center"
+                Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenAccountsCommand}">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <PathIcon Data="{StaticResource IconUser}" Width="14" Height="14" />
+            <TextBlock Text="{loc:Tr Key=Friends.OpenAccounts}" VerticalAlignment="Center" />
           </StackPanel>
-        </Border>
-
-        <!-- Offline account -->
-        <Border Classes="panel" Padding="16" IsVisible="{Binding ShowOfflineNote}">
-          <StackPanel Spacing="8">
-            <StackPanel Orientation="Horizontal" Spacing="8">
-              <PathIcon Data="{StaticResource IconWarning}" Width="14" Height="14"
-                        Foreground="{DynamicResource WarningBrush}" />
-              <TextBlock Text="{loc:Tr Key=Friends.Offline.Title}" FontWeight="SemiBold" FontSize="12" />
-            </StackPanel>
-            <TextBlock Classes="caption" Text="{loc:Tr Key=Friends.Offline.Body}" TextWrapping="Wrap" />
-          </StackPanel>
-        </Border>
-
-        <TextBlock Classes="faint" FontSize="10" Text="{loc:Tr Key=Friends.Note}"
-                   TextWrapping="Wrap" TextAlignment="Center" MaxWidth="560" />
+        </Button>
       </StackPanel>
     </Border>
+
+    <!-- Signed-in Friends Workspace -->
+    <Grid Grid.Row="1" RowDefinitions="Auto,*" RowSpacing="14" IsVisible="{Binding IsSignedIn}">
+
+      <!-- Add Friend Form -->
+      <Border Grid.Row="0" Classes="card" Padding="18">
+        <StackPanel Spacing="10">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="label" Text="{loc:Tr Key=Friends.AddHeader}" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Classes="faint" FontSize="10" Text="{Binding AccountUuidHint}"
+                       VerticalAlignment="Center" />
+          </Grid>
+
+          <Grid ColumnDefinitions="2*,1.5*,1.5*,Auto" ColumnSpacing="10">
+            <TextBox Text="{Binding FriendQuery}" Watermark="{loc:Tr Key=Friends.QueryPlaceholder}" />
+            <TextBox Grid.Column="1" Text="{Binding FriendNote}" Watermark="{loc:Tr Key=Friends.NotePlaceholder}" />
+            <TextBox Grid.Column="2" Text="{Binding FriendServer}" Watermark="{loc:Tr Key=Friends.ServerPlaceholder}" />
+            <Button Grid.Column="3" Classes="primary" Command="{Binding AddFriendCommand}"
+                    IsEnabled="{Binding CanAddFriend}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{StaticResource IconPlus}" Width="12" Height="12" />
+                <TextBlock Text="{loc:Tr Key=Friends.AddButton}" FontSize="11" />
+              </StackPanel>
+            </Button>
+          </Grid>
+
+          <Border Classes="panel" Padding="9,7"
+                  IsVisible="{Binding ErrorMessage, Converter={x:Static conv:StringNotEmptyConverter.Instance}}"
+                  Background="{DynamicResource DangerSoftBrush}" BorderBrush="{DynamicResource DangerBrush}">
+            <TextBlock Text="{Binding ErrorMessage}" Classes="caption" TextWrapping="Wrap" />
+          </Border>
+        </StackPanel>
+      </Border>
+
+      <!-- Friends List + LAN World Discovery -->
+      <Grid Grid.Row="1" ColumnDefinitions="1.35*,*" ColumnSpacing="14">
+
+        <!-- Friends by Minecraft UUID -->
+        <Border Classes="card" Padding="18">
+          <Grid RowDefinitions="Auto,*" RowSpacing="10">
+            <TextBlock Classes="label" Text="{loc:Tr Key=Friends.ListHeader}" />
+            <Grid Grid.Row="1">
+              <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding Friends}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:FriendItemViewModel">
+                      <Border Classes="interactivePanel" Padding="12" Margin="0,0,0,8">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                          <Border Width="42" Height="42" CornerRadius="0"
+                                  Background="{DynamicResource SurfaceSunkenBrush}"
+                                  BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1"
+                                  ClipToBounds="True">
+                            <Panel>
+                              <PathIcon Data="{StaticResource IconUser}" Width="18" Height="18" Opacity="0.35"
+                                        HorizontalAlignment="Center" VerticalAlignment="Center" />
+                              <Image Source="{Binding Avatar}" Stretch="UniformToFill"
+                                     RenderOptions.BitmapInterpolationMode="None" />
+                            </Panel>
+                          </Border>
+
+                          <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Username}" FontSize="13" FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding MinecraftUuid}" Classes="faint" FontSize="9"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Note}" Classes="caption" FontSize="10"
+                                       IsVisible="{Binding HasNote}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding PreferredServer}" Classes="caption" FontSize="10"
+                                       Foreground="{DynamicResource AccentBrush}"
+                                       IsVisible="{Binding HasServer}" TextTrimming="CharacterEllipsis" />
+                          </StackPanel>
+
+                          <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                            <Button Classes="iconButton" Width="28" Height="28"
+                                    IsVisible="{Binding HasServer}"
+                                    Command="{Binding $parent[UserControl].((vm:FriendsViewModel)DataContext).AddFriendServerCommand}"
+                                    CommandParameter="{Binding}"
+                                    ToolTip.Tip="{loc:Tr Key=Friends.AddServerTip}">
+                              <PathIcon Data="{StaticResource IconServer}" Width="12" Height="12" />
+                            </Button>
+                            <Button Classes="iconButton" Width="28" Height="28"
+                                    Command="{Binding $parent[UserControl].((vm:FriendsViewModel)DataContext).CopyFriendUuidCommand}"
+                                    CommandParameter="{Binding}"
+                                    ToolTip.Tip="{loc:Tr Key=Friends.CopyUuidTip}">
+                              <PathIcon Data="{StaticResource IconCopy}" Width="12" Height="12" />
+                            </Button>
+                            <Button Classes="iconButton" Width="28" Height="28"
+                                    IsEnabled="{Binding !IsRefreshing}"
+                                    Command="{Binding $parent[UserControl].((vm:FriendsViewModel)DataContext).RefreshFriendCommand}"
+                                    CommandParameter="{Binding}"
+                                    ToolTip.Tip="{loc:Tr Key=Friends.RefreshTip}">
+                              <PathIcon Data="{StaticResource IconRefresh}" Width="12" Height="12" />
+                            </Button>
+                            <Button Classes="iconButton dangerIcon" Width="28" Height="28"
+                                    Command="{Binding $parent[UserControl].((vm:FriendsViewModel)DataContext).RemoveFriendCommand}"
+                                    CommandParameter="{Binding}"
+                                    ToolTip.Tip="{loc:Tr Key=Common.Delete}">
+                              <PathIcon Data="{StaticResource IconTrash}" Width="12" Height="12" />
+                            </Button>
+                          </StackPanel>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+
+              <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6"
+                          IsVisible="{Binding HasNoFriends}" MaxWidth="340">
+                <PathIcon Data="{StaticResource IconUsers}" Width="24" Height="24" Opacity="0.35" />
+                <TextBlock Classes="caption" Text="{loc:Tr Key=Friends.ListEmpty}"
+                           TextWrapping="Wrap" TextAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Grid>
+        </Border>
+
+        <!-- LAN / Virtual LAN World Discovery -->
+        <Border Grid.Column="1" Classes="card" Padding="18">
+          <Grid RowDefinitions="Auto,Auto,*" RowSpacing="10">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock Classes="label" Text="{loc:Tr Key=Friends.LanHeader}" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="outline tiny" Command="{Binding ScanLanCommand}"
+                      IsEnabled="{Binding !IsScanningLan}">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                  <PathIcon Data="{StaticResource IconRefresh}" Width="11" Height="11" />
+                  <TextBlock Text="{loc:Tr Key=Friends.LanScan}" FontSize="10" />
+                </StackPanel>
+              </Button>
+            </Grid>
+
+            <TextBlock Grid.Row="1" Classes="faint" FontSize="10" Text="{Binding SelectedBuildLabel}"
+                       TextTrimming="CharacterEllipsis" />
+
+            <Grid Grid.Row="2">
+              <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding LanWorlds}">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="models:DiscoveredLanWorld">
+                      <Border Classes="interactivePanel" Padding="10" Margin="0,0,0,8">
+                        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                          <StackPanel Spacing="2" VerticalAlignment="Center">
+                            <TextBlock Text="{Binding Motd}" FontSize="12" FontWeight="SemiBold"
+                                       TextTrimming="CharacterEllipsis" />
+                            <TextBlock Text="{Binding Address}" Classes="caption" FontSize="10"
+                                       Foreground="{DynamicResource AccentBrush}" />
+                          </StackPanel>
+                          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" VerticalAlignment="Center">
+                            <Button Classes="iconButton" Width="28" Height="28"
+                                    Command="{Binding $parent[UserControl].((vm:FriendsViewModel)DataContext).CopyLanAddressCommand}"
+                                    CommandParameter="{Binding}"
+                                    ToolTip.Tip="{loc:Tr Key=Friends.Lan.CopyTip}">
+                              <PathIcon Data="{StaticResource IconCopy}" Width="12" Height="12" />
+                            </Button>
+                            <Button Classes="outline tiny"
+                                    IsEnabled="{Binding $parent[UserControl].((vm:FriendsViewModel)DataContext).CanAddServerToBuild}"
+                                    Command="{Binding $parent[UserControl].((vm:FriendsViewModel)DataContext).AddLanToServersCommand}"
+                                    CommandParameter="{Binding}"
+                                    Content="{loc:Tr Key=Friends.Lan.AddServer}" />
+                          </StackPanel>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+
+              <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="6"
+                          IsVisible="{Binding HasNoLanWorlds}" MaxWidth="260">
+                <PathIcon Data="{StaticResource IconWorld}" Width="22" Height="22" Opacity="0.35" />
+                <TextBlock Classes="caption" Text="{loc:Tr Key=Friends.LanEmpty}"
+                           TextWrapping="Wrap" TextAlignment="Center" />
+              </StackPanel>
+            </Grid>
+          </Grid>
+        </Border>
+      </Grid>
+    </Grid>
   </Grid>
 </UserControl>

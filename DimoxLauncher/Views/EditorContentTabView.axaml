@@ -181,15 +181,33 @@
     <!-- Installed + Modrinth results -->
     <Grid Grid.Row="3" ColumnDefinitions="*,16,*" ColumnSpacing="0">
       <Grid ColumnSpan="{Binding InstalledColumnSpan}" RowDefinitions="Auto,*" RowSpacing="6">
-        <TextBlock Classes="label" Text="{Binding InstalledHeader}" />
-        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-          <StackPanel Spacing="6">
-            <ItemsControl ItemsSource="{Binding Installed}"
-                          ItemTemplate="{StaticResource InstalledContentTemplate}" />
-            <TextBlock Classes="caption" Text="{Binding NoInstalledLabel}" TextWrapping="Wrap"
-                       IsVisible="{Binding HasNoInstalled}" />
-          </StackPanel>
-        </ScrollViewer>
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Classes="label" Text="{Binding InstalledHeader}" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Classes="faint" FontSize="9" Text="{Binding DropHint}" VerticalAlignment="Center" />
+        </Grid>
+        <Border Name="InstalledDropZone" Grid.Row="1" DragDrop.AllowDrop="True"
+                Background="Transparent" BorderBrush="Transparent" BorderThickness="2" CornerRadius="0">
+          <Grid>
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+              <StackPanel Spacing="6">
+                <ItemsControl ItemsSource="{Binding Installed}"
+                              ItemTemplate="{StaticResource InstalledContentTemplate}" />
+                <TextBlock Classes="caption" Text="{Binding NoInstalledLabel}" TextWrapping="Wrap"
+                           IsVisible="{Binding HasNoInstalled}" />
+              </StackPanel>
+            </ScrollViewer>
+            <Border Name="DropOverlay" IsVisible="False" IsHitTestVisible="False"
+                    Background="{DynamicResource AccentSoftBrush}"
+                    BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2">
+              <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+                <PathIcon Data="{StaticResource IconUpload}" Width="24" Height="24"
+                          Foreground="{DynamicResource AccentBrush}" />
+                <TextBlock Classes="pixel" FontSize="10" Text="{loc:Tr Key=Content.Drop.Overlay}"
+                           Foreground="{DynamicResource AccentBrush}" />
+              </StackPanel>
+            </Border>
+          </Grid>
+        </Border>
       </Grid>
 
       <Grid Grid.Column="2" RowDefinitions="Auto,*" RowSpacing="6"

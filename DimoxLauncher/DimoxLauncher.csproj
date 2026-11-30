@@ -11,7 +11,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <AssemblyName>DimoxLauncher</AssemblyName>
     <RootNamespace>DimoxLauncher</RootNamespace>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Authors>DimoxLauncher</Authors>
     <Description>A modern, pixel-art inspired cross-platform Minecraft launcher with Modrinth integration and a 3D skin preview.</Description>
     <BuiltInComInteropSupport>true</BuiltInComInteropSupport>

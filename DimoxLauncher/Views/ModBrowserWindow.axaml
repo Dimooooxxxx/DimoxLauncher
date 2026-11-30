@@ -59,20 +59,6 @@
                 </Border>
               </Grid>
             </Border>
-
-            <Border Classes="panel" Padding="10,8" Opacity="0.55">
-              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-                <PathIcon Data="{StaticResource IconPackage}" Width="14" Height="14"
-                          VerticalAlignment="Center" />
-                <TextBlock Grid.Column="1" Text="{Binding CurseForgeLabel}" FontSize="11"
-                           VerticalAlignment="Center" />
-                <Border Grid.Column="2" Classes="chip" Padding="5,0">
-                  <TextBlock Text="{Binding SoonLabel}" FontSize="8" />
-                </Border>
-              </Grid>
-            </Border>
-
-            <TextBlock Classes="caption" FontSize="10" Text="{Binding SourceHint}" TextWrapping="Wrap" />
           </StackPanel>
 
           <StackPanel Grid.Row="2" Spacing="10" Margin="0,8,0,0">
@@ -216,16 +202,92 @@
           <TextBlock Classes="caption" Text="{Binding SelectionLabel}" />
           <TextBlock Classes="faint" FontSize="10" Text="{Binding SelectionHint}" />
         </StackPanel>
-        <Button Grid.Column="1" Classes="primary" Command="{Binding InstallSelectedCommand}"
+        <Button Grid.Column="1" Classes="primary" Command="{Binding OpenReviewCommand}"
                 IsEnabled="{Binding CanInstallSelected}">
           <StackPanel Orientation="Horizontal" Spacing="6">
-            <PathIcon Data="{StaticResource IconDownload}" Width="12" Height="12" />
-            <TextBlock Text="{Binding InstallSelectedLabel}" FontSize="11" />
+            <PathIcon Data="{StaticResource IconCheck}" Width="12" Height="12" />
+            <TextBlock Text="{Binding ConfirmButtonLabel}" FontSize="11" />
           </StackPanel>
         </Button>
         <Button Grid.Column="2" Classes="outline" Click="CloseButton_Click"
                 Content="{loc:Tr Key=Common.Close}" />
       </Grid>
+    </Border>
+
+    <!-- Confirm Selection Overlay -->
+    <Border Grid.Row="1" Grid.RowSpan="2" Background="#CC07090F" Padding="28"
+            IsVisible="{Binding IsReviewOpen}">
+      <Border Classes="card" MaxWidth="760" MaxHeight="620" Padding="20"
+              HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+        <Grid RowDefinitions="Auto,*,Auto" RowSpacing="12">
+          <StackPanel Spacing="3">
+            <TextBlock Classes="h3" Text="{Binding ReviewTitle}" />
+            <TextBlock Classes="caption" Text="{Binding ReviewSubtitle}" TextWrapping="Wrap" />
+          </StackPanel>
+
+          <Border Grid.Row="1" Classes="panel" Padding="0">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="8">
+              <ItemsControl ItemsSource="{Binding SelectedItems}">
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:EditorModrinthHitViewModel">
+                    <Border Classes="interactivePanel" Padding="10" Margin="0,0,0,6">
+                      <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+                        <Border Width="38" Height="38" CornerRadius="0"
+                                Background="{DynamicResource SurfaceSunkenBrush}"
+                                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                                ClipToBounds="True">
+                          <Panel>
+                            <PathIcon Data="{StaticResource IconMod}" Width="16" Height="16" Opacity="0.35"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            <Image Source="{Binding Icon}" Stretch="UniformToFill" />
+                          </Panel>
+                        </Border>
+                        <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+                          <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold"
+                                     TextTrimming="CharacterEllipsis" />
+                          <StackPanel Orientation="Horizontal" Spacing="5">
+                            <TextBlock Text="{Binding Author}" Classes="faint" FontSize="9" />
+                            <TextBlock Text="·" Classes="faint" FontSize="9" />
+                            <TextBlock Text="{Binding TypeLabel}" Classes="faint" FontSize="9" />
+                          </StackPanel>
+                        </StackPanel>
+                        <ComboBox Grid.Column="2" ItemsSource="{Binding AvailableVersions}"
+                                  SelectedItem="{Binding SelectedVersion}"
+                                  IsVisible="{Binding HasAvailableVersions}"
+                                  MinWidth="150" MaxWidth="200" MinHeight="30" Padding="8,4" FontSize="11"
+                                  VerticalAlignment="Center" />
+                        <Button Grid.Column="3" Classes="outline small dangerIcon"
+                                Command="{Binding $parent[Window].((vm:ModBrowserViewModel)DataContext).RemoveFromSelectionCommand}"
+                                CommandParameter="{Binding}"
+                                IsEnabled="{Binding !$parent[Window].((vm:ModBrowserViewModel)DataContext).IsBusy}">
+                          <StackPanel Orientation="Horizontal" Spacing="5">
+                            <PathIcon Data="{StaticResource IconTrash}" Width="11" Height="11" />
+                            <TextBlock Text="{Binding $parent[Window].((vm:ModBrowserViewModel)DataContext).ReviewRemoveLabel}" FontSize="10" />
+                          </StackPanel>
+                        </Button>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </ScrollViewer>
+          </Border>
+
+          <Grid Grid.Row="2" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="10">
+            <ProgressBar IsIndeterminate="True" Width="90" Height="3"
+                         HorizontalAlignment="Left" IsVisible="{Binding IsBusy}" />
+            <Button Grid.Column="1" Classes="outline" Command="{Binding CloseReviewCommand}"
+                    IsEnabled="{Binding !IsBusy}" Content="{Binding ReviewBackLabel}" />
+            <Button Grid.Column="2" Classes="primary" Command="{Binding InstallSelectedCommand}"
+                    IsEnabled="{Binding CanInstallSelected}">
+              <StackPanel Orientation="Horizontal" Spacing="6">
+                <PathIcon Data="{StaticResource IconDownload}" Width="12" Height="12" />
+                <TextBlock Text="{Binding InstallSelectedLabel}" FontSize="11" />
+              </StackPanel>
+            </Button>
+          </Grid>
+        </Grid>
+      </Border>
     </Border>
   </Grid>
   </Border>

@@ -19,10 +19,9 @@ public sealed record ModBrowserSortOption(string Key, string LabelKey)
 }
 
 /// <summary>
-/// Standalone Modrinth browser used by the installation editor. It mirrors the familiar
-/// "download mods" workflow: search, inspect icons, select several projects and install
-/// them together. Every query is scoped to the build's Minecraft version and loader, so a
-/// mod that cannot run in this instance never appears in the list.
+/// Standalone Modrinth browser used by the installation editor. Selections persist across
+/// searches so the user can collect multiple mods, resource packs or shaders, review the
+/// complete list in the confirmation overlay and remove extras before installing.
 /// </summary>
 public sealed partial class ModBrowserViewModel : ObservableObject
 {
@@ -35,6 +34,7 @@ public sealed partial class ModBrowserViewModel : ObservableObject
     private readonly NotificationService _notifications;
     private readonly IAppLogger _logger;
     private readonly HashSet<string> _installedProjectIds = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, EditorModrinthHitViewModel> _selectedByProject = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, Bitmap?> _iconCache = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _iconLoading = new(StringComparer.OrdinalIgnoreCase);
     private bool _initialized;
@@ -46,6 +46,7 @@ public sealed partial class ModBrowserViewModel : ObservableObject
     [ObservableProperty] private ModBrowserSortOption? _selectedSort;
     [ObservableProperty] private int _selectedCount;
     [ObservableProperty] private bool _hasSearched;
+    [ObservableProperty] private bool _isReviewOpen;
 
     public ModBrowserViewModel(Installation installation, ContentIndexService index,
         ContentManagerService manager, ModrinthClient modrinth, HttpClientService http,
@@ -80,6 +81,7 @@ public sealed partial class ModBrowserViewModel : ObservableObject
     public event EventHandler? CloseRequested;
 
     public ObservableCollection<EditorModrinthHitViewModel> Results { get; } = new();
+    public ObservableCollection<EditorModrinthHitViewModel> SelectedItems { get; } = new();
     public ObservableCollection<ModBrowserSortOption> SortOptions { get; }
 
     public string WindowTitle => _contentType switch
@@ -97,9 +99,6 @@ public sealed partial class ModBrowserViewModel : ObservableObject
     public string Header => Loc.T("ModBrowser.Source.Modrinth");
     public string SourcesLabel => Loc.T("ModBrowser.Sources");
     public string BrandsLabel => Loc.T("ModBrowser.Source.Online");
-    public string CurseForgeLabel => Loc.T("ModBrowser.Source.CurseForge");
-    public string SoonLabel => Loc.T("ModBrowser.Source.Soon");
-    public string SourceHint => Loc.T("ModBrowser.Source.Hint");
     public string SearchPlaceholder => _contentType switch
     {
         ContentType.ResourcePack => Loc.T("ResourcePackBrowser.SearchPlaceholder"),
@@ -109,6 +108,11 @@ public sealed partial class ModBrowserViewModel : ObservableObject
     public string SearchLabel => Loc.T("ModBrowser.Search");
     public string SortLabel => Loc.T("ModBrowser.Sort");
     public string InstallSelectedLabel => Loc.T("ModBrowser.InstallSelected");
+    public string ConfirmButtonLabel => Loc.F("ModBrowser.Confirm", SelectedCount);
+    public string ReviewTitle => Loc.F("ModBrowser.Review.Title", SelectedCount);
+    public string ReviewSubtitle => Loc.T("ModBrowser.Review.Subtitle");
+    public string ReviewBackLabel => Loc.T("ModBrowser.Review.Back");
+    public string ReviewRemoveLabel => Loc.T("ModBrowser.Review.Remove");
     public string InstalledLabel => Loc.T("ModBrowser.Installed");
     public string FilterLabel => Loc.T("ModBrowser.Filters");
     public string ScopeNotice => _contentType switch
@@ -175,6 +179,29 @@ public sealed partial class ModBrowserViewModel : ObservableObject
     private void Close() => CloseRequested?.Invoke(this, EventArgs.Empty);
 
     [RelayCommand]
+    private void OpenReview()
+    {
+        if (SelectedCount == 0 || IsBusy) return;
+        IsReviewOpen = true;
+    }
+
+    [RelayCommand]
+    private void CloseReview()
+    {
+        if (IsBusy) return;
+        IsReviewOpen = false;
+    }
+
+    [RelayCommand]
+    private void RemoveFromSelection(EditorModrinthHitViewModel? item)
+    {
+        if (item is null || IsBusy) return;
+        item.IsSelected = false;
+        if (SelectedItems.Count == 0)
+            IsReviewOpen = false;
+    }
+
+    [RelayCommand]
     private async Task SearchAsync()
     {
         if (!CanSearch)
@@ -193,14 +220,24 @@ public sealed partial class ModBrowserViewModel : ObservableObject
             ClearResults();
             foreach (var hit in hits.Where(hit => !string.IsNullOrWhiteSpace(hit.ProjectId)))
             {
-                var item = new EditorModrinthHitViewModel(hit)
+                EditorModrinthHitViewModel item;
+                if (_selectedByProject.TryGetValue(hit.ProjectId, out var existing))
                 {
-                    IsInstalled = _installedProjectIds.Contains(hit.ProjectId)
-                };
-                item.PropertyChanged += OnHitPropertyChanged;
+                    existing.IsInstalled = _installedProjectIds.Contains(hit.ProjectId);
+                    item = existing;
+                }
+                else
+                {
+                    item = new EditorModrinthHitViewModel(hit)
+                    {
+                        IsInstalled = _installedProjectIds.Contains(hit.ProjectId)
+                    };
+                    item.PropertyChanged += OnHitPropertyChanged;
+                    if (!string.IsNullOrWhiteSpace(hit.IconUrl))
+                        _ = LoadIconAsync(item, hit.IconUrl!);
+                }
+
                 Results.Add(item);
-                if (!string.IsNullOrWhiteSpace(hit.IconUrl))
-                    _ = LoadIconAsync(item, hit.IconUrl!);
             }
 
             HasSearched = true;
@@ -229,7 +266,7 @@ public sealed partial class ModBrowserViewModel : ObservableObject
     [RelayCommand]
     private async Task InstallSelectedAsync()
     {
-        var selected = Results.Where(item => item.IsSelected && !item.IsInstalled).ToList();
+        var selected = SelectedItems.Where(item => !item.IsInstalled).ToList();
         if (selected.Count == 0 || IsBusy) return;
 
         IsBusy = true;
@@ -261,6 +298,7 @@ public sealed partial class ModBrowserViewModel : ObservableObject
 
                     item.IsInstalled = true;
                     _installedProjectIds.Add(project.Id);
+                    RemoveSelectedRecord(project.Id);
                     installed++;
 
                     if (result.HasWarnings)
@@ -283,6 +321,7 @@ public sealed partial class ModBrowserViewModel : ObservableObject
             if (installed > 0)
             {
                 await ReloadInstalledAsync();
+                IsReviewOpen = false;
                 var summary = _contentType switch
                 {
                     ContentType.ResourcePack => Loc.F("ResourcePackBrowser.InstallSummary", installed),
@@ -339,7 +378,6 @@ public sealed partial class ModBrowserViewModel : ObservableObject
                 }
                 catch
                 {
-                    // Ignore a single broken image; the placeholder icon stays visible.
                 }
             });
         }
@@ -356,18 +394,45 @@ public sealed partial class ModBrowserViewModel : ObservableObject
     private void ClearResults()
     {
         foreach (var item in Results)
-            item.PropertyChanged -= OnHitPropertyChanged;
+        {
+            if (!_selectedByProject.ContainsKey(item.Hit.ProjectId))
+                item.PropertyChanged -= OnHitPropertyChanged;
+        }
+
         Results.Clear();
-        SelectedCount = 0;
     }
 
     private void OnHitPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName is nameof(EditorModrinthHitViewModel.IsSelected))
+        if (sender is not EditorModrinthHitViewModel hit || e.PropertyName is not nameof(EditorModrinthHitViewModel.IsSelected))
+            return;
+
+        if (hit.IsSelected && !hit.IsInstalled)
         {
-            UpdateSelectionState();
-            if (sender is EditorModrinthHitViewModel { IsSelected: true, HasAvailableVersions: false, IsLoadingVersions: false } hit)
+            if (!_selectedByProject.ContainsKey(hit.Hit.ProjectId))
+            {
+                _selectedByProject[hit.Hit.ProjectId] = hit;
+                SelectedItems.Add(hit);
+            }
+
+            if (!hit.HasAvailableVersions && !hit.IsLoadingVersions)
                 _ = LoadVersionsForHitAsync(hit);
+        }
+        else
+        {
+            RemoveSelectedRecord(hit.Hit.ProjectId);
+        }
+
+        UpdateSelectionState();
+    }
+
+    private void RemoveSelectedRecord(string projectId)
+    {
+        if (_selectedByProject.Remove(projectId, out var existing))
+        {
+            SelectedItems.Remove(existing);
+            if (!Results.Contains(existing))
+                existing.PropertyChanged -= OnHitPropertyChanged;
         }
     }
 
@@ -392,7 +457,7 @@ public sealed partial class ModBrowserViewModel : ObservableObject
 
     private void UpdateSelectionState()
     {
-        SelectedCount = Results.Count(item => item.IsSelected && !item.IsInstalled);
+        SelectedCount = SelectedItems.Count(item => !item.IsInstalled);
     }
 
     partial void OnIsBusyChanged(bool value)
@@ -406,6 +471,8 @@ public sealed partial class ModBrowserViewModel : ObservableObject
     partial void OnSelectedCountChanged(int value)
     {
         OnPropertyChanged(nameof(SelectionLabel));
+        OnPropertyChanged(nameof(ConfirmButtonLabel));
+        OnPropertyChanged(nameof(ReviewTitle));
         OnPropertyChanged(nameof(CanInstallSelected));
     }
 

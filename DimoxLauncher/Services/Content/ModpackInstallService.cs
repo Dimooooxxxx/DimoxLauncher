@@ -150,11 +150,13 @@ public sealed class ModpackInstallService
         return (ModLoaderType.Vanilla, string.Empty);
     }
 
-    private static int ExtractOverrides(ZipArchive archive, string gameDirectory, CancellationToken cancellationToken)
+    private static int ExtractOverrides(ZipArchive archive, string gameDirectory, CancellationToken cancellationToken,
+        params string[] prefixes)
     {
         var count = 0;
         var rootFull = Path.GetFullPath(gameDirectory);
-        foreach (var prefix in new[] { "overrides/", "client-overrides/" })
+        var activePrefixes = prefixes.Length > 0 ? prefixes : new[] { "overrides/", "client-overrides/" };
+        foreach (var prefix in activePrefixes.Distinct(StringComparer.OrdinalIgnoreCase))
         {
             foreach (var entry in archive.Entries)
             {

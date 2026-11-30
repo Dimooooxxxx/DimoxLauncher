@@ -1,28 +1,29 @@
-# DimoxLauncher v1.0.0
+# DimoxLauncher v1.1.0
 
-Первый публичный релиз кроссплатформенного Minecraft-лаунчера **DimoxLauncher** на **.NET 10** и **Avalonia UI 11** в пиксельном стиле.
+Обновление **DimoxLauncher v1.1.0** с системой друзей по Minecraft UUID, автообновлением через GitHub, переработанным 3D-превью скина, облегчёнными архивами `.dimox` и улучшенным менеджером контента Modrinth.
 
 ---
 
-## Что нового в v1.0.0
+## Что нового в v1.1.0
 
-### Интерфейс и персонализация
-- Пиксельный интерфейс с hover- и press-эффектами элементов управления.
-- Светлая и тёмная темы, 6 цветовых акцентов (`Lime`, `Diamond`, `Gold`, `Amethyst`, `Redstone`, `Emerald`).
-- Поддержка трёх языков без перезапуска: **Русский**, **English**, **简体中文**.
-- Вкладка «Друзья» временно отключена до подключения сетевого бэкенда.
+### Система друзей и LAN-поиск
+- Вкладка **Друзья** разблокирована и работает на базе локальной SQLite-базы (`friends`) по **Minecraft UUID**.
+- Добавлена обязательная проверка входа в аккаунт: без активного профиля показывается экран входа, после входа отображаются свой UUID с быстрым копированием, добавление друзей по нику/UUID, пиксельные аватары головы из Mojang и добавление сервера друга в активную сборку.
+- Встроен сканер локальных и VPN-миров Minecraft по multicast (`224.0.2.60:4445`).
 
-### Аккаунты, скины и плащи
-- Вход через **Microsoft (MSAL)** с цепочкой Xbox Live и Minecraft Services, а также оффлайн-профили.
-- Интерактивный 3D-предпросмотр скина (Classic / Slim) и загрузка пользовательских скинов в профиль Microsoft.
-- Реальная загрузка официальных плащей из профиля Microsoft (`minecraft/profile`) с превью на главном экране и в редакторе скинов.
+### Обновления лаунчера через GitHub
+- В правом верхнем углу окна добавлена кнопка версии / обновления лаунчера, проверяющая последний релиз на GitHub Releases и загружающая пакет под текущую платформу.
 
-### Сборки, модлоадеры и Modrinth
-- Поддержка **Vanilla**, **Fabric**, **Quilt**, **Forge** и **NeoForge**.
-- Установка **модов**, **ресурспаков** и **шейдеров** из **Modrinth** через единый интерфейс поиска с фильтрами.
-- Импорт готовых модпаков из **Modrinth (`.mrpack`)** с фильтрами по версиям Minecraft и загрузчикам, а также импорт/экспорт в формате **`.dimox`**.
-- Проверка совместимости модов (включая обнаружение конфликтов Fabric `breaks` и выбор совместимой версии прямо в редакторе сборки).
-- Управление списком серверов (`servers.dat`) и исправленная распаковка нативных библиотек (включая `lwjgl.dll`).
+### Скины, Forge 26.3+ и стабильность
+- Переработан 3D-предпросмотр скина и плаща в `SkinPreviewControl` (корректная геометрия слоёв и анимации).
+- Исправлен запуск современных версий **Forge** (включая `26.3+`): добавлена корректная обработка Maven-классификаторов (`:client` / `:universal`).
+
+### Сборки `.dimox` и менеджер контента Modrinth
+- Облегчённый формат `.dimox` (v2): вместо упаковки всех модов в архив сохраняются метаданные и ссылки Modrinth с автоматической докачкой при импорте.
+- Кнопка **Экспортировать** добавлена прямо на карточку сборки на главном экране рядом с настройками.
+- Перетаскивание (Drag & Drop) локальных `.jar` / `.zip` файлов прямо в списки модов, ресурспаков и шейдеров.
+- В браузере Modrinth выбранные элементы не сбрасываются при новом поиске, а кнопка **Подтвердить** открывает сводный список выбранных элементов с возможностью убрать лишние перед установкой.
+- Удалена интеграция CurseForge — поиск контента полностью переведён на Modrinth.
 
 ---
 
@@ -31,16 +32,16 @@
 Все сборки являются автономными (`self-contained`) — устанавливать .NET Runtime отдельно не нужно (для запуска самого Minecraft требуется системная Java).
 
 - **Windows (x64)**
-  - `DimoxLauncher-1.0.0-win-x64-setup.exe` — стандартный установщик
-  - `DimoxLauncher-1.0.0-win-x64-portable.zip` — распаковать и запустить `DimoxLauncher.exe`
+  - `DimoxLauncher-1.1.0-win-x64-setup.exe` — стандартный установщик
+  - `DimoxLauncher-1.1.0-win-x64-portable.zip` — распаковать и запустить `DimoxLauncher.exe`
   - `DimoxLauncher.exe` — единый portable-файл (single-file)
 - **macOS**
-  - `DimoxLauncher-1.0.0-osx-arm64.dmg` — для Apple Silicon (M1/M2/M3/M4)
-  - `DimoxLauncher-1.0.0-osx-x64.dmg` — для Intel Mac
+  - `DimoxLauncher-1.1.0-osx-arm64.dmg` — для Apple Silicon (M1/M2/M3/M4)
+  - `DimoxLauncher-1.1.0-osx-x64.dmg` — для Intel Mac
 - **Linux (x64)**
-  - `dimoxlauncher_1.0.0_amd64.deb` — Debian / Ubuntu / Mint (`sudo apt install ./dimoxlauncher_1.0.0_amd64.deb`)
-  - `dimoxlauncher-1.0.0-1.x86_64.rpm` — Fedora / RHEL / openSUSE (`sudo dnf install ./dimoxlauncher-1.0.0-1.x86_64.rpm`)
-  - `DimoxLauncher-1.0.0-x86_64.AppImage` — универсальный пакет (`chmod +x DimoxLauncher-1.0.0-x86_64.AppImage && ./DimoxLauncher-1.0.0-x86_64.AppImage`)
+  - `dimoxlauncher_1.1.0_amd64.deb` — Debian / Ubuntu / Mint (`sudo apt install ./dimoxlauncher_1.1.0_amd64.deb`)
+  - `dimoxlauncher-1.1.0-1.x86_64.rpm` — Fedora / RHEL / openSUSE (`sudo dnf install ./dimoxlauncher-1.1.0-1.x86_64.rpm`)
+  - `DimoxLauncher-1.1.0-x86_64.AppImage` — универсальный пакет (`chmod +x DimoxLauncher-1.1.0-x86_64.AppImage && ./DimoxLauncher-1.1.0-x86_64.AppImage`)
 
 > **Важно для Windows и macOS:** релизные бинарники не подписаны платной цифровой подписью. На Windows при первом запуске может появиться предупреждение SmartScreen («Подробнее» → «Выполнить в любом случае»), а на macOS — Gatekeeper (Открыть через ПКМ → «Открыть» или `xattr -cr /Applications/DimoxLauncher.app`).
 
@@ -50,11 +51,11 @@
 
 | Файл | SHA-256 |
 | --- | --- |
-| `DimoxLauncher-1.0.0-win-x64-setup.exe` | `A6FB73FB42F92133E348B978D8070036439CBC4941CA1575781DAD7C73DBD528` |
-| `DimoxLauncher-1.0.0-win-x64-portable.zip` | `89EF0F77F55F2B8389E490463B046C19E3A42A74ADF82B9A2E29271A9448C0DB` |
-| `DimoxLauncher.exe` | `42401E599FAB39FEC3D338E1143422FF1C228E8C49A4519982279897115906D2` |
-| `DimoxLauncher-1.0.0-osx-arm64.dmg` | `4071C83CD28288151BDCEF44241825A0F78E1B80D152D8C5F0A109A2128897F0` |
-| `DimoxLauncher-1.0.0-osx-x64.dmg` | `B4C37D2C4B593957956FE5D206910ABE8D36089DDACB45F6B4344A658C19FC4F` |
-| `dimoxlauncher_1.0.0_amd64.deb` | `ECD45E66D8FF327CBA1DC40A51FC0F419E2A4C1E499BBC1FB5B856EB56756451` |
-| `dimoxlauncher-1.0.0-1.x86_64.rpm` | `450ED59D0689730D7948C8470ECD1ABDC01DA5B2E88FED4A9199C151C31446E3` |
-| `DimoxLauncher-1.0.0-x86_64.AppImage` | `8243CEA863CDC06C0690F672C75F47731826B2DC19031BD9FCF42063D2FF43F8` |
+| `DimoxLauncher-1.1.0-win-x64-setup.exe` | `467D351B84B77D1DD57BDE8D91943132E33C77F2E83390E943A1BBA74ED08A45` |
+| `DimoxLauncher-1.1.0-win-x64-portable.zip` | `56804A60A3274B0340FD93B5B87443435CE00CFFC753B72005B86D18689507DF` |
+| `DimoxLauncher.exe` | `577F3F40426BFBFC7D6F1F5AEE4E95C3635AAA709EDCD98A78C7F04606AD46BC` |
+| `DimoxLauncher-1.1.0-osx-arm64.dmg` | `11897CF591ABA330D46E4A25E4E8E951F4B16A270F04C301456BE198F0AFB84A` |
+| `DimoxLauncher-1.1.0-osx-x64.dmg` | `324DC8CFB4FE7B9F1CFFEA61AB75E2FAE0596B3743A5842B8413F4011F3FD74A` |
+| `dimoxlauncher_1.1.0_amd64.deb` | `DC8D363712D6333B26B7427625B1FF89568F84F4140A2E97B2B07933E5051EC` |
+| `dimoxlauncher-1.1.0-1.x86_64.rpm` | `7F6A325FD2EE507222B7F9A8F4B1799A5739286C705C8923FA43B5433D1C3831` |
+| `DimoxLauncher-1.1.0-x86_64.AppImage` | `1338CE20866CC1EA28F97811742476BCFD593FF64B195AB2132132E4BEFC169B` |

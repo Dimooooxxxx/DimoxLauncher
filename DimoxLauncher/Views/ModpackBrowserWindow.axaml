@@ -59,20 +59,6 @@
                 </Border>
               </Grid>
             </Border>
-
-            <Border Classes="panel" Padding="10,8" Opacity="0.55">
-              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-                <PathIcon Data="{StaticResource IconPackage}" Width="14" Height="14"
-                          VerticalAlignment="Center" />
-                <TextBlock Grid.Column="1" Text="{Binding CurseForgeLabel}" FontSize="11"
-                           VerticalAlignment="Center" />
-                <Border Grid.Column="2" Classes="chip" Padding="5,0">
-                  <TextBlock Text="{Binding SoonLabel}" FontSize="8" />
-                </Border>
-              </Grid>
-            </Border>
-
-            <TextBlock Classes="caption" FontSize="10" Text="{Binding SourceHint}" TextWrapping="Wrap" />
           </StackPanel>
 
           <StackPanel Grid.Row="2" Spacing="10" Margin="0,8,0,0">

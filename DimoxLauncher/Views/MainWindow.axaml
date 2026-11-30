@@ -84,6 +84,16 @@
                   ToolTip.Tip="{loc:Tr Key=App.OpenDownloadsTip}">
             <PathIcon Data="{StaticResource IconDownload}" Width="14" Height="14" />
           </Button>
+          <Button Classes="versionBadge" Classes.hasUpdate="{Binding HasAppUpdate}"
+                  Command="{Binding HandleAppUpdateCommand}"
+                  IsEnabled="{Binding !IsUpdatingApp}"
+                  ToolTip.Tip="{Binding AppUpdateButtonTip}">
+            <StackPanel Orientation="Horizontal" Spacing="5">
+              <PathIcon Data="{StaticResource IconUpload}" Width="11" Height="11"
+                        IsVisible="{Binding HasAppUpdate}" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding AppUpdateButtonText}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
           <Rectangle Width="2" Height="18" Fill="{DynamicResource DividerBrush}" Margin="4,0" />
           <Button Classes="chrome" Click="MinimizeButton_Click" ToolTip.Tip="{loc:Tr Key=App.Minimize}">
             <PathIcon Data="{StaticResource IconMinimize}" />

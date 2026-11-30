@@ -36,6 +36,8 @@ public partial class App : Application
                 services.AddSingleton<DatabaseService>();
                 services.AddSingleton<InstallationRepository>();
                 services.AddSingleton<AccountRepository>();
+                services.AddSingleton<FriendRepository>();
+                services.AddSingleton<FriendsService>();
                 services.AddSingleton<TokenProtector>();
                 services.AddSingleton<MicrosoftAuthService>();
                 services.AddSingleton<SettingsService>();
@@ -62,6 +64,7 @@ public partial class App : Application
                 services.AddSingleton<ModpackInstallService>();
                 services.AddSingleton<ModCompatibilityService>();
                 services.AddSingleton<ContentPolicyService>();
+                services.AddSingleton<AppUpdateService>();
 
                 services.AddSingleton<HomeViewModel>();
                 services.AddSingleton<FriendsViewModel>();

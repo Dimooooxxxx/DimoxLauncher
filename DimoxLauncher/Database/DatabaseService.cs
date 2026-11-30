@@ -95,6 +95,16 @@ public sealed class DatabaseService
                 );
 
                 CREATE INDEX IF NOT EXISTS idx_launch_history_installation ON launch_history(installation_id);
+
+                CREATE TABLE IF NOT EXISTS friends (
+                    minecraft_uuid TEXT PRIMARY KEY,
+                    username TEXT NOT NULL,
+                    note TEXT NOT NULL DEFAULT '',
+                    skin_url TEXT NULL,
+                    preferred_server TEXT NULL,
+                    added_utc TEXT NOT NULL,
+                    last_seen_utc TEXT NULL
+                );
                 """;
 
             await ExecuteAsync(connection, schema, cancellationToken).ConfigureAwait(false);

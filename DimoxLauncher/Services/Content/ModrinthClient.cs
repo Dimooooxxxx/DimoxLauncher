@@ -141,6 +141,27 @@ public sealed class ModrinthClient
             .ToList();
     }
 
+    public async Task<List<ModrinthVersion>> GetVersionsByIdsAsync(IReadOnlyList<string> versionIds,
+        CancellationToken cancellationToken = default)
+    {
+        var ids = versionIds.Where(id => !string.IsNullOrWhiteSpace(id))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToList();
+        if (ids.Count == 0) return new List<ModrinthVersion>();
+
+        var result = new List<ModrinthVersion>(ids.Count);
+        foreach (var chunk in ids.Chunk(50))
+        {
+            var url = $"{BaseUrl}/versions?ids={Uri.EscapeDataString(JsonSerializer.Serialize(chunk))}";
+            var batch = await _http.GetJsonAsync<List<ModrinthVersion>>(url, TimeSpan.FromMinutes(10), cancellationToken)
+                .ConfigureAwait(false);
+            if (batch is not null)
+                result.AddRange(batch);
+        }
+
+        return result;
+    }
+
     private static int VersionTypeRank(string? versionType) => versionType?.Trim().ToLowerInvariant() switch
     {
         "release" or "" or null => 0,
