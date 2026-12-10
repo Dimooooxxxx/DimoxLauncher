@@ -474,7 +474,7 @@ public sealed class MinecraftVersionService
             ["${library_directory}"] = LibrariesDirectory,
             ["${classpath_separator}"] = Path.PathSeparator.ToString(),
             ["${launcher_name}"] = "DimoxLauncher",
-            ["${launcher_version}"] = "1.1.0",
+            ["${launcher_version}"] = "1.2.0",
             ["${resolution_width}"] = width.ToString(CultureInfo.InvariantCulture),
             ["${resolution_height}"] = height.ToString(CultureInfo.InvariantCulture),
             ["${quickPlayPath}"] = string.Empty

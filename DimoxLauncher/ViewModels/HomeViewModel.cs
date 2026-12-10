@@ -19,6 +19,7 @@ public partial class HomeViewModel : PageViewModelBase
     private readonly DialogService _dialogs;
     private readonly NotificationService _notifications;
     private readonly MicrosoftAuthService _auth;
+    private readonly CoopService _coop;
     private readonly IAppLogger _logger;
     private CancellationTokenSource? _skinToken;
 
@@ -31,7 +32,7 @@ public partial class HomeViewModel : PageViewModelBase
     [ObservableProperty] private bool _isFallbackSkin;
 
     public HomeViewModel(AppState appState, SkinService skins, DialogService dialogs,
-        NotificationService notifications, MicrosoftAuthService auth, IAppLogger logger,
+        NotificationService notifications, MicrosoftAuthService auth, CoopService coop, IAppLogger logger,
         InstallationsViewModel installations)
         : base("Nav.Home", "Page.Home.Subtitle")
     {
@@ -40,6 +41,7 @@ public partial class HomeViewModel : PageViewModelBase
         _dialogs = dialogs;
         _notifications = notifications;
         _auth = auth;
+        _coop = coop;
         _logger = logger;
         Installations = installations;
 
@@ -85,7 +87,6 @@ public partial class HomeViewModel : PageViewModelBase
                 ? Loc.T("Home.Account.ChooseMicrosoft")
                 : Loc.T("Home.Account.MicrosoftReady");
     public string SkinButtonLabel => Loc.T("Home.Skin.Choose");
-    public string LibraryButtonLabel => Loc.T("Home.Library.Open");
 
     /// <summary>True after a Microsoft account completed the full sign-in chain.</summary>
     public bool ShowSignInSuccess => IsMicrosoftAccount;
@@ -131,19 +132,14 @@ public partial class HomeViewModel : PageViewModelBase
     }
 
     [RelayCommand]
-    private async Task OpenLobbyAsync()
-    {
-        if (!HasActiveAccount)
-        {
-            _notifications.Warning(Loc.T("Home.Lobby.NeedAccountTitle"), Loc.T("Home.Lobby.NeedAccountBody"));
-            return;
-        }
-
-        _notifications.Info(Loc.T("Home.Lobby.Title"), Loc.T("Home.Lobby.Body"));
-    }
+    private Task CreateInstallationAsync() => Installations.OpenEditorAsync(null);
 
     [RelayCommand]
-    private Task CreateInstallationAsync() => Installations.OpenEditorAsync(null);
+    private async Task OpenCoopAsync()
+    {
+        var vm = new CoopViewModel(_appState, _coop, _skins, _auth, Installations, _notifications, _logger);
+        await _dialogs.ShowCoopAsync(vm);
+    }
 
     [RelayCommand]
     private Task ImportDimoxAsync() => Installations.ImportCommand.ExecuteAsync(null);

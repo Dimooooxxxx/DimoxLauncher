@@ -36,8 +36,6 @@ public partial class App : Application
                 services.AddSingleton<DatabaseService>();
                 services.AddSingleton<InstallationRepository>();
                 services.AddSingleton<AccountRepository>();
-                services.AddSingleton<FriendRepository>();
-                services.AddSingleton<FriendsService>();
                 services.AddSingleton<TokenProtector>();
                 services.AddSingleton<MicrosoftAuthService>();
                 services.AddSingleton<SettingsService>();
@@ -60,14 +58,16 @@ public partial class App : Application
                 services.AddSingleton<ServerListService>();
                 services.AddSingleton<ContentIndexService>();
                 services.AddSingleton<ModrinthClient>();
+                services.AddSingleton<CurseForgeClient>();
                 services.AddSingleton<ContentManagerService>();
                 services.AddSingleton<ModpackInstallService>();
                 services.AddSingleton<ModCompatibilityService>();
                 services.AddSingleton<ContentPolicyService>();
+                services.AddSingleton<PortTunnelService>();
+                services.AddSingleton<CoopService>();
                 services.AddSingleton<AppUpdateService>();
 
                 services.AddSingleton<HomeViewModel>();
-                services.AddSingleton<FriendsViewModel>();
                 services.AddSingleton<InstallationsViewModel>();
                 services.AddSingleton<VersionsViewModel>();
                 services.AddSingleton<BrowseViewModel>();

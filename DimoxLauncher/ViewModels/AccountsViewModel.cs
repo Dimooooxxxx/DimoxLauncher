@@ -1,6 +1,9 @@
 using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Text.RegularExpressions;
+using Avalonia;
+using Avalonia.Controls.ApplicationLifetimes;
+using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -26,12 +29,19 @@ public partial class AccountsViewModel : PageViewModelBase
     private readonly IAppLogger _logger;
 
     private CancellationTokenSource? _signInToken;
+    private CancellationTokenSource? _previewToken;
     private readonly HashSet<Account> _watchedAccounts = new();
 
     [ObservableProperty] private bool _isSigningIn;
     [ObservableProperty] private bool _showBrowserSignIn;
     [ObservableProperty] private string _statusMessage = string.Empty;
     [ObservableProperty] private byte[]? _defaultSkinBytes;
+    [ObservableProperty] private byte[]? _activeSkinBytes;
+    [ObservableProperty] private byte[]? _activeCapeBytes;
+    [ObservableProperty] private bool _showActiveCape;
+    [ObservableProperty] private SkinModel _activeSkinModel = SkinModel.Classic;
+    [ObservableProperty] private bool _isLoadingActiveSkin;
+    [ObservableProperty] private AccountCardViewModel? _activeCard;
     [ObservableProperty] private string _clientIdInput = string.Empty;
     [ObservableProperty] private bool _showClientIdEditor;
     [ObservableProperty] private bool _isClientIdConfigured;
@@ -87,8 +97,16 @@ public partial class AccountsViewModel : PageViewModelBase
 
     public bool HasAccounts => Cards.Count > 0;
     public bool HasNoAccounts => Cards.Count == 0;
+    public bool HasActiveCard => ActiveCard is not null;
+    public bool CanEditActiveSkin => ActiveCard is { IsMicrosoft: true, HasMicrosoftSession: true };
     public SkinModel PreviewModel => SkinModel.Classic;
     public string CountLabel => Loc.P("Accounts.Count", Cards.Count);
+    public int MicrosoftCount => Cards.Count(c => c.IsMicrosoft);
+    public int OfflineCount => Cards.Count(c => c.IsOffline);
+    public bool HasMicrosoftAccounts => MicrosoftCount > 0;
+    public bool HasOfflineAccounts => OfflineCount > 0;
+    public string MicrosoftCountLabel => Loc.F("Accounts.Count.Microsoft", MicrosoftCount);
+    public string OfflineCountLabel => Loc.F("Accounts.Count.Offline", OfflineCount);
     public bool HasStatus => !string.IsNullOrWhiteSpace(StatusMessage);
     public string SignInButtonLabel => IsSigningIn ? Loc.T("Common.Loading") : Loc.T("Accounts.SignIn");
 
@@ -101,6 +119,8 @@ public partial class AccountsViewModel : PageViewModelBase
         UpdateActiveState();
         RebuildCards();
         RefreshOfflineGate();
+        _ = RefreshActivePreviewAsync();
+        _ = LoadCardAvatarsAsync();
 
         // Show the bundled base skin until the first Microsoft account signs in.
         if (DefaultSkinBytes is null)
@@ -125,6 +145,8 @@ public partial class AccountsViewModel : PageViewModelBase
     {
         base.OnLanguageChanged(sender, e);
         OnPropertyChanged(nameof(CountLabel));
+        OnPropertyChanged(nameof(MicrosoftCountLabel));
+        OnPropertyChanged(nameof(OfflineCountLabel));
         OnPropertyChanged(nameof(SignInButtonLabel));
         OnPropertyChanged(nameof(HasStatus));
         RefreshOfflineGate();
@@ -191,8 +213,57 @@ public partial class AccountsViewModel : PageViewModelBase
     private void ShowClientId()
     {
         ClientIdInput = _settings.Settings.MicrosoftClientId;
-        ShowClientIdEditor = true;
+        ShowClientIdEditor = !ShowClientIdEditor;
     }
+
+    [RelayCommand]
+    private void CloseClientId()
+    {
+        ShowClientIdEditor = false;
+    }
+
+    [RelayCommand]
+    private async Task OpenSkinEditorAsync()
+    {
+        if (!CanEditActiveSkin)
+        {
+            _notifications.Warning(L("Home.Skin.LockedTitle"), L("Accounts.Offline.RequiresMicrosoft"));
+            return;
+        }
+
+        var viewModel = new SkinEditorViewModel(_appState, _skins, _auth, _notifications, _dialogs, _logger);
+        await _dialogs.ShowSkinEditorAsync(viewModel);
+        await RefreshActivePreviewAsync();
+        await LoadCardAvatarsAsync();
+    }
+
+    [RelayCommand]
+    private async Task CopyUuidAsync(AccountCardViewModel? card)
+    {
+        var target = card ?? ActiveCard;
+        if (target is null || !target.CanCopyUuid) return;
+        try
+        {
+            var topLevel = Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop
+                ? desktop.MainWindow
+                : null;
+            if (topLevel?.Clipboard is not null)
+            {
+                await topLevel.Clipboard.SetTextAsync(target.Account.EffectiveUuid);
+                _notifications.Success(L("Accounts.Profile.Id"), Loc.F("Accounts.UuidCopied", target.Name));
+            }
+        }
+        catch (Exception ex)
+        {
+            _logger.Warning($"Could not copy UUID: {ex.Message}", "Accounts");
+        }
+    }
+
+    [RelayCommand]
+    private Task RefreshActiveAccountAsync() => RefreshAccountAsync(ActiveCard);
+
+    [RelayCommand]
+    private Task RemoveActiveAccountAsync() => RemoveAccountAsync(ActiveCard);
 
     [RelayCommand]
     private void ShowOfflineAccount()
@@ -416,6 +487,9 @@ public partial class AccountsViewModel : PageViewModelBase
         {
             await _auth.RefreshAccountAsync(card.Account);
             card.RefreshAll();
+            _ = LoadCardAvatarAsync(card);
+            if (card.IsActive)
+                _ = RefreshActivePreviewAsync();
             _notifications.Success(L("Accounts.Refreshed.Title"),
                 Loc.F("Accounts.Refreshed.Body", card.Account.Username));
         }
@@ -484,12 +558,125 @@ public partial class AccountsViewModel : PageViewModelBase
         OnPropertyChanged(nameof(HasAccounts));
         OnPropertyChanged(nameof(HasNoAccounts));
         OnPropertyChanged(nameof(CountLabel));
+        OnPropertyChanged(nameof(MicrosoftCount));
+        OnPropertyChanged(nameof(OfflineCount));
+        OnPropertyChanged(nameof(HasMicrosoftAccounts));
+        OnPropertyChanged(nameof(HasOfflineAccounts));
+        OnPropertyChanged(nameof(MicrosoftCountLabel));
+        OnPropertyChanged(nameof(OfflineCountLabel));
+        SyncActiveCard();
+        _ = LoadCardAvatarsAsync();
     }
 
     private void UpdateActiveState()
     {
         foreach (var card in Cards)
             card.RefreshAll();
+        SyncActiveCard();
+    }
+
+    private void SyncActiveCard()
+    {
+        var next = Cards.FirstOrDefault(c => c.IsActive) ?? Cards.FirstOrDefault();
+        var changed = !ReferenceEquals(ActiveCard, next);
+        ActiveCard = next;
+        OnPropertyChanged(nameof(HasActiveCard));
+        OnPropertyChanged(nameof(CanEditActiveSkin));
+        if (changed)
+            _ = RefreshActivePreviewAsync();
+    }
+
+    private async Task RefreshActivePreviewAsync()
+    {
+        _previewToken?.Cancel();
+        _previewToken?.Dispose();
+        _previewToken = new CancellationTokenSource();
+        var token = _previewToken.Token;
+
+        var account = ActiveCard?.Account;
+        if (account is null)
+        {
+            ActiveSkinBytes = null;
+            ActiveCapeBytes = null;
+            ShowActiveCape = false;
+            return;
+        }
+
+        IsLoadingActiveSkin = true;
+        try
+        {
+            var (bytes, model, _) = await _skins.GetSkinAsync(account, token).ConfigureAwait(true);
+            if (token.IsCancellationRequested) return;
+            ActiveSkinBytes = bytes;
+            ActiveSkinModel = model;
+
+            if (account.IsMicrosoft && account.HasMicrosoftSession)
+            {
+                try
+                {
+                    var capes = await _auth.GetCapesAsync(account, token).ConfigureAwait(true);
+                    if (token.IsCancellationRequested) return;
+                    var activeUrl = capes.FirstOrDefault(c => c.IsActive)?.Url ?? account.CapeUrl;
+                    var capeBytes = await _skins.GetCapeBytesAsync(activeUrl, token).ConfigureAwait(true);
+                    if (token.IsCancellationRequested) return;
+                    ActiveCapeBytes = capeBytes;
+                    ShowActiveCape = capeBytes is { Length: > 0 };
+                }
+                catch (OperationCanceledException)
+                {
+                }
+                catch
+                {
+                    ActiveCapeBytes = null;
+                    ShowActiveCape = false;
+                }
+            }
+            else
+            {
+                ActiveCapeBytes = null;
+                ShowActiveCape = false;
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (Exception ex)
+        {
+            _logger.Warning($"Could not load active account preview: {ex.Message}", "Accounts");
+        }
+        finally
+        {
+            if (!token.IsCancellationRequested)
+                IsLoadingActiveSkin = false;
+        }
+    }
+
+    private async Task LoadCardAvatarsAsync()
+    {
+        var snapshot = Cards.ToList();
+        foreach (var card in snapshot)
+            await LoadCardAvatarAsync(card);
+    }
+
+    private async Task LoadCardAvatarAsync(AccountCardViewModel card)
+    {
+        try
+        {
+            var (skinBytes, _, _) = await _skins.GetSkinAsync(card.Account).ConfigureAwait(false);
+            var avatarPng = SkinService.RenderHeadAvatarPng(skinBytes, 64);
+            if (avatarPng is not { Length: > 0 }) return;
+
+            await Dispatcher.UIThread.InvokeAsync(() =>
+            {
+                if (!Cards.Contains(card)) return;
+                using var stream = new MemoryStream(avatarPng);
+                card.Avatar = new Bitmap(stream);
+            });
+        }
+        catch
+        {
+            // Keep pixel-initial fallback if skin cannot be rendered.
+        }
     }
 
     /// <summary>

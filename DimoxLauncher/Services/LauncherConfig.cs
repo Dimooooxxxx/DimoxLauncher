@@ -9,6 +9,7 @@ namespace DimoxLauncher.Services;
 public sealed class LauncherConfig
 {
     public MicrosoftAuthOptions MicrosoftAuth { get; set; } = new();
+    public CurseForgeOptions CurseForge { get; set; } = new();
 
     public static LauncherConfig Load()
     {
@@ -52,4 +53,9 @@ public sealed class MicrosoftAuthOptions
 {
     public string ClientId { get; set; } = string.Empty;
     public string Authority { get; set; } = "https://login.microsoftonline.com/consumers";
+}
+
+public sealed class CurseForgeOptions
+{
+    public string ApiKey { get; set; } = string.Empty;
 }

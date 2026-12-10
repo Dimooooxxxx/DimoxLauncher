@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using Avalonia.Media.Imaging;
 using CommunityToolkit.Mvvm.ComponentModel;
 using DimoxLauncher.Localization;
 using DimoxLauncher.Models;
@@ -10,6 +11,16 @@ namespace DimoxLauncher.ViewModels;
 public partial class AccountCardViewModel : ObservableObject, IDisposable
 {
     [ObservableProperty] private bool _isBusy;
+    [ObservableProperty] private Bitmap? _avatar;
+
+    public bool HasAvatar => Avatar is not null;
+    public bool CanCopyUuid => !string.IsNullOrWhiteSpace(Account.EffectiveUuid);
+
+    partial void OnAvatarChanged(Bitmap? oldValue, Bitmap? newValue)
+    {
+        oldValue?.Dispose();
+        OnPropertyChanged(nameof(HasAvatar));
+    }
 
     public AccountCardViewModel(Account account)
     {
@@ -79,6 +90,7 @@ public partial class AccountCardViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(SessionLabel));
         OnPropertyChanged(nameof(SkinPath));
         OnPropertyChanged(nameof(HasSkin));
+        OnPropertyChanged(nameof(CanCopyUuid));
     }
 
     private void OnAccountChanged(object? sender, PropertyChangedEventArgs e) => RefreshAll();
@@ -89,5 +101,6 @@ public partial class AccountCardViewModel : ObservableObject, IDisposable
     {
         Account.PropertyChanged -= OnAccountChanged;
         LocalizationService.Instance.LanguageChanged -= OnLanguageChanged;
+        Avatar = null;
     }
 }

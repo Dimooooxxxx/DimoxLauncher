@@ -613,6 +613,58 @@ public sealed class SkinService
         }
     }
 
+    /// <summary>
+    /// Crops the 8x8 head face (plus hat overlay when present) from a Minecraft skin PNG and
+    /// scales it using nearest-neighbor sampling to a crisp square PNG avatar.
+    /// </summary>
+    public static byte[]? RenderHeadAvatarPng(byte[]? skinBytes, int outputSize = 64)
+    {
+        if (skinBytes is not { Length: > 0 } || outputSize <= 0)
+            return null;
+
+        try
+        {
+            using var source = SKBitmap.Decode(skinBytes);
+            if (source is null || source.Width < 16 || source.Height < 16)
+                return null;
+
+            var scale = Math.Max(1, source.Width / 64);
+            var faceRect = new SKRectI(8 * scale, 8 * scale, 16 * scale, 16 * scale);
+            var hatRect = new SKRectI(40 * scale, 8 * scale, 48 * scale, 16 * scale);
+
+            using var surface = SKSurface.Create(new SKImageInfo(outputSize, outputSize, SKColorType.Rgba8888, SKAlphaType.Premul));
+            if (surface is null)
+                return null;
+
+            var canvas = surface.Canvas;
+            canvas.Clear(SKColors.Transparent);
+
+            using var paint = new SKPaint
+            {
+                FilterQuality = SKFilterQuality.None,
+                IsAntialias = false
+            };
+
+            var destRect = new SKRect(0, 0, outputSize, outputSize);
+            canvas.DrawBitmap(source, faceRect, destRect, paint);
+
+            if (source.Width >= hatRect.Right && source.Height >= hatRect.Bottom)
+            {
+                var pad = outputSize * 0.05f;
+                var hatDest = new SKRect(-pad, -pad, outputSize + pad, outputSize + pad);
+                canvas.DrawBitmap(source, hatRect, hatDest, paint);
+            }
+
+            using var image = surface.Snapshot();
+            using var encoded = image.Encode(SKEncodedImageFormat.Png, 100);
+            return encoded?.ToArray();
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
     private static string UniqueFileName(string directory, string name)
     {
         var safe = Path.GetFileName(name);

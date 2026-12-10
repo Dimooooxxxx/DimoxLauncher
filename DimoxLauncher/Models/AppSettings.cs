@@ -29,6 +29,7 @@ public sealed class AppSettings
     public string MicrosoftTenant { get; set; } = "consumers";
 
     public string? SelectedInstallationId { get; set; }
+    public string PreferredModSource { get; set; } = "Modrinth";
     public string? PreviewSkinPath { get; set; }
     public SkinModel PreviewSkinModel { get; set; } = SkinModel.Classic;
 

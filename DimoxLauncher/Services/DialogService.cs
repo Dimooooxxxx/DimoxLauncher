@@ -70,6 +70,14 @@ public sealed class DialogService
         await window.ShowDialog(owner);
     }
 
+    public async Task ShowCoopAsync(CoopViewModel viewModel)
+    {
+        var owner = MainWindow;
+        if (owner is null) return;
+        var window = new CoopWindow { DataContext = viewModel };
+        await window.ShowDialog(owner);
+    }
+
     /// <summary>
     /// Uses the active editor dialog as the owner when one is open, so the mod browser is
     /// stacked above the editor instead of appearing behind it.

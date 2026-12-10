@@ -49,6 +49,15 @@ public sealed class LaunchService
     private readonly InstallationRepository _installations;
     private readonly IAppLogger _logger;
 
+    /// <summary>Raised when a Minecraft process starts.</summary>
+    public event Action<Installation>? GameSessionStarted;
+
+    /// <summary>Raised for each stdout/stderr line emitted by a running Minecraft process.</summary>
+    public event Action<Installation, string>? GameOutputLine;
+
+    /// <summary>Raised when a Minecraft process exits.</summary>
+    public event Action<Installation>? GameSessionEnded;
+
     public LaunchService(MinecraftVersionService versions, JavaService java, SettingsService settings,
         TokenProtector protector, InstallationRepository installations, IAppLogger logger)
     {
@@ -89,7 +98,7 @@ public sealed class LaunchService
     }
 
     public async Task<MinecraftLaunchSession> StartAsync(Installation installation, AccountSession accountSession,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default, string? quickPlayMultiplayerAddress = null)
     {
         if (!installation.IsEnabled)
             throw new LaunchValidationException(Loc.T("Launch.Disabled"));
@@ -100,12 +109,18 @@ public sealed class LaunchService
         if (string.IsNullOrWhiteSpace(versionId))
             throw new LaunchValidationException(Loc.T("Launch.NoVersion"));
 
+        var cleanQuickPlay = string.IsNullOrWhiteSpace(quickPlayMultiplayerAddress)
+            ? null
+            : quickPlayMultiplayerAddress.Trim();
+
         var features = new MinecraftFeatures
         {
             HasCustomResolution = _settings.Settings.LaunchWidth > 0 && _settings.Settings.LaunchHeight > 0,
             ResolutionWidth = _settings.Settings.LaunchWidth,
             ResolutionHeight = _settings.Settings.LaunchHeight,
-            QuickPlayPath = Path.Combine(installation.GameDirectory, "quickplay")
+            QuickPlayPath = Path.Combine(installation.GameDirectory, "quickplay"),
+            IsQuickPlayMultiplayer = cleanQuickPlay is not null,
+            QuickPlayMultiplayer = cleanQuickPlay
         };
 
         var version = await _versions.ResolveAsync(versionId, features, cancellationToken).ConfigureAwait(false);
@@ -148,13 +163,15 @@ public sealed class LaunchService
         var substitutions = _versions.CreateBaseSubstitutions(version, gameDirectory, accountSession.Username, accountSession.Uuid,
             accountSession.AccessToken, accountSession.Xuid, _settings.Settings.LaunchWidth, _settings.Settings.LaunchHeight);
         substitutions["${classpath}"] = string.Join(Path.PathSeparator, classpath);
+        if (cleanQuickPlay is not null)
+            substitutions["${quickPlayMultiplayer}"] = cleanQuickPlay;
 
         var arguments = new List<string>
         {
             $"-Xms{Math.Max(256, installation.MinMemoryMb)}M",
             $"-Xmx{Math.Max(installation.MinMemoryMb, installation.MaxMemoryMb)}M",
             "-Dminecraft.launcher.brand=DimoxLauncher",
-            "-Dminecraft.launcher.version=1.1.0"
+            "-Dminecraft.launcher.version=1.2.0"
         };
 
         foreach (var argument in SplitArguments(installation.JvmArguments))
@@ -207,6 +224,31 @@ public sealed class LaunchService
                 arguments.Add(Substitute(argument, substitutions));
         }
 
+        if (cleanQuickPlay is not null &&
+            !arguments.Contains("--quickPlayMultiplayer", StringComparer.Ordinal) &&
+            !arguments.Contains("--server", StringComparer.Ordinal))
+        {
+            if (SupportsQuickPlay(installation.MinecraftVersion))
+            {
+                arguments.Add("--quickPlayMultiplayer");
+                arguments.Add(cleanQuickPlay);
+            }
+            else
+            {
+                var (host, port) = SplitServerAddress(cleanQuickPlay);
+                if (!string.IsNullOrWhiteSpace(host))
+                {
+                    arguments.Add("--server");
+                    arguments.Add(host);
+                    if (!string.IsNullOrWhiteSpace(port))
+                    {
+                        arguments.Add("--port");
+                        arguments.Add(port);
+                    }
+                }
+            }
+        }
+
         var startInfo = new ProcessStartInfo
         {
             FileName = javaRuntime.ExecutablePath,
@@ -251,12 +293,17 @@ public sealed class LaunchService
         catch (Exception ex) { _logger.Warning($"Could not record last launch time: {ex.Message}", "Launch"); }
 
         _logger.Info($"Minecraft starting: {version.Id}, PID {process.Id}, Java {javaRuntime.MajorVersion}.", "Launch");
+        try { GameSessionStarted?.Invoke(installation); } catch { }
 
         var startedUtc = DateTime.UtcNow;
         MinecraftLaunchSession? launchSession = null;
         var completion = Task.Run(async () =>
         {
-            var exitCode = await PumpOutputAsync(process, logPath, header, cancellationToken).ConfigureAwait(false);
+            var exitCode = await PumpOutputAsync(process, logPath, header, line =>
+            {
+                try { GameOutputLine?.Invoke(installation, line); } catch { }
+            }, cancellationToken).ConfigureAwait(false);
+            try { GameSessionEnded?.Invoke(installation); } catch { }
             var hint = AnalyzeExit(exitCode, logPath, javaRuntime, requirement.MajorVersion);
             if (launchSession is not null)
             {
@@ -398,7 +445,8 @@ public sealed class LaunchService
         return result;
     }
 
-    private static async Task<int> PumpOutputAsync(Process process, string logPath, string header, CancellationToken cancellationToken)
+    private static async Task<int> PumpOutputAsync(Process process, string logPath, string header,
+        Action<string>? onLine, CancellationToken cancellationToken)
     {
         await using var log = new StreamWriter(logPath, false, new UTF8Encoding(false)) { AutoFlush = true };
         await log.WriteAsync(header).ConfigureAwait(false);
@@ -410,6 +458,7 @@ public sealed class LaunchService
                 var line = await reader.ReadLineAsync(cancellationToken).ConfigureAwait(false);
                 if (line is null) break;
                 await log.WriteLineAsync(line).ConfigureAwait(false);
+                onLine?.Invoke(line);
             }
         }
 
@@ -429,6 +478,32 @@ public sealed class LaunchService
         await log.WriteLineAsync(new string('-', 72)).ConfigureAwait(false);
         await log.WriteLineAsync($"Exited: {DateTime.Now:O} with code {process.ExitCode}").ConfigureAwait(false);
         return process.ExitCode;
+    }
+
+    private static bool SupportsQuickPlay(string? minecraftVersion)
+    {
+        if (string.IsNullOrWhiteSpace(minecraftVersion)) return true;
+        var parts = minecraftVersion.Split('.', '-', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length >= 1 && int.TryParse(parts[0], out var major))
+        {
+            if (major >= 2) return true; // Year-based versioning (26.x+)
+            if (major == 1 && parts.Length >= 2 && int.TryParse(parts[1], out var minor))
+                return minor >= 20;
+        }
+        return true;
+    }
+
+    private static (string Host, string? Port) SplitServerAddress(string address)
+    {
+        var trimmed = address.Trim();
+        var colon = trimmed.LastIndexOf(':');
+        if (colon > 0 && colon < trimmed.Length - 1 && !trimmed.Contains(']'))
+        {
+            var portPart = trimmed[(colon + 1)..];
+            if (int.TryParse(portPart, out _))
+                return (trimmed[..colon], portPart);
+        }
+        return (trimmed, null);
     }
 
     private static string? AnalyzeExit(int exitCode, string logPath, JavaRuntime java, int requiredJava)

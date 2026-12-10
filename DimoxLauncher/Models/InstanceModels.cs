@@ -71,7 +71,8 @@ public sealed record ServerAddressValidation(bool IsValid, string NormalizedAddr
 public enum ContentSource
 {
     Local,
-    Modrinth
+    Modrinth,
+    CurseForge
 }
 
 public sealed class ContentIndexEntry
@@ -106,14 +107,23 @@ public sealed class ContentItemViewModel : ObservableObject
     public ContentItemViewModel(ContentIndexEntry entry) => Entry = entry;
     public ContentIndexEntry Entry { get; }
     public string Title => string.IsNullOrWhiteSpace(Entry.Title) ? Entry.FileName : Entry.Title;
-    public string Subtitle => Entry.Source == ContentSource.Modrinth
-        ? $"{Entry.VersionNumber ?? string.Empty} · {Entry.Loader ?? string.Empty}".Trim(' ', '·')
-        : Loc.T("Content.Source.Local");
+    public string Subtitle => Entry.Source switch
+    {
+        ContentSource.Modrinth => $"{Entry.VersionNumber ?? string.Empty} · {Entry.Loader ?? string.Empty}".Trim(' ', '·'),
+        ContentSource.CurseForge => $"CurseForge · {Entry.VersionNumber ?? string.Empty}".Trim(' ', '·'),
+        _ => Loc.T("Content.Source.Local")
+    };
     public string FileName => Entry.FileName;
     public bool Enabled => Entry.Enabled;
     public bool IsModrinth => Entry.Source == ContentSource.Modrinth;
+    public bool IsCurseForge => Entry.Source == ContentSource.CurseForge;
     public bool IsLocal => Entry.Source == ContentSource.Local;
-    public string SourceLabel => IsModrinth ? "Modrinth" : Loc.T("Content.Source.Local");
+    public string SourceLabel => Entry.Source switch
+    {
+        ContentSource.Modrinth => "Modrinth",
+        ContentSource.CurseForge => "CurseForge",
+        _ => Loc.T("Content.Source.Local")
+    };
     public string ToggleLabel => Enabled ? Loc.T("Content.Disable") : Loc.T("Content.Enable");
     public string? ProjectId => Entry.ProjectId;
     public string? VersionId => Entry.VersionId;
@@ -166,6 +176,10 @@ public sealed class ModrinthSearchHit
     [JsonPropertyName("categories")] public List<string> Categories { get; set; } = new();
     [JsonPropertyName("client_side")] public string? ClientSide { get; set; }
     [JsonPropertyName("server_side")] public string? ServerSide { get; set; }
+    [JsonIgnore] public ContentSource Source { get; set; } = ContentSource.Modrinth;
+    [JsonIgnore] public ContentType ContentKind { get; set; } = ContentType.Mod;
+    [JsonIgnore] public string? WebsiteUrl { get; set; }
+    [JsonIgnore] public string SourceBadge => Source == ContentSource.CurseForge ? "CurseForge" : "Modrinth";
     [JsonIgnore] public string DownloadsLabel => Utilities.Format.CompactNumber(Downloads);
     [JsonIgnore] public string AuthorLabel => string.IsNullOrWhiteSpace(Author)
         ? Loc.T("Content.UnknownAuthor")

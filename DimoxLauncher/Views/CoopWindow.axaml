@@ -1,0 +1,425 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:DimoxLauncher.ViewModels"
+        xmlns:models="using:DimoxLauncher.Models"
+        xmlns:controls="using:DimoxLauncher.Controls"
+        xmlns:conv="using:DimoxLauncher.Converters"
+        xmlns:loc="using:DimoxLauncher.Localization"
+        x:Class="DimoxLauncher.Views.CoopWindow"
+        x:DataType="vm:CoopViewModel"
+        Title="{loc:Tr Key=Coop.Title}"
+        Width="880" Height="740"
+        MinWidth="780" MinHeight="620"
+        CanResize="False" ShowInTaskbar="False"
+        WindowStartupLocation="CenterOwner"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaChromeHints="NoChrome"
+        ExtendClientAreaTitleBarHeightHint="42"
+        Background="{DynamicResource AppBackgroundBrush}">
+  <Border BorderBrush="{DynamicResource BorderStrongBrush}" BorderThickness="1">
+    <Grid RowDefinitions="42,Auto,*,Auto" ClipToBounds="True">
+
+      <!-- Title bar -->
+      <Border Grid.Row="0" Background="{DynamicResource TitleBarBrush}"
+              BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,2"
+              PointerPressed="TitleBar_PointerPressed">
+        <Grid ColumnDefinitions="*,Auto" Margin="16,0,8,0">
+          <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+            <Border Width="24" Height="24" CornerRadius="0" Background="{DynamicResource AccentSoftBrush}"
+                    BorderBrush="{DynamicResource AccentBrush}" BorderThickness="2">
+              <PathIcon Data="{StaticResource IconLink}" Width="13" Height="13"
+                        Foreground="{DynamicResource AccentBrush}" />
+            </Border>
+            <TextBlock Classes="pixel" FontSize="10" Text="{loc:Tr Key=Coop.Title}" VerticalAlignment="Center" />
+          </StackPanel>
+          <Button Grid.Column="1" Classes="chrome close" Click="CloseButton_Click"
+                  ToolTip.Tip="{loc:Tr Key=Common.Close}">
+            <PathIcon Data="{StaticResource IconClose}" />
+          </Button>
+        </Grid>
+      </Border>
+
+      <!-- Mode tabs -->
+      <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}"
+              BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,0,0,2"
+              Padding="20,12">
+        <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+          <Button Classes="filter" Classes.active="{Binding IsHostTab}" Height="38"
+                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  Command="{Binding SelectHostTabCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <PathIcon Data="{StaticResource IconWorld}" Width="14" Height="14" />
+              <TextBlock Text="{loc:Tr Key=Coop.Tab.Host}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+          <Button Grid.Column="1" Classes="filter" Classes.active="{Binding IsJoinTab}" Height="38"
+                  HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                  Command="{Binding SelectJoinTabCommand}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <PathIcon Data="{StaticResource IconLink}" Width="14" Height="14" />
+              <TextBlock Text="{loc:Tr Key=Coop.Tab.Join}" VerticalAlignment="Center" />
+            </StackPanel>
+          </Button>
+        </Grid>
+      </Border>
+
+      <!-- Main content -->
+      <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <StackPanel Margin="20,18,20,16" Spacing="14">
+
+          <!-- Account warning -->
+          <Border Classes="panel" Padding="14,10" BorderBrush="{DynamicResource WarningBrush}"
+                  IsVisible="{Binding !HasActiveAccount}">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+              <PathIcon Data="{StaticResource IconWarning}" Width="16" Height="16"
+                        Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Center" />
+              <TextBlock Grid.Column="1" Classes="caption" TextWrapping="Wrap"
+                         Text="{loc:Tr Key=Coop.SignInRequired}" />
+            </Grid>
+          </Border>
+
+          <!-- ══ HOST TAB ══════════════════════════════════════════════════ -->
+          <StackPanel Spacing="14" IsVisible="{Binding IsHostTab}">
+
+            <!-- ── Live 3D Co-op Lobby (shown when game/port is created) ── -->
+            <Border Classes="card" Padding="18" BorderBrush="{DynamicResource AccentBrush}"
+                    Background="{DynamicResource HeroGradientBrush}"
+                    IsVisible="{Binding IsHostTunnelActive}">
+              <StackPanel Spacing="14">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                  <StackPanel Spacing="4">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <Rectangle Width="8" Height="8" VerticalAlignment="Center"
+                                 Fill="{DynamicResource SuccessBrush}" />
+                      <TextBlock Classes="pixel" FontSize="9.5" Foreground="{DynamicResource SuccessBrush}"
+                                 Text="{loc:Tr Key=Coop.Lobby.ActiveBadge}" VerticalAlignment="Center" />
+                    </StackPanel>
+                    <TextBlock Classes="h3" Text="{Binding LobbyHeaderTitle}" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Top">
+                    <Border Classes="chip accent">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <PathIcon Data="{StaticResource IconUsers}" Width="12" Height="12"
+                                  Foreground="{DynamicResource AccentBrush}" />
+                        <TextBlock Classes="caption" FontWeight="SemiBold"
+                                   Text="{Binding LobbyPlayerCountLabel}"
+                                   Foreground="{DynamicResource AccentBrush}" />
+                      </StackPanel>
+                    </Border>
+                    <Border Classes="chip">
+                      <TextBlock Classes="mono caption" Text="{Binding HostMappingSummary}" />
+                    </Border>
+                  </StackPanel>
+                </Grid>
+
+                <!-- 4-slot 3D character lobby stage -->
+                <ItemsControl ItemsSource="{Binding LobbySlots}">
+                  <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                      <UniformGrid Columns="4" />
+                    </ItemsPanelTemplate>
+                  </ItemsControl.ItemsPanel>
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:LobbyMemberSlotViewModel">
+                      <Border Classes="skinViewport" Margin="0,0,10,0" Height="224"
+                              Background="{DynamicResource SurfaceSunkenBrush}"
+                              BorderBrush="{DynamicResource BorderStrongBrush}">
+                        <Grid RowDefinitions="*,Auto">
+                          <!-- Occupied 3D player character -->
+                          <Grid Grid.Row="0" IsVisible="{Binding IsOccupied}" ClipToBounds="True">
+                            <Border Background="{DynamicResource PixelBackdropGridBrush}" IsHitTestVisible="False" />
+                            <controls:SkinPreviewControl SkinBytes="{Binding SkinBytes}"
+                                                         CapeBytes="{Binding CapeBytes}"
+                                                         SkinModel="{Binding SkinModel}"
+                                                         ShowCape="{Binding ShowCape}" />
+                            <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7"
+                                    Classes="chip accent" Padding="6,2" IsVisible="{Binding IsHost}">
+                              <TextBlock Text="{Binding RoleLabel}" FontSize="8" FontWeight="Bold"
+                                         Foreground="{DynamicResource AccentBrush}" />
+                            </Border>
+                            <Border HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7"
+                                    Classes="chip" Padding="6,2" IsVisible="{Binding !IsHost}">
+                              <TextBlock Text="{Binding RoleLabel}" FontSize="8" FontWeight="SemiBold" />
+                            </Border>
+                          </Grid>
+
+                          <!-- Empty waiting slot -->
+                          <Grid Grid.Row="0" IsVisible="{Binding !IsOccupied}">
+                            <Border Background="{DynamicResource PixelBackdropGridBrush}" Opacity="0.45"
+                                    IsHitTestVisible="False" />
+                            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="8">
+                              <Border Width="44" Height="44" CornerRadius="0"
+                                      Background="{DynamicResource SurfaceBrush}"
+                                      BorderBrush="{DynamicResource BorderBrush}" BorderThickness="2"
+                                      HorizontalAlignment="Center">
+                                <PathIcon Data="{StaticResource IconUser}" Width="20" Height="20"
+                                          Foreground="{DynamicResource TextMutedBrush}" />
+                              </Border>
+                              <TextBlock Classes="faint" FontSize="10" HorizontalAlignment="Center"
+                                         Text="{Binding RoleLabel}" />
+                            </StackPanel>
+                          </Grid>
+
+                          <!-- Name pedestal -->
+                          <Border Grid.Row="1" Background="{DynamicResource SurfaceBrush}"
+                                  BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,2,0,0"
+                                  Padding="8,7">
+                            <TextBlock Text="{Binding DisplayName}" FontSize="11.5" FontWeight="SemiBold"
+                                       HorizontalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                          </Border>
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <!-- Room invite code inside active 3D lobby -->
+                <StackPanel Spacing="6" IsVisible="{Binding HasGeneratedCode}">
+                  <TextBlock Classes="label" Text="{loc:Tr Key=Coop.Host.InviteCodeLabel}" />
+                  <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                    <TextBox Text="{Binding GeneratedInviteCode}" IsReadOnly="True"
+                             FontFamily="{DynamicResource MonoFont}" FontSize="11" />
+                    <Button Grid.Column="1" Classes="primary small" Command="{Binding CopyInviteCodeCommand}">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <PathIcon Data="{StaticResource IconCopy}" Width="13" Height="13" />
+                        <TextBlock Text="{loc:Tr Key=Coop.Host.CopyCode}" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                    <Button Grid.Column="2" Classes="outline small" Command="{Binding StopHostPortCommand}">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <PathIcon Data="{StaticResource IconStop}" Width="11" Height="11"
+                                  Foreground="{DynamicResource DangerBrush}" />
+                        <TextBlock Text="{loc:Tr Key=Coop.Host.StopTunnel}" VerticalAlignment="Center"
+                                   Foreground="{DynamicResource DangerBrush}" />
+                      </StackPanel>
+                    </Button>
+                  </Grid>
+                  <TextBlock Classes="faint" FontSize="10" TextWrapping="Wrap"
+                             Text="{loc:Tr Key=Coop.Host.ShareHint}" />
+                </StackPanel>
+              </StackPanel>
+            </Border>
+
+            <!-- Hero intro when lobby is not created yet -->
+            <Border Classes="card" Padding="18" Background="{DynamicResource HeroGradientBrush}"
+                    IsVisible="{Binding !IsHostTunnelActive}">
+              <StackPanel Spacing="6">
+                <TextBlock Classes="pixel" FontSize="9.5" Foreground="{DynamicResource AccentBrush}"
+                           Text="{loc:Tr Key=Coop.Host.Eyebrow}" />
+                <TextBlock Classes="h3" Text="{loc:Tr Key=Coop.Host.Heading}" />
+                <TextBlock Classes="muted" TextWrapping="Wrap" FontSize="12"
+                           Text="{loc:Tr Key=Coop.Host.Description}" />
+              </StackPanel>
+            </Border>
+
+            <!-- Port configuration (pure local network) -->
+            <Border Classes="card" Padding="18">
+              <StackPanel Spacing="13">
+
+                <!-- Local TCP port -->
+                <Grid ColumnDefinitions="180,*" ColumnSpacing="12">
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="label" Text="{loc:Tr Key=Coop.Host.PortLabel}" />
+                    <TextBox Text="{Binding HostPortInput}" MaxLength="5" Watermark="25565"
+                             FontFamily="{DynamicResource MonoFont}" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="1" Classes="caption" VerticalAlignment="Bottom" Margin="0,0,0,8"
+                             TextWrapping="Wrap" Text="{loc:Tr Key=Coop.Host.LanHint}" />
+                </Grid>
+
+                <CheckBox IsChecked="{Binding AutoOpenOnLan}"
+                          Content="{loc:Tr Key=Coop.Host.AutoShareLan}" />
+
+                <!-- Actions -->
+                <WrapPanel Orientation="Horizontal">
+                  <Button Classes="primary" Margin="0,0,8,6" Padding="18,10"
+                          Command="{Binding OpenHostPortCommand}"
+                          IsEnabled="{Binding CanStartHostTunnel}"
+                          IsVisible="{Binding !IsHostTunnelActive}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <PathIcon Data="{StaticResource IconLink}" Width="14" Height="14" />
+                      <TextBlock Text="{loc:Tr Key=Coop.Host.OpenPort}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                </WrapPanel>
+
+                <ProgressBar IsIndeterminate="True" Height="3" IsVisible="{Binding IsBusy}" />
+                <TextBlock Classes="caption" TextWrapping="Wrap" Text="{Binding HostStatusMessage}"
+                           IsVisible="{Binding HostStatusMessage, Converter={x:Static conv:StringNotEmptyConverter.Instance}}" />
+                <TextBlock Classes="caption errorText" TextWrapping="Wrap" Text="{Binding HostTunnelError}"
+                           IsVisible="{Binding HasHostTunnelError}" />
+              </StackPanel>
+            </Border>
+
+            <!-- Idle hint bar when lobby is not active -->
+            <Border Classes="panel" Padding="14,10" IsVisible="{Binding !IsHostTunnelActive}">
+              <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
+                <Rectangle Width="8" Height="8" VerticalAlignment="Center" Fill="{DynamicResource WarningBrush}" />
+                <TextBlock Grid.Column="1" Classes="caption" TextWrapping="Wrap" Text="{Binding HostLiveBanner}" />
+              </Grid>
+            </Border>
+          </StackPanel>
+
+          <!-- ══ JOIN TAB (PORTHOLE LOOPBACK BRIDGE) ═══════════════════════ -->
+          <StackPanel Spacing="14" IsVisible="{Binding IsJoinTab}">
+
+            <Border Classes="card" Padding="18" Background="{DynamicResource HeroGradientBrush}">
+              <StackPanel Spacing="6">
+                <TextBlock Classes="pixel" FontSize="9.5" Foreground="{DynamicResource AccentBrush}"
+                           Text="{loc:Tr Key=Coop.Join.Eyebrow}" />
+                <TextBlock Classes="h3" Text="{loc:Tr Key=Coop.Join.Heading}" />
+                <TextBlock Classes="muted" TextWrapping="Wrap" FontSize="12"
+                           Text="{loc:Tr Key=Coop.Join.Description}" />
+              </StackPanel>
+            </Border>
+
+            <!-- Code input + local Porthole port -->
+            <Border Classes="card" Padding="18">
+              <StackPanel Spacing="12">
+                <StackPanel Spacing="6">
+                  <TextBlock Classes="label" Text="{loc:Tr Key=Coop.Join.CodeLabel}" />
+                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <TextBox Text="{Binding JoinCodeInput}" Watermark="DIMOX-..."
+                             FontFamily="{DynamicResource MonoFont}" FontSize="11.5" />
+                    <Button Grid.Column="1" Classes="outline small" Command="{Binding PasteCodeCommand}">
+                      <StackPanel Orientation="Horizontal" Spacing="6">
+                        <PathIcon Data="{StaticResource IconCopy}" Width="12" Height="12" />
+                        <TextBlock Text="{loc:Tr Key=Coop.Join.Paste}" VerticalAlignment="Center" />
+                      </StackPanel>
+                    </Button>
+                  </Grid>
+                </StackPanel>
+
+                <Grid ColumnDefinitions="170,*" ColumnSpacing="12">
+                  <StackPanel Spacing="5">
+                    <TextBlock Classes="label" Text="{loc:Tr Key=Coop.Join.LocalPortLabel}" />
+                    <TextBox Text="{Binding ClientLocalPortInput}" MaxLength="5" Watermark="25565"
+                             FontFamily="{DynamicResource MonoFont}" />
+                  </StackPanel>
+                  <TextBlock Grid.Column="1" Classes="caption" VerticalAlignment="Bottom" Margin="0,0,0,8"
+                             TextWrapping="Wrap" Text="{loc:Tr Key=Coop.Join.LocalPortHint}" />
+                </Grid>
+
+                <TextBlock Classes="caption errorText" Text="{Binding JoinParseError}"
+                           IsVisible="{Binding HasJoinError}" />
+              </StackPanel>
+            </Border>
+
+            <!-- Active local Porthole bridge banner -->
+            <Border Classes="card" Padding="16" BorderBrush="{DynamicResource SuccessBrush}"
+                    IsVisible="{Binding IsClientBridgeActive}">
+              <StackPanel Spacing="10">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                  <Rectangle Width="9" Height="9" VerticalAlignment="Center"
+                             Fill="{DynamicResource SuccessBrush}" />
+                  <StackPanel Grid.Column="1" Spacing="2">
+                    <TextBlock FontWeight="SemiBold" FontSize="12"
+                               Text="{loc:Tr Key=Coop.Join.BridgeActiveTitle}"
+                               Foreground="{DynamicResource SuccessBrush}" />
+                    <TextBlock Classes="mono caption" Text="{Binding ClientBridgeSummary}" />
+                  </StackPanel>
+                  <Border Grid.Column="2" Classes="chip accent" VerticalAlignment="Center">
+                    <TextBlock Classes="caption" FontSize="10" Text="{Binding ClientBridgeStats}"
+                               Foreground="{DynamicResource AccentBrush}" />
+                  </Border>
+                </Grid>
+
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+                  <Border Classes="panel" Padding="10,7">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <TextBlock Classes="label" Text="LOCAL" VerticalAlignment="Center" />
+                      <TextBlock Classes="mono" FontWeight="SemiBold" Text="{Binding ClientLocalAddress}"
+                                 VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Border>
+                  <Button Grid.Column="1" Classes="outline small" Command="{Binding CopyClientLocalAddressCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <PathIcon Data="{StaticResource IconCopy}" Width="12" Height="12" />
+                      <TextBlock Text="{loc:Tr Key=Coop.Join.CopyLocal}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                  <Button Grid.Column="2" Classes="ghost small" Command="{Binding ToggleClientBridgeCommand}">
+                    <TextBlock Text="{loc:Tr Key=Coop.Join.StopBridge}" Foreground="{DynamicResource DangerBrush}" />
+                  </Button>
+                </Grid>
+              </StackPanel>
+            </Border>
+
+            <!-- Decoded invite preview + actions -->
+            <Border Classes="card" Padding="18" BorderBrush="{DynamicResource AccentBrush}"
+                    IsVisible="{Binding HasParsedInvite}">
+              <StackPanel Spacing="12">
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                  <StackPanel Spacing="3">
+                    <TextBlock Classes="pixel" FontSize="9" Foreground="{DynamicResource AccentBrush}"
+                               Text="{Binding ParsedHostLabel}" />
+                    <TextBlock Classes="h3" Text="{Binding ParsedBuildTitle}" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
+                  <Border Grid.Column="1" Classes="chip accent" VerticalAlignment="Top">
+                    <TextBlock Classes="mono" FontSize="10.5"
+                               Text="{Binding ParsedInvite.Address, FallbackValue=''}"
+                               Foreground="{DynamicResource AccentBrush}" />
+                  </Border>
+                </Grid>
+
+                <WrapPanel Orientation="Horizontal" IsVisible="{Binding ShowParsedBuildMeta}">
+                  <Border Classes="chip" Margin="0,0,8,4">
+                    <TextBlock FontSize="10.5" Text="{Binding ParsedVersionLabel}" />
+                  </Border>
+                  <Border Classes="chip" Margin="0,0,8,4">
+                    <TextBlock FontSize="10.5" Text="{Binding ParsedContentLabel}" />
+                  </Border>
+                </WrapPanel>
+
+                <Border Classes="panel" Padding="11,8"
+                        IsVisible="{Binding ParsedTargetBuildHint, Converter={x:Static conv:StringNotEmptyConverter.Instance}}">
+                  <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                    <PathIcon Data="{StaticResource IconInfo}" Width="14" Height="14"
+                              Foreground="{DynamicResource InfoBrush}" VerticalAlignment="Center" />
+                    <TextBlock Grid.Column="1" Classes="caption" TextWrapping="Wrap"
+                               Text="{Binding ParsedTargetBuildHint}" />
+                  </Grid>
+                </Border>
+
+                <ProgressBar IsIndeterminate="True" Height="3" IsVisible="{Binding IsBusy}" />
+                <TextBlock Classes="caption" Text="{Binding JoinStatusMessage}" TextWrapping="Wrap"
+                           IsVisible="{Binding JoinStatusMessage, Converter={x:Static conv:StringNotEmptyConverter.Instance}}" />
+
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                  <Button Classes="primary wide" Height="42" Command="{Binding JoinWorldCommand}"
+                          IsEnabled="{Binding CanJoinWorld}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <PathIcon Data="{StaticResource IconPlay}" Width="14" Height="14" />
+                      <TextBlock Text="{loc:Tr Key=Coop.Join.SyncAndJoin}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                  <Button Grid.Column="1" Classes="outline" Height="42" Padding="14,0"
+                          Command="{Binding ToggleClientBridgeCommand}"
+                          IsEnabled="{Binding CanToggleClientBridge}">
+                    <StackPanel Orientation="Horizontal" Spacing="7">
+                      <PathIcon Data="{StaticResource IconLink}" Width="13" Height="13" />
+                      <TextBlock Text="{Binding ClientBridgeButtonText}" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </Button>
+                </Grid>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+        </StackPanel>
+      </ScrollViewer>
+
+      <!-- Footer -->
+      <Border Grid.Row="3" Background="{DynamicResource SurfaceBrush}"
+              BorderBrush="{DynamicResource DividerBrush}" BorderThickness="0,2,0,0"
+              Padding="20,10">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Classes="faint" FontSize="10" VerticalAlignment="Center"
+                     Text="{loc:Tr Key=Coop.FooterHint}" />
+          <Button Grid.Column="1" Classes="ghost small" Content="{loc:Tr Key=Common.Close}"
+                  Click="CloseButton_Click" />
+        </Grid>
+      </Border>
+    </Grid>
+  </Border>
+</Window>

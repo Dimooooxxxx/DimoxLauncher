@@ -79,18 +79,13 @@ public partial class InstallationEditorViewModel
             return;
         }
 
-        var browser = new ModBrowserViewModel(CreateSnapshot(), _contentIndex, _content, _modrinth,
-            _http, _notifications, _logger, type);
+        var browser = new ModBrowserViewModel(CreateSnapshot(), _settings, _contentIndex, _content, _modrinth,
+            _curseForge, _http, _notifications, _logger, type);
         await _dialogs.ShowModBrowserAsync(browser);
 
-        var tab = type switch
-        {
-            ContentType.ResourcePack => ResourcePacksTab,
-            ContentType.ShaderPack => ShadersTab,
-            _ => ModsTab
-        };
-        if (tab.IsInitialized)
-            await tab.LoadAsync();
+        if (ModsTab.IsInitialized) await ModsTab.LoadAsync();
+        if (ResourcePacksTab.IsInitialized) await ResourcePacksTab.LoadAsync();
+        if (ShadersTab.IsInitialized) await ShadersTab.LoadAsync();
     }
 
     private async Task LoadTabAsync(int index)

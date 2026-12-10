@@ -112,9 +112,12 @@ public sealed partial class EditorContentItemViewModel : ObservableObject
 
     public ContentIndexEntry Entry { get; }
     public string Title => string.IsNullOrWhiteSpace(Entry.Title) ? Entry.FileName : Entry.Title;
-    public string Subtitle => Entry.Source == ContentSource.Modrinth
-        ? $"{Entry.VersionNumber ?? Loc.T("Content.Update.UnknownVersion")} · {Entry.Loader ?? Entry.GameVersion}".Trim(' ', '·')
-        : Loc.T("Content.Source.Local");
+    public string Subtitle => Entry.Source switch
+    {
+        ContentSource.Modrinth => $"{Entry.VersionNumber ?? Loc.T("Content.Update.UnknownVersion")} · {Entry.Loader ?? Entry.GameVersion}".Trim(' ', '·'),
+        ContentSource.CurseForge => $"CurseForge · {Entry.VersionNumber ?? Loc.T("Content.Update.UnknownVersion")}".Trim(' ', '·'),
+        _ => Loc.T("Content.Source.Local")
+    };
     public string ToggleLabel => Entry.Enabled ? Loc.T("Content.Disable") : Loc.T("Content.Enable");
     public string RemoveLabel => Loc.T("Common.Delete");
     public bool IsEnabled => Entry.Enabled;
@@ -181,6 +184,8 @@ public sealed partial class EditorModrinthHitViewModel : ObservableObject
     public string Author => Hit.AuthorLabel;
     public string Downloads => Hit.DownloadsLabel;
     public string TypeLabel => Hit.TypeLabel;
+    public string SourceBadge => Hit.SourceBadge;
+    public bool IsCurseForge => Hit.Source == ContentSource.CurseForge;
 
     [ObservableProperty] private Bitmap? _icon;
     [ObservableProperty] private bool _isInstalling;

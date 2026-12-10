@@ -5,6 +5,8 @@ using DimoxLauncher.Models;
 
 namespace DimoxLauncher.Services.Content;
 
+public sealed record ContentSearchPage(List<ModrinthSearchHit> Hits, int TotalHits);
+
 /// <summary>Official Modrinth v2 API client used by the content managers.</summary>
 public sealed class ModrinthClient
 {
@@ -19,6 +21,15 @@ public sealed class ModrinthClient
     }
 
     public async Task<List<ModrinthSearchHit>> SearchAsync(ContentType type, string query, string? minecraftVersion,
+        ModLoaderType loader, string sortIndex = "relevance", int offset = 0, int limit = 20,
+        CancellationToken cancellationToken = default)
+    {
+        var page = await SearchPageAsync(type, query, minecraftVersion, loader, sortIndex, offset, limit, cancellationToken)
+            .ConfigureAwait(false);
+        return page.Hits;
+    }
+
+    public async Task<ContentSearchPage> SearchPageAsync(ContentType type, string query, string? minecraftVersion,
         ModLoaderType loader, string sortIndex = "relevance", int offset = 0, int limit = 20,
         CancellationToken cancellationToken = default)
     {
@@ -42,7 +53,8 @@ public sealed class ModrinthClient
                   $"&index={index}&facets={Uri.EscapeDataString(JsonSerializer.Serialize(facets))}";
         var response = await _http.GetJsonAsync<SearchResponse>(url, TimeSpan.FromMinutes(5), cancellationToken)
             .ConfigureAwait(false);
-        return response.Hits ?? new List<ModrinthSearchHit>();
+        var hits = response.Hits ?? new List<ModrinthSearchHit>();
+        return new ContentSearchPage(hits, Math.Max(response.TotalHits, hits.Count));
     }
 
     public async Task<List<ModrinthSearchHit>> SearchModpacksAsync(string query, string? minecraftVersion,
@@ -220,5 +232,6 @@ public sealed class ModrinthClient
     private sealed class SearchResponse
     {
         [JsonPropertyName("hits")] public List<ModrinthSearchHit>? Hits { get; set; }
+        [JsonPropertyName("total_hits")] public int TotalHits { get; set; }
     }
 }

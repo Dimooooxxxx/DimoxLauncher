@@ -28,7 +28,6 @@ public partial class MainWindowViewModel : ViewModelBase
         DialogService dialogs,
         IAppLogger logger,
         HomeViewModel home,
-        FriendsViewModel friends,
         InstallationsViewModel installations,
         VersionsViewModel versions,
         BrowseViewModel browse,
@@ -46,7 +45,6 @@ public partial class MainWindowViewModel : ViewModelBase
         _logger = logger;
 
         Home = home;
-        Friends = friends;
         Installations = installations;
         Versions = versions;
         Browse = browse;
@@ -58,7 +56,6 @@ public partial class MainWindowViewModel : ViewModelBase
         TopNavItems = new ObservableCollection<NavItemViewModel>
         {
             CreateNav("home", "Nav.Home", "IconHome", home),
-            CreateNav("friends", "Nav.Friends", "IconUsers", friends),
             CreateNav("accounts", "Nav.Accounts", "IconUser", accounts),
             CreateNav("settings", "Nav.Settings", "IconSettings", settingsPage)
         };
@@ -95,7 +92,6 @@ public partial class MainWindowViewModel : ViewModelBase
     }
 
     public HomeViewModel Home { get; }
-    public FriendsViewModel Friends { get; }
     public InstallationsViewModel Installations { get; }
     public VersionsViewModel Versions { get; }
     public BrowseViewModel Browse { get; }
@@ -231,9 +227,6 @@ public partial class MainWindowViewModel : ViewModelBase
 
     [RelayCommand]
     private Task OpenContentAsync() => NavigateToAsync("mods");
-
-    [RelayCommand]
-    private Task OpenFriendsAsync() => NavigateToAsync("friends");
 
     [RelayCommand]
     private async Task HandleAppUpdateAsync()

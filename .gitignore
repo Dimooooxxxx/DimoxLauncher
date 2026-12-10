@@ -1,13 +1,22 @@
-# Local, machine-specific configuration (Microsoft Entra client ID, CurseForge API key)
+# Local, machine-specific configuration and secrets (Microsoft Entra client ID, CurseForge API key)
 DimoxLauncher/appsettings.Local.json
 appsettings.Local.json
 *.Local.json
+.env
+.env.*
+secrets.key
+msal.cache
+*.pfx
+*.snk
 
 # Build output
 [Bb]in/
+[Bb]inaries/
 [Oo]bj/
 [Ll]og/
 [Ll]ogs/
+*.log
+*.part
 *.user
 *.suo
 *.userosscache
@@ -20,12 +29,14 @@ appsettings.Local.json
 *.swp
 *~
 
-# Test and publish output
+# Test, exports and publish output
 TestResults/
 publish/
 dist/
 *.pdb
 *.nupkg
+*.dimox
+*.mrpack
 
 # OS metadata
 .DS_Store

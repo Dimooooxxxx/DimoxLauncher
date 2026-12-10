@@ -47,18 +47,33 @@
           <TextBlock Classes="label" Text="{Binding SourcesLabel}" />
 
           <StackPanel Grid.Row="1" Spacing="6">
-            <Border Classes="panel" Padding="10,8" Background="{DynamicResource AccentSoftBrush}"
-                    BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1">
+            <Button Classes="filter" Classes.active="{Binding IsModrinthSource}" Height="40"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                    Padding="10,0" Command="{Binding SelectModrinthCommand}">
               <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
-                <PathIcon Data="{StaticResource IconMod}" Width="14" Height="14"
-                          Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
-                <TextBlock Grid.Column="1" Text="{Binding Header}" FontSize="11" FontWeight="SemiBold"
-                           VerticalAlignment="Center" />
-                <Border Grid.Column="2" Classes="chip accent" Padding="5,0">
-                  <TextBlock Text="{Binding BrandsLabel}" FontSize="8" />
+                <PathIcon Data="{StaticResource IconMod}" Width="14" Height="14" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{loc:Tr Key=ModBrowser.Source.Modrinth}" FontSize="11.5"
+                           FontWeight="SemiBold" VerticalAlignment="Center" />
+                <Border Grid.Column="2" Classes="chip accent" Padding="5,1">
+                  <TextBlock Text="{Binding BrandsLabel}" FontSize="8.5" />
                 </Border>
               </Grid>
-            </Border>
+            </Button>
+            <Button Classes="filter" Classes.active="{Binding IsCurseForgeSource}" Height="40"
+                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch"
+                    Padding="10,0" Command="{Binding SelectCurseForgeCommand}">
+              <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+                <PathIcon Data="{StaticResource IconPackage}" Width="14" Height="14" VerticalAlignment="Center" />
+                <TextBlock Grid.Column="1" Text="{loc:Tr Key=ModBrowser.Source.CurseForge}" FontSize="11.5"
+                           FontWeight="SemiBold" VerticalAlignment="Center" />
+                <Border Grid.Column="2" Classes="chip accent" Padding="5,1" IsVisible="{Binding IsCurseForgeConfigured}">
+                  <TextBlock Text="{Binding CurseForgeStatusLabel}" FontSize="8.5" />
+                </Border>
+                <Border Grid.Column="2" Classes="chip warn" Padding="5,1" IsVisible="{Binding !IsCurseForgeConfigured}">
+                  <TextBlock Text="{Binding CurseForgeStatusLabel}" FontSize="8.5" />
+                </Border>
+              </Grid>
+            </Button>
           </StackPanel>
 
           <StackPanel Grid.Row="2" Spacing="10" Margin="0,8,0,0">
@@ -92,7 +107,7 @@
       </Border>
 
       <!-- Results -->
-      <Grid Grid.Column="1" RowDefinitions="Auto,Auto,Auto,*" RowSpacing="8">
+      <Grid Grid.Column="1" RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="8">
 
         <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
           <TextBox Text="{Binding SearchText}" Watermark="{Binding SearchPlaceholder}"
@@ -191,6 +206,43 @@
             </StackPanel>
           </Grid>
         </Border>
+
+        <!-- Bottom pagination tabs (1, 2, 3, 4, 5, 6...) -->
+        <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center"
+                    Margin="0,4,0,0" IsVisible="{Binding ShowPagination}">
+          <Button Classes="filter" Width="32" Height="30" Padding="0"
+                  HorizontalContentAlignment="Center"
+                  Command="{Binding PreviousPageCommand}" IsEnabled="{Binding CanGoPrevious}">
+            <PathIcon Data="{StaticResource IconChevronLeft}" Width="12" Height="12" />
+          </Button>
+          <ItemsControl ItemsSource="{Binding PageTabs}">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate>
+                <StackPanel Orientation="Horizontal" Spacing="5" />
+              </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:ModBrowserPageTabViewModel">
+                <Panel>
+                  <Button Classes="filter" Classes.active="{Binding IsCurrent}"
+                          MinWidth="32" Height="30" Padding="8,0"
+                          HorizontalContentAlignment="Center"
+                          IsVisible="{Binding IsPage}"
+                          Content="{Binding Label}"
+                          Command="{Binding $parent[Window].((vm:ModBrowserViewModel)DataContext).GoToPageCommand}"
+                          CommandParameter="{Binding}" />
+                  <TextBlock Text="…" Classes="muted" VerticalAlignment="Center" Margin="4,0"
+                             IsVisible="{Binding IsEllipsis}" />
+                </Panel>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <Button Classes="filter" Width="32" Height="30" Padding="0"
+                  HorizontalContentAlignment="Center"
+                  Command="{Binding NextPageCommand}" IsEnabled="{Binding CanGoNext}">
+            <PathIcon Data="{StaticResource IconChevronRight}" Width="12" Height="12" />
+          </Button>
+        </StackPanel>
       </Grid>
     </Grid>
 
@@ -249,6 +301,8 @@
                             <TextBlock Text="{Binding Author}" Classes="faint" FontSize="9" />
                             <TextBlock Text="·" Classes="faint" FontSize="9" />
                             <TextBlock Text="{Binding TypeLabel}" Classes="faint" FontSize="9" />
+                            <TextBlock Text="·" Classes="faint" FontSize="9" />
+                            <TextBlock Text="{Binding SourceBadge}" Classes="faint" FontSize="9" />
                           </StackPanel>
                         </StackPanel>
                         <ComboBox Grid.Column="2" ItemsSource="{Binding AvailableVersions}"

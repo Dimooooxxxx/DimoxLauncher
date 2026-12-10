@@ -18,27 +18,48 @@ public sealed record ModBrowserSortOption(string Key, string LabelKey)
     public override string ToString() => Label;
 }
 
+/// <summary>One page tab (1, 2, 3, ..., N) or ellipsis separator in the browser pagination bar.</summary>
+public sealed class ModBrowserPageTabViewModel
+{
+    public ModBrowserPageTabViewModel(int? pageNumber, bool isCurrent)
+    {
+        PageNumber = pageNumber;
+        IsCurrent = isCurrent;
+    }
+
+    public int? PageNumber { get; }
+    public bool IsCurrent { get; }
+    public bool IsEllipsis => PageNumber is null;
+    public bool IsPage => PageNumber is not null;
+    public string Label => PageNumber?.ToString() ?? "…";
+}
+
 /// <summary>
-/// Standalone Modrinth browser used by the installation editor. Selections persist across
-/// searches so the user can collect multiple mods, resource packs or shaders, review the
-/// complete list in the confirmation overlay and remove extras before installing.
+/// Modrinth + CurseForge content browser with numbered pagination tabs (1, 2, 3, 4, 5, 6...).
+/// Selections persist across pages, searches and sources so the user can review the full list
+/// before installing.
 /// </summary>
 public sealed partial class ModBrowserViewModel : ObservableObject
 {
+    private const int PageSize = 20;
+
     private readonly Installation _installation;
     private readonly ContentType _contentType;
+    private readonly SettingsService _settings;
     private readonly ContentIndexService _index;
     private readonly ContentManagerService _manager;
     private readonly ModrinthClient _modrinth;
+    private readonly CurseForgeClient _curseForge;
     private readonly HttpClientService _http;
     private readonly NotificationService _notifications;
     private readonly IAppLogger _logger;
-    private readonly HashSet<string> _installedProjectIds = new(StringComparer.OrdinalIgnoreCase);
-    private readonly Dictionary<string, EditorModrinthHitViewModel> _selectedByProject = new(StringComparer.OrdinalIgnoreCase);
+    private readonly HashSet<string> _installedProjectKeys = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, EditorModrinthHitViewModel> _selectedByKey = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, Bitmap?> _iconCache = new(StringComparer.OrdinalIgnoreCase);
     private readonly HashSet<string> _iconLoading = new(StringComparer.OrdinalIgnoreCase);
     private bool _initialized;
 
+    [ObservableProperty] private ContentSource _activeSource = ContentSource.Modrinth;
     [ObservableProperty] private string _searchText = string.Empty;
     [ObservableProperty] private bool _isBusy;
     [ObservableProperty] private string _statusMessage = string.Empty;
@@ -47,19 +68,32 @@ public sealed partial class ModBrowserViewModel : ObservableObject
     [ObservableProperty] private int _selectedCount;
     [ObservableProperty] private bool _hasSearched;
     [ObservableProperty] private bool _isReviewOpen;
+    [ObservableProperty] private int _currentPage = 1;
+    [ObservableProperty] private int _totalPages;
+    [ObservableProperty] private int _totalHits;
 
-    public ModBrowserViewModel(Installation installation, ContentIndexService index,
-        ContentManagerService manager, ModrinthClient modrinth, HttpClientService http,
-        NotificationService notifications, IAppLogger logger, ContentType contentType = ContentType.Mod)
+    public ModBrowserViewModel(Installation installation, SettingsService settings, ContentIndexService index,
+        ContentManagerService manager, ModrinthClient modrinth, CurseForgeClient curseForge,
+        HttpClientService http, NotificationService notifications, IAppLogger logger,
+        ContentType contentType = ContentType.Mod)
     {
         _installation = installation;
         _contentType = contentType;
+        _settings = settings;
         _index = index;
         _manager = manager;
         _modrinth = modrinth;
+        _curseForge = curseForge;
         _http = http;
         _notifications = notifications;
         _logger = logger;
+
+        if (Enum.TryParse<ContentSource>(settings.Settings.PreferredModSource, true, out var savedSource) &&
+            savedSource is ContentSource.Modrinth or ContentSource.CurseForge &&
+            (savedSource != ContentSource.CurseForge || curseForge.IsConfigured))
+        {
+            _activeSource = savedSource;
+        }
 
         SortOptions = new ObservableCollection<ModBrowserSortOption>
         {
@@ -83,6 +117,21 @@ public sealed partial class ModBrowserViewModel : ObservableObject
     public ObservableCollection<EditorModrinthHitViewModel> Results { get; } = new();
     public ObservableCollection<EditorModrinthHitViewModel> SelectedItems { get; } = new();
     public ObservableCollection<ModBrowserSortOption> SortOptions { get; }
+    public ObservableCollection<ModBrowserPageTabViewModel> PageTabs { get; } = new();
+
+    public bool IsModrinthSource => ActiveSource == ContentSource.Modrinth;
+    public bool IsCurseForgeSource => ActiveSource == ContentSource.CurseForge;
+    public string ActiveSourceName => ActiveSource == ContentSource.CurseForge
+        ? Loc.T("ModBrowser.Source.CurseForge")
+        : Loc.T("ModBrowser.Source.Modrinth");
+    public bool IsCurseForgeConfigured => _curseForge.IsConfigured;
+    public string CurseForgeStatusLabel => IsCurseForgeConfigured
+        ? Loc.T("ModBrowser.Source.Online")
+        : Loc.T("ModBrowser.Source.NoKey");
+
+    public bool ShowPagination => TotalPages > 1;
+    public bool CanGoPrevious => !IsBusy && CurrentPage > 1;
+    public bool CanGoNext => !IsBusy && CurrentPage < TotalPages;
 
     public string WindowTitle => _contentType switch
     {
@@ -96,14 +145,13 @@ public sealed partial class ModBrowserViewModel : ObservableObject
         ContentType.ShaderPack => "IconSparkle",
         _ => "IconMod"
     };
-    public string Header => Loc.T("ModBrowser.Source.Modrinth");
     public string SourcesLabel => Loc.T("ModBrowser.Sources");
     public string BrandsLabel => Loc.T("ModBrowser.Source.Online");
     public string SearchPlaceholder => _contentType switch
     {
-        ContentType.ResourcePack => Loc.T("ResourcePackBrowser.SearchPlaceholder"),
-        ContentType.ShaderPack => Loc.T("ShaderBrowser.SearchPlaceholder"),
-        _ => Loc.T("ModBrowser.SearchPlaceholder")
+        ContentType.ResourcePack => Loc.F("ResourcePackBrowser.SearchPlaceholder", ActiveSourceName),
+        ContentType.ShaderPack => Loc.F("ShaderBrowser.SearchPlaceholder", ActiveSourceName),
+        _ => Loc.F("ModBrowser.SearchPlaceholder", ActiveSourceName)
     };
     public string SearchLabel => Loc.T("ModBrowser.Search");
     public string SortLabel => Loc.T("ModBrowser.Sort");
@@ -150,14 +198,17 @@ public sealed partial class ModBrowserViewModel : ObservableObject
         ? Loc.T("ModBrowser.NoVersion")
         : !IsLoaderSupported
             ? (_contentType == ContentType.ShaderPack ? Loc.T("ShaderBrowser.Vanilla") : Loc.T("ModBrowser.Vanilla"))
-            : _contentType switch
-            {
-                ContentType.ResourcePack => Loc.T("ResourcePackBrowser.SearchHint"),
-                ContentType.ShaderPack => Loc.T("ShaderBrowser.SearchHint"),
-                _ => Loc.T("ModBrowser.SearchHint")
-            };
+            : ActiveSource == ContentSource.CurseForge && !IsCurseForgeConfigured
+                ? Loc.T("CurseForge.Error.NotConfigured")
+                : _contentType switch
+                {
+                    ContentType.ResourcePack => Loc.T("ResourcePackBrowser.SearchHint"),
+                    ContentType.ShaderPack => Loc.T("ShaderBrowser.SearchHint"),
+                    _ => Loc.T("ModBrowser.SearchHint")
+                };
 
-    public bool CanSearch => !IsBusy && HasGameVersion && IsLoaderSupported;
+    public bool CanSearch => !IsBusy && HasGameVersion && IsLoaderSupported &&
+                             (ActiveSource != ContentSource.CurseForge || IsCurseForgeConfigured);
     public bool HasResults => Results.Count > 0;
     public bool HasNoResults => HasSearched && !HasResults && !IsBusy;
     public bool ShowEmptyHint => !HasSearched && !IsBusy;
@@ -170,10 +221,16 @@ public sealed partial class ModBrowserViewModel : ObservableObject
         _initialized = true;
         await ReloadInstalledAsync();
         if (CanSearch)
-            await SearchAsync();
+            await SearchPageCoreAsync(1);
         else
             StatusMessage = Hint;
     }
+
+    [RelayCommand]
+    private void SelectModrinth() => SwitchSource(ContentSource.Modrinth);
+
+    [RelayCommand]
+    private void SelectCurseForge() => SwitchSource(ContentSource.CurseForge);
 
     [RelayCommand]
     private void Close() => CloseRequested?.Invoke(this, EventArgs.Empty);
@@ -202,35 +259,79 @@ public sealed partial class ModBrowserViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private async Task SearchAsync()
+    private Task SearchAsync() => SearchPageCoreAsync(1);
+
+    [RelayCommand]
+    private Task GoToPageAsync(ModBrowserPageTabViewModel? tab)
+    {
+        if (tab?.PageNumber is not { } page || page == CurrentPage || IsBusy)
+            return Task.CompletedTask;
+        return SearchPageCoreAsync(page);
+    }
+
+    [RelayCommand]
+    private Task PreviousPageAsync()
+        => CanGoPrevious ? SearchPageCoreAsync(CurrentPage - 1) : Task.CompletedTask;
+
+    [RelayCommand]
+    private Task NextPageAsync()
+        => CanGoNext ? SearchPageCoreAsync(CurrentPage + 1) : Task.CompletedTask;
+
+    private async Task SearchPageCoreAsync(int pageNumber)
     {
         if (!CanSearch)
         {
+            ClearResults();
+            HasSearched = false;
+            TotalHits = 0;
+            TotalPages = 0;
+            RebuildPageTabs();
+            ErrorMessage = null;
             StatusMessage = Hint;
             return;
         }
+
+        var targetPage = Math.Max(1, pageNumber);
+        var offset = (targetPage - 1) * PageSize;
 
         IsBusy = true;
         ErrorMessage = null;
         StatusMessage = Loc.T("Content.Manager.Searching");
         try
         {
-            var hits = await _modrinth.SearchAsync(_contentType, SearchText.Trim(), GameVersion,
-                _installation.Loader, sortIndex: SelectedSort?.Key ?? "relevance");
-            ClearResults();
-            foreach (var hit in hits.Where(hit => !string.IsNullOrWhiteSpace(hit.ProjectId)))
+            var sort = SelectedSort?.Key ?? "relevance";
+            ContentSearchPage page;
+            if (ActiveSource == ContentSource.CurseForge)
             {
-                EditorModrinthHitViewModel item;
-                if (_selectedByProject.TryGetValue(hit.ProjectId, out var existing))
+                page = await _curseForge.SearchPageAsync(_contentType, SearchText.Trim(), GameVersion,
+                    _installation.Loader, sortIndex: sort, offset: offset, limit: PageSize);
+            }
+            else
+            {
+                page = await _modrinth.SearchPageAsync(_contentType, SearchText.Trim(), GameVersion,
+                    _installation.Loader, sortIndex: sort, offset: offset, limit: PageSize);
+                foreach (var hit in page.Hits)
                 {
-                    existing.IsInstalled = _installedProjectIds.Contains(hit.ProjectId);
+                    hit.Source = ContentSource.Modrinth;
+                    hit.ContentKind = _contentType;
+                }
+            }
+
+            ClearResults();
+            foreach (var hit in page.Hits.Where(hit => !string.IsNullOrWhiteSpace(hit.ProjectId)))
+            {
+                var key = SelectionKey(hit);
+                EditorModrinthHitViewModel item;
+                if (_selectedByKey.TryGetValue(key, out var existing))
+                {
+                    existing.IsInstalled = _installedProjectKeys.Contains(InstalledKey(hit.ContentKind, hit.ProjectId));
                     item = existing;
                 }
                 else
                 {
                     item = new EditorModrinthHitViewModel(hit)
                     {
-                        IsInstalled = _installedProjectIds.Contains(hit.ProjectId)
+                        IsInstalled = _installedProjectKeys.Contains(InstalledKey(hit.ContentKind, hit.ProjectId))
                     };
                     item.PropertyChanged += OnHitPropertyChanged;
                     if (!string.IsNullOrWhiteSpace(hit.IconUrl))
@@ -240,14 +341,19 @@ public sealed partial class ModBrowserViewModel : ObservableObject
                 Results.Add(item);
             }
 
+            CurrentPage = targetPage;
+            TotalHits = page.TotalHits;
+            TotalPages = TotalHits <= 0 ? 0 : (int)Math.Ceiling(TotalHits / (double)PageSize);
+            RebuildPageTabs();
+
             HasSearched = true;
             StatusMessage = Results.Count == 0
                 ? EmptyLabel
                 : _contentType switch
                 {
-                    ContentType.ResourcePack => Loc.F("ResourcePackBrowser.Results", Results.Count),
-                    ContentType.ShaderPack => Loc.F("ShaderBrowser.Results", Results.Count),
-                    _ => Loc.F("ModBrowser.Results", Results.Count)
+                    ContentType.ResourcePack => Loc.F("ResourcePackBrowser.Results", TotalHits),
+                    ContentType.ShaderPack => Loc.F("ShaderBrowser.Results", TotalHits),
+                    _ => Loc.F("ModBrowser.Results", TotalHits)
                 };
             UpdateSelectionState();
         }
@@ -255,11 +361,13 @@ public sealed partial class ModBrowserViewModel : ObservableObject
         {
             ErrorMessage = ex.Message;
             StatusMessage = Loc.T("Content.Manager.SearchFailed");
-            _logger.Warning($"Modrinth {_contentType} search failed: {ex.Message}", "Content");
+            _logger.Warning($"{ActiveSource} {_contentType} search failed: {ex.Message}", "Content");
         }
         finally
         {
             IsBusy = false;
+            OnPropertyChanged(nameof(CanGoPrevious));
+            OnPropertyChanged(nameof(CanGoNext));
         }
     }
 
@@ -278,14 +386,20 @@ public sealed partial class ModBrowserViewModel : ObservableObject
             {
                 item.IsInstalling = true;
                 StatusMessage = Loc.F("ModBrowser.InstallProgress", item.Title);
+                var itemType = item.Hit.ContentKind;
+                var isCf = item.Hit.Source == ContentSource.CurseForge;
                 try
                 {
-                    var project = await _modrinth.GetProjectAsync(item.Hit.ProjectId);
+                    var project = isCf
+                        ? await _curseForge.GetProjectAsync(item.Hit.ProjectId)
+                        : await _modrinth.GetProjectAsync(item.Hit.ProjectId);
+
                     ModrinthVersion? version = item.SelectedVersion;
                     if (version is null)
                     {
-                        var versions = await _modrinth.GetVersionsAsync(project.Id, _contentType,
-                            GameVersion, _installation.Loader);
+                        var versions = isCf
+                            ? await _curseForge.GetVersionsAsync(project.Id, itemType, GameVersion, _installation.Loader)
+                            : await _modrinth.GetVersionsAsync(project.Id, itemType, GameVersion, _installation.Loader);
                         version = versions.FirstOrDefault();
                     }
 
@@ -293,23 +407,26 @@ public sealed partial class ModBrowserViewModel : ObservableObject
                         throw new InvalidOperationException(Loc.T("Content.Error.NoCompatibleVersion"));
 
                     var progress = new Progress<string>(message => StatusMessage = message);
-                    var result = await _manager.InstallFromModrinthAsync(_installation, _contentType,
-                        project, version, item.Hit.Author, true, progress);
+                    var result = isCf
+                        ? await _manager.InstallFromCurseForgeAsync(_installation, itemType,
+                            project, version, item.Hit.Author, true, progress)
+                        : await _manager.InstallFromModrinthAsync(_installation, itemType,
+                            project, version, item.Hit.Author, true, progress);
 
                     item.IsInstalled = true;
-                    _installedProjectIds.Add(project.Id);
-                    RemoveSelectedRecord(project.Id);
+                    _installedProjectKeys.Add(InstalledKey(itemType, project.Id));
+                    RemoveSelectedRecord(SelectionKey(item.Hit));
                     installed++;
 
                     if (result.HasWarnings)
                         _logger.Warning(
-                            $"{_contentType} {project.Title} installed with warnings: {string.Join("; ", result.Warnings)}",
+                            $"{itemType} {project.Title} installed with warnings: {string.Join("; ", result.Warnings)}",
                             "Content");
                 }
                 catch (Exception ex)
                 {
                     ErrorMessage = ex.Message;
-                    _logger.Error($"Could not install {_contentType} {item.Title} from Modrinth.", ex, "Content");
+                    _logger.Error($"Could not install {itemType} {item.Title} from {item.Hit.Source}.", ex, "Content");
                     _notifications.Error(Loc.T("Content.Manager.InstallFailedTitle"), ex.Message);
                 }
                 finally
@@ -339,19 +456,82 @@ public sealed partial class ModBrowserViewModel : ObservableObject
         }
     }
 
+    private void SwitchSource(ContentSource source)
+    {
+        if (ActiveSource == source || IsBusy) return;
+        ActiveSource = source;
+        _settings.Settings.PreferredModSource = source.ToString();
+        _ = _settings.SaveAsync();
+        OnPropertyChanged(nameof(IsModrinthSource));
+        OnPropertyChanged(nameof(IsCurseForgeSource));
+        OnPropertyChanged(nameof(ActiveSourceName));
+        OnPropertyChanged(nameof(SearchPlaceholder));
+        OnPropertyChanged(nameof(Hint));
+        OnPropertyChanged(nameof(CanSearch));
+        if (_initialized)
+            _ = SearchPageCoreAsync(1);
+    }
+
+    private void RebuildPageTabs()
+    {
+        PageTabs.Clear();
+        if (TotalPages <= 1)
+        {
+            OnPropertyChanged(nameof(ShowPagination));
+            OnPropertyChanged(nameof(CanGoPrevious));
+            OnPropertyChanged(nameof(CanGoNext));
+            return;
+        }
+
+        void AddPage(int p) => PageTabs.Add(new ModBrowserPageTabViewModel(p, p == CurrentPage));
+        void AddEllipsis() => PageTabs.Add(new ModBrowserPageTabViewModel(null, false));
+
+        if (TotalPages <= 9)
+        {
+            for (var p = 1; p <= TotalPages; p++)
+                AddPage(p);
+        }
+        else if (CurrentPage <= 5)
+        {
+            for (var p = 1; p <= 7; p++)
+                AddPage(p);
+            AddEllipsis();
+            AddPage(TotalPages);
+        }
+        else if (CurrentPage >= TotalPages - 4)
+        {
+            AddPage(1);
+            AddEllipsis();
+            for (var p = TotalPages - 6; p <= TotalPages; p++)
+                AddPage(p);
+        }
+        else
+        {
+            AddPage(1);
+            AddEllipsis();
+            for (var p = CurrentPage - 2; p <= CurrentPage + 2; p++)
+                AddPage(p);
+            AddEllipsis();
+            AddPage(TotalPages);
+        }
+
+        OnPropertyChanged(nameof(ShowPagination));
+        OnPropertyChanged(nameof(CanGoPrevious));
+        OnPropertyChanged(nameof(CanGoNext));
+    }
+
     private async Task ReloadInstalledAsync()
     {
         try
         {
             var entries = await _index.LoadAsync(_installation);
-            _installedProjectIds.Clear();
-            foreach (var entry in entries.Where(entry =>
-                         entry.Type == _contentType && !string.IsNullOrWhiteSpace(entry.ProjectId)))
-                _installedProjectIds.Add(entry.ProjectId!);
+            _installedProjectKeys.Clear();
+            foreach (var entry in entries.Where(entry => !string.IsNullOrWhiteSpace(entry.ProjectId)))
+                _installedProjectKeys.Add(InstalledKey(entry.Type, entry.ProjectId!));
         }
         catch (Exception ex)
         {
-            _logger.Warning($"Could not read installed {_contentType} entries: {ex.Message}", "Content");
+            _logger.Warning($"Could not read installed content entries: {ex.Message}", "Content");
         }
     }
 
@@ -383,7 +563,7 @@ public sealed partial class ModBrowserViewModel : ObservableObject
         }
         catch (Exception ex)
         {
-            _logger.Debug($"Could not load Modrinth icon {url}: {ex.Message}", "Content");
+            _logger.Debug($"Could not load content icon {url}: {ex.Message}", "Content");
         }
         finally
         {
@@ -395,7 +575,7 @@ public sealed partial class ModBrowserViewModel : ObservableObject
     {
         foreach (var item in Results)
         {
-            if (!_selectedByProject.ContainsKey(item.Hit.ProjectId))
+            if (!_selectedByKey.ContainsKey(SelectionKey(item.Hit)))
                 item.PropertyChanged -= OnHitPropertyChanged;
         }
 
@@ -407,11 +587,12 @@ public sealed partial class ModBrowserViewModel : ObservableObject
         if (sender is not EditorModrinthHitViewModel hit || e.PropertyName is not nameof(EditorModrinthHitViewModel.IsSelected))
             return;
 
+        var key = SelectionKey(hit.Hit);
         if (hit.IsSelected && !hit.IsInstalled)
         {
-            if (!_selectedByProject.ContainsKey(hit.Hit.ProjectId))
+            if (!_selectedByKey.ContainsKey(key))
             {
-                _selectedByProject[hit.Hit.ProjectId] = hit;
+                _selectedByKey[key] = hit;
                 SelectedItems.Add(hit);
             }
 
@@ -420,15 +601,15 @@ public sealed partial class ModBrowserViewModel : ObservableObject
         }
         else
         {
-            RemoveSelectedRecord(hit.Hit.ProjectId);
+            RemoveSelectedRecord(key);
         }
 
         UpdateSelectionState();
     }
 
-    private void RemoveSelectedRecord(string projectId)
+    private void RemoveSelectedRecord(string key)
     {
-        if (_selectedByProject.Remove(projectId, out var existing))
+        if (_selectedByKey.Remove(key, out var existing))
         {
             SelectedItems.Remove(existing);
             if (!Results.Contains(existing))
@@ -441,8 +622,9 @@ public sealed partial class ModBrowserViewModel : ObservableObject
         item.IsLoadingVersions = true;
         try
         {
-            var versions = await _modrinth.GetVersionsAsync(item.Hit.ProjectId, _contentType,
-                GameVersion, _installation.Loader);
+            var versions = item.Hit.Source == ContentSource.CurseForge
+                ? await _curseForge.GetVersionsAsync(item.Hit.ProjectId, item.Hit.ContentKind, GameVersion, _installation.Loader)
+                : await _modrinth.GetVersionsAsync(item.Hit.ProjectId, item.Hit.ContentKind, GameVersion, _installation.Loader);
             await Dispatcher.UIThread.InvokeAsync(() => item.SetAvailableVersions(versions));
         }
         catch (Exception ex)
@@ -460,10 +642,18 @@ public sealed partial class ModBrowserViewModel : ObservableObject
         SelectedCount = SelectedItems.Count(item => !item.IsInstalled);
     }
 
+    private static string SelectionKey(ModrinthSearchHit hit)
+        => $"{hit.Source}:{hit.ContentKind}:{hit.ProjectId}";
+
+    private static string InstalledKey(ContentType type, string projectId)
+        => $"{type}:{projectId}";
+
     partial void OnIsBusyChanged(bool value)
     {
         OnPropertyChanged(nameof(CanSearch));
         OnPropertyChanged(nameof(CanInstallSelected));
+        OnPropertyChanged(nameof(CanGoPrevious));
+        OnPropertyChanged(nameof(CanGoNext));
         OnPropertyChanged(nameof(HasNoResults));
         OnPropertyChanged(nameof(ShowEmptyHint));
     }
@@ -485,6 +675,6 @@ public sealed partial class ModBrowserViewModel : ObservableObject
     partial void OnSelectedSortChanged(ModBrowserSortOption? value)
     {
         if (_initialized && HasSearched && !IsBusy)
-            _ = SearchAsync();
+            _ = SearchPageCoreAsync(1);
     }
 }

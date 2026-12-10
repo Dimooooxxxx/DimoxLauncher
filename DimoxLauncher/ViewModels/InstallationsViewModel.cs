@@ -39,6 +39,7 @@ public partial class InstallationsViewModel : PageViewModelBase
     private readonly ModCompatibilityService _compatibility;
     private readonly ContentPolicyService _policy;
     private readonly ModrinthClient _modrinth;
+    private readonly CurseForgeClient _curseForge;
     private readonly ModpackInstallService _modpacks;
     private readonly HttpClientService _http;
 
@@ -64,7 +65,7 @@ public partial class InstallationsViewModel : PageViewModelBase
         IAppLogger logger, MicrosoftAuthService auth, WorldService worlds, ScreenshotService screenshots,
         ServerListService servers, ContentIndexService contentIndex, ContentManagerService content,
         ModCompatibilityService compatibility, ContentPolicyService policy, ModrinthClient modrinth,
-        ModpackInstallService modpacks, HttpClientService http)
+        CurseForgeClient curseForge, ModpackInstallService modpacks, HttpClientService http)
         : base("Nav.Installations", "Page.Installations.Subtitle")
     {
         _appState = appState;
@@ -89,6 +90,7 @@ public partial class InstallationsViewModel : PageViewModelBase
         _compatibility = compatibility;
         _policy = policy;
         _modrinth = modrinth;
+        _curseForge = curseForge;
         _modpacks = modpacks;
         _http = http;
 
@@ -247,45 +249,57 @@ public partial class InstallationsViewModel : PageViewModelBase
     }
 
     [RelayCommand]
-    private async Task LaunchAsync(InstallationCardViewModel? card)
+    private Task LaunchAsync(InstallationCardViewModel? card)
+        => LaunchCoreAsync(card, quickPlayAddress: null);
+
+    public async Task<bool> LaunchForCoopAsync(Installation installation, string? quickPlayMultiplayerAddress = null)
     {
-        if (card is null || IsWorking) return;
+        await ReloadAsync();
+        var card = AllCards.FirstOrDefault(c => c.Id == installation.Id);
+        if (card is null) return false;
+        return await LaunchCoreAsync(card, quickPlayMultiplayerAddress);
+    }
+
+    private async Task<bool> LaunchCoreAsync(InstallationCardViewModel? card, string? quickPlayAddress)
+    {
+        if (card is null || IsWorking) return false;
         if (card.IsRunning)
         {
             StopGame();
-            return;
+            return false;
         }
 
         if (IsGameRunning)
         {
             _notifications.Warning(L("Installations.RunningAlreadyTitle"), L("Installations.RunningAlreadyBody"));
-            return;
+            return false;
         }
 
         if (!card.IsInstalled)
         {
-            await InstallCoreAsync(card, launchAfterInstall: true);
-            return;
+            await InstallCoreAsync(card, launchAfterInstall: true, repair: false, quickPlayAddress: quickPlayAddress);
+            return IsGameRunning;
         }
 
         var account = _appState.ActiveAccount;
         if (account is null)
         {
             _notifications.Error(L("Installations.SignInRequiredTitle"), L("Installations.SignInRequiredBody"));
-            return;
+            return false;
         }
 
         await SelectCardAsync(card);
         try
         {
             if (!await VerifyLaunchContentAsync(card))
-                return;
+                return false;
 
             var sessionInfo = await PrepareSessionAsync(account);
             card.BeginOperation(L("Installations.Starting"));
             WorkTitle = Loc.F("Installations.LaunchingTitle", card.Name);
             WorkMessage = L("Installations.Validating");
-            var session = await _launch.StartAsync(card.Installation, sessionInfo);
+            var session = await _launch.StartAsync(card.Installation, sessionInfo,
+                quickPlayMultiplayerAddress: quickPlayAddress);
             _session = session;
             _runningInstallationId = card.Id;
             card.IsRunning = true;
@@ -297,6 +311,7 @@ public partial class InstallationsViewModel : PageViewModelBase
             if (_settings.Settings.MinimizeLauncherOnLaunch)
                 _dialogs.MinimizeMainWindow();
             MonitorSession(card.Id, card.Name, session);
+            return true;
         }
         catch (AuthenticationRequiredException ex)
         {
@@ -327,6 +342,7 @@ public partial class InstallationsViewModel : PageViewModelBase
                 card.FinishOperation();
             ClearWorkStateIfIdle();
         }
+        return false;
     }
 
     [RelayCommand]
@@ -520,7 +536,7 @@ public partial class InstallationsViewModel : PageViewModelBase
     {
         var editor = new InstallationEditorViewModel(_settings, _versions, _loaders, _java, _icons, _dialogs, _paths,
             _notifications, _screenshots, _worlds, _servers, _contentIndex, _content, _compatibility, _policy,
-            _modrinth, _http, _logger, existing);
+            _modrinth, _curseForge, _http, _logger, existing);
         var result = await _dialogs.ShowInstallationEditorAsync(editor);
         if (result is null) return;
 
@@ -546,7 +562,8 @@ public partial class InstallationsViewModel : PageViewModelBase
         }
     }
 
-    private async Task InstallCoreAsync(InstallationCardViewModel card, bool launchAfterInstall, bool repair = false)
+    private async Task InstallCoreAsync(InstallationCardViewModel card, bool launchAfterInstall, bool repair = false,
+        string? quickPlayAddress = null)
     {
         if (IsWorking) return;
         var installation = card.Installation;
@@ -592,7 +609,7 @@ public partial class InstallationsViewModel : PageViewModelBase
                     $"{card.Name} · {card.VersionLabel}");
 
             if (launchAfterInstall)
-                await LaunchAfterInstallAsync(card);
+                await LaunchAfterInstallAsync(card, quickPlayAddress);
         }
         catch (OperationCanceledException)
         {
@@ -622,7 +639,7 @@ public partial class InstallationsViewModel : PageViewModelBase
         }
     }
 
-    private async Task LaunchAfterInstallAsync(InstallationCardViewModel card)
+    private async Task LaunchAfterInstallAsync(InstallationCardViewModel card, string? quickPlayAddress = null)
     {
         var account = _appState.ActiveAccount;
         if (account is null)
@@ -639,7 +656,8 @@ public partial class InstallationsViewModel : PageViewModelBase
                 return;
 
             var sessionInfo = await PrepareSessionAsync(account);
-            var session = await _launch.StartAsync(card.Installation, sessionInfo);
+            var session = await _launch.StartAsync(card.Installation, sessionInfo,
+                quickPlayMultiplayerAddress: quickPlayAddress);
             _session = session;
             _runningInstallationId = card.Id;
             card.IsRunning = true;

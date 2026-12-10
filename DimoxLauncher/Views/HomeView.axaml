@@ -109,13 +109,6 @@
               </StackPanel>
             </Button>
 
-            <Button Classes="outline wide" Height="38" Command="{Binding OpenLobbyCommand}">
-              <StackPanel Orientation="Horizontal" Spacing="9">
-                <PathIcon Data="{StaticResource IconUsers}" Width="15" Height="15" />
-                <TextBlock Text="{Binding LibraryButtonLabel}" VerticalAlignment="Center" />
-              </StackPanel>
-            </Button>
-
             <Border Classes="panel" Padding="12" IsVisible="{Binding ShowAccountReady}">
               <StackPanel Spacing="4">
                 <StackPanel Orientation="Horizontal" Spacing="7">
@@ -157,13 +150,22 @@
               <TextBlock Classes="muted" Text="{loc:Tr Key=Home.Installations.Subtitle}" TextWrapping="Wrap" />
             </StackPanel>
             <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+              <Button Classes="outline small" Command="{Binding OpenCoopCommand}">
+                <StackPanel Orientation="Horizontal" Spacing="7">
+                  <PathIcon Data="{StaticResource IconUsers}" Width="13" Height="13"
+                            Foreground="{DynamicResource AccentBrush}" />
+                  <TextBlock Text="{loc:Tr Key=Coop.OpenButton}" FontFamily="{DynamicResource PixelFont}"
+                             FontSize="11" FontWeight="Bold" VerticalAlignment="Center" />
+                </StackPanel>
+              </Button>
               <Button Classes="outline small"
                       Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).OpenInstallationsCommand}"
                       Content="{loc:Tr Key=Home.Installations.All}" />
               <Button Classes="primary small" Command="{Binding CreateInstallationCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="7">
                   <PathIcon Data="{StaticResource IconPlus}" Width="12" Height="12" />
-                  <TextBlock Text="{loc:Tr Key=Home.Installations.Create}" VerticalAlignment="Center" />
+                  <TextBlock Text="{loc:Tr Key=Home.Installations.Create}" FontFamily="{DynamicResource PixelFont}"
+                             FontSize="11" FontWeight="Bold" VerticalAlignment="Center" />
                 </StackPanel>
               </Button>
             </StackPanel>

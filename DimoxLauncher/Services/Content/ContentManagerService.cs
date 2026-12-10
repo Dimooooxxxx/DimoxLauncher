@@ -27,12 +27,15 @@ public sealed record ContentUpdate(ContentIndexEntry Entry, ModrinthVersion Late
 public sealed class ContentManagerService
 {
     private readonly ModrinthClient _modrinth;
+    private readonly CurseForgeClient _curseForge;
     private readonly ContentIndexService _index;
     private readonly IAppLogger _logger;
 
-    public ContentManagerService(ModrinthClient modrinth, ContentIndexService index, IAppLogger logger)
+    public ContentManagerService(ModrinthClient modrinth, CurseForgeClient curseForge,
+        ContentIndexService index, IAppLogger logger)
     {
         _modrinth = modrinth;
+        _curseForge = curseForge;
         _index = index;
         _logger = logger;
     }
@@ -46,6 +49,19 @@ public sealed class ContentManagerService
         var warnings = new List<string>();
         var visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         await InstallVersionCoreAsync(installation, type, project, version, author, installDependencies,
+            installed, warnings, visited, progress, cancellationToken).ConfigureAwait(false);
+        return new ContentInstallResult(installed, warnings);
+    }
+
+    public async Task<ContentInstallResult> InstallFromCurseForgeAsync(Installation installation, ContentType type,
+        ModrinthProject project, ModrinthVersion version, string? author = null, bool installDependencies = true,
+        IProgress<string>? progress = null, CancellationToken cancellationToken = default)
+    {
+        EnsureTypeAllowed(installation, type);
+        var installed = new List<ContentIndexEntry>();
+        var warnings = new List<string>();
+        var visited = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        await InstallCurseForgeCoreAsync(installation, type, project, version, author, installDependencies,
             installed, warnings, visited, progress, cancellationToken).ConfigureAwait(false);
         return new ContentInstallResult(installed, warnings);
     }
@@ -249,7 +265,7 @@ public sealed class ContentManagerService
             Author = author ?? replaceEntry?.Author,
             Description = project.Description,
             Loader = type == ContentType.Mod ? InstallationLoader(installation.Loader) : null,
-            GameVersion = version.GameVersions.Contains(installation.MinecraftVersion, StringComparer.OrdinalIgnoreCase)
+            GameVersion = version.GameVersions.Any(v => string.Equals(v, installation.MinecraftVersion, StringComparison.OrdinalIgnoreCase))
                 ? installation.MinecraftVersion
                 : version.GameVersions.FirstOrDefault(),
             Sha1 = file.Sha1,
@@ -316,6 +332,101 @@ public sealed class ContentManagerService
             {
                 warnings.Add(Loc.F("Content.Warning.DependencyFailed", dependency.ProjectId!, ex.Message));
                 _logger.Warning($"Could not install dependency {dependency.ProjectId}: {ex.Message}", "Content");
+            }
+        }
+
+        return entry;
+    }
+
+    private async Task<ContentIndexEntry> InstallCurseForgeCoreAsync(Installation installation, ContentType type,
+        ModrinthProject project, ModrinthVersion version, string? author, bool installDependencies,
+        List<ContentIndexEntry> installed, List<string> warnings, HashSet<string> visited,
+        IProgress<string>? progress, CancellationToken cancellationToken)
+    {
+        if (!visited.Add(project.Id))
+            return installed.FirstOrDefault(item => string.Equals(item.ProjectId, project.Id, StringComparison.OrdinalIgnoreCase))
+                   ?? throw new InvalidOperationException(Loc.T("Content.Error.DependencyLoop"));
+
+        var file = version.PrimaryFile
+            ?? throw new InvalidDataException(Loc.T("Content.Error.NoFile"));
+        var directory = _index.GetContentDirectory(installation, type);
+        Directory.CreateDirectory(directory);
+
+        progress?.Report(Loc.F("Content.Progress.Downloading", project.Title));
+        var bytes = await _curseForge.DownloadAsync(file, cancellationToken).ConfigureAwait(false);
+
+        var desiredName = SafeFileName(file.FileName);
+        var name = UniqueName(directory, desiredName);
+        var target = Path.Combine(directory, name);
+        var temp = target + ".part";
+        await File.WriteAllBytesAsync(temp, bytes, cancellationToken).ConfigureAwait(false);
+        File.Move(temp, target, true);
+
+        var entry = new ContentIndexEntry
+        {
+            Id = Guid.NewGuid().ToString("N"),
+            Type = type,
+            Source = ContentSource.CurseForge,
+            FileName = name,
+            Enabled = true,
+            Title = project.Title,
+            IconUrl = project.IconUrl,
+            ProjectId = project.Id,
+            VersionId = version.Id,
+            VersionNumber = version.VersionNumber,
+            Author = author,
+            Description = project.Description,
+            Loader = type == ContentType.Mod ? InstallationLoader(installation.Loader) : null,
+            GameVersion = version.GameVersions.Any(v => string.Equals(v, installation.MinecraftVersion, StringComparison.OrdinalIgnoreCase))
+                ? installation.MinecraftVersion
+                : version.GameVersions.FirstOrDefault(),
+            Sha1 = file.Sha1,
+            Dependencies = version.Dependencies
+                .Where(dependency => dependency.IsRequired && !string.IsNullOrWhiteSpace(dependency.ProjectId))
+                .Select(dependency => dependency.ProjectId!)
+                .Distinct(StringComparer.OrdinalIgnoreCase)
+                .ToList()
+        };
+        await _index.AddAsync(installation, entry, cancellationToken).ConfigureAwait(false);
+        installed.Add(entry);
+        _logger.Info($"Installed CurseForge {type} '{project.Title}' ({version.VersionNumber}).", "Content");
+
+        if (!installDependencies || type != ContentType.Mod) return entry;
+
+        var current = await _index.LoadAsync(installation, cancellationToken).ConfigureAwait(false);
+        var known = current.Where(item => !string.IsNullOrWhiteSpace(item.ProjectId))
+            .Select(item => item.ProjectId!)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var dependency in version.Dependencies.Where(d => d.IsRequired && !string.IsNullOrWhiteSpace(d.ProjectId)))
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            if (known.Contains(dependency.ProjectId!)) continue;
+            try
+            {
+                progress?.Report(Loc.F("Content.Progress.Dependency", dependency.ProjectId!));
+                var depProject = await _curseForge.GetProjectAsync(dependency.ProjectId!, cancellationToken).ConfigureAwait(false);
+                var depVersions = await _curseForge.GetVersionsAsync(dependency.ProjectId!, ContentType.Mod,
+                    installation.MinecraftVersion, installation.Loader, cancellationToken).ConfigureAwait(false);
+                var depVersion = depVersions.FirstOrDefault();
+                if (depVersion is null)
+                {
+                    warnings.Add(Loc.F("Content.Warning.DependencyUnavailable", depProject.Title));
+                    continue;
+                }
+
+                await InstallCurseForgeCoreAsync(installation, ContentType.Mod, depProject, depVersion,
+                    null, true, installed, warnings, visited, progress, cancellationToken).ConfigureAwait(false);
+                known.Add(dependency.ProjectId!);
+            }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
+            catch (Exception ex)
+            {
+                warnings.Add(Loc.F("Content.Warning.DependencyFailed", dependency.ProjectId!, ex.Message));
+                _logger.Warning($"Could not install CurseForge dependency {dependency.ProjectId}: {ex.Message}", "Content");
             }
         }
 

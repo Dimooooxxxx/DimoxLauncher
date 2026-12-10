@@ -2,14 +2,13 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
   <!--
-    Font chains include system CJK fallbacks so Russian Cyrillic (already covered by Inter)
-    and Simplified Chinese render correctly on Windows, macOS and Linux without bundling
-    multi-megabyte CJK fonts. The first available family wins.
+    Single unified typography family across the entire launcher (Inter covers Latin and
+    Russian Cyrillic natively; system CJK fallbacks handle Simplified Chinese).
   -->
   <FontFamily x:Key="BodyFont">avares://DimoxLauncher/Assets/Fonts#Inter, Segoe UI, Microsoft YaHei UI, PingFang SC, Noto Sans CJK SC, WenQuanYi Micro Hei, Arial</FontFamily>
-  <FontFamily x:Key="DisplayFont">avares://DimoxLauncher/Assets/Fonts#Press Start 2P, Segoe UI, Microsoft YaHei UI, PingFang SC, Noto Sans CJK SC, WenQuanYi Micro Hei, sans-serif</FontFamily>
-  <FontFamily x:Key="PixelFont">avares://DimoxLauncher/Assets/Fonts#Silkscreen, Segoe UI, Microsoft YaHei UI, PingFang SC, Noto Sans CJK SC, WenQuanYi Micro Hei, sans-serif</FontFamily>
-  <FontFamily x:Key="MonoFont">Consolas, Menlo, DejaVu Sans Mono, Microsoft YaHei UI, Noto Sans CJK SC, monospace</FontFamily>
+  <FontFamily x:Key="DisplayFont">avares://DimoxLauncher/Assets/Fonts#Inter, Segoe UI, Microsoft YaHei UI, PingFang SC, Noto Sans CJK SC, WenQuanYi Micro Hei, Arial</FontFamily>
+  <FontFamily x:Key="PixelFont">avares://DimoxLauncher/Assets/Fonts#Inter, Segoe UI, Microsoft YaHei UI, PingFang SC, Noto Sans CJK SC, WenQuanYi Micro Hei, Arial</FontFamily>
+  <FontFamily x:Key="MonoFont">avares://DimoxLauncher/Assets/Fonts#Inter, Segoe UI, Microsoft YaHei UI, PingFang SC, Noto Sans CJK SC, WenQuanYi Micro Hei, Arial</FontFamily>
 
   <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
 

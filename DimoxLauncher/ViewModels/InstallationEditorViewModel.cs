@@ -82,6 +82,7 @@ public partial class InstallationEditorViewModel : ViewModelBase
     private readonly ContentIndexService _contentIndex;
     private readonly ContentManagerService _content;
     private readonly ModrinthClient _modrinth;
+    private readonly CurseForgeClient _curseForge;
     private readonly HttpClientService _http;
     private readonly ContentPolicyService _policy;
     private readonly IAppLogger _logger;
@@ -150,7 +151,7 @@ public partial class InstallationEditorViewModel : ViewModelBase
         JavaService java, IconService icons, DialogService dialogs, AppPaths paths, NotificationService notifications,
         ScreenshotService screenshots, WorldService worlds, ServerListService servers, ContentIndexService contentIndex,
         ContentManagerService content, ModCompatibilityService compatibility, ContentPolicyService policy,
-        ModrinthClient modrinth, HttpClientService http, IAppLogger logger, Installation? existing = null)
+        ModrinthClient modrinth, CurseForgeClient curseForge, HttpClientService http, IAppLogger logger, Installation? existing = null)
     {
         _settings = settings;
         _versions = versions;
@@ -167,6 +168,7 @@ public partial class InstallationEditorViewModel : ViewModelBase
         _contentIndex = contentIndex;
         _content = content;
         _modrinth = modrinth;
+        _curseForge = curseForge;
         _http = http;
         _policy = policy;
         _logger = logger;
