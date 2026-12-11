@@ -44,13 +44,13 @@
 
 | Платформа | Файл | Примечание |
 | --- | --- | --- |
-| **Windows (x64)** | `DimoxLauncher-1.2.0-win-x64-setup.exe` | Установщик |
-| **Windows (x64, Portable)** | `DimoxLauncher-1.2.0-win-x64-portable.zip` / `DimoxLauncher.exe` | Без установки (`self-contained`) |
-| **macOS (Apple Silicon)** | `DimoxLauncher-1.2.0-osx-arm64.dmg` | Образ диска `.dmg` |
-| **macOS (Intel)** | `DimoxLauncher-1.2.0-osx-x64.dmg` | Образ диска `.dmg` |
-| **Linux (Debian / Ubuntu)** | `dimoxlauncher_1.2.0_amd64.deb` | `sudo apt install ./dimoxlauncher_1.2.0_amd64.deb` |
-| **Linux (Fedora / RHEL)** | `dimoxlauncher-1.2.0-1.x86_64.rpm` | `sudo dnf install ./dimoxlauncher-1.2.0-1.x86_64.rpm` |
-| **Linux (AppImage)** | `DimoxLauncher-1.2.0-x86_64.AppImage` | `chmod +x DimoxLauncher-1.2.0-x86_64.AppImage && ./DimoxLauncher-1.2.0-x86_64.AppImage` |
+| **Windows (x64)** | `DimoxLauncher-1.2.1-win-x64-setup.exe` | Установщик |
+| **Windows (x64, Portable)** | `DimoxLauncher-1.2.1-win-x64-portable.zip` / `DimoxLauncher.exe` | Без установки (`self-contained`) |
+| **macOS (Apple Silicon)** | `DimoxLauncher-1.2.1-osx-arm64.dmg` | Образ диска `.dmg` |
+| **macOS (Intel)** | `DimoxLauncher-1.2.1-osx-x64.dmg` | Образ диска `.dmg` |
+| **Linux (Debian / Ubuntu)** | `dimoxlauncher_1.2.1_amd64.deb` | `sudo apt install ./dimoxlauncher_1.2.1_amd64.deb` |
+| **Linux (Fedora / RHEL)** | `dimoxlauncher-1.2.1-1.x86_64.rpm` | `sudo dnf install ./dimoxlauncher-1.2.1-1.x86_64.rpm` |
+| **Linux (AppImage)** | `DimoxLauncher-1.2.1-x86_64.AppImage` | `chmod +x DimoxLauncher-1.2.1-x86_64.AppImage && ./DimoxLauncher-1.2.1-x86_64.AppImage` |
 
 > **Примечание:** для запуска Minecraft требуется установленная в системе **Java** (Java 8 / 17 / 21+ в зависимости от версии игры).
 

@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Platform;
+using Avalonia.VisualTree;
 using DimoxLauncher.ViewModels;
 
 namespace DimoxLauncher.Views;
@@ -36,6 +37,9 @@ public partial class MainWindow : Window
     private void TitleBar_PointerPressed(object? sender, PointerPressedEventArgs e)
     {
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
+        if (e.Source is Control control &&
+            (control is Button || control.FindAncestorOfType<Button>() is not null))
+            return;
         if (e.ClickCount == 2)
         {
             ToggleMaximize();

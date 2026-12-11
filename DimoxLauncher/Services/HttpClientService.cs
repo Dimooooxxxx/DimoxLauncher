@@ -16,7 +16,7 @@ namespace DimoxLauncher.Services;
 /// </summary>
 public sealed class HttpClientService : IDisposable
 {
-    private const string UserAgent = "DimoxLauncher/1.2.0 (https://github.com/Dimooooxxxx/DimoxLauncher)";
+    private const string UserAgent = "DimoxLauncher/1.2.1 (https://github.com/Dimooooxxxx/DimoxLauncher)";
     private readonly AppPaths _paths;
     private readonly IAppLogger _logger;
     private readonly HttpClient _apiClient;

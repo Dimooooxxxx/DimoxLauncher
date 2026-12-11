@@ -4,6 +4,7 @@ using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
 using DimoxLauncher.Localization;
 
 namespace DimoxLauncher.Services;
@@ -57,14 +58,14 @@ public sealed class AppUpdateService
                 .ConfigureAwait(false);
 
             var release = JsonSerializer.Deserialize<GitHubReleaseDto>(json, _http.JsonOptions);
-            if (release is null || string.IsNullOrWhiteSpace(release.TagName))
+            if (release is null)
                 return NoUpdate();
 
-            var latestParsed = ParseVersion(release.TagName);
+            var latestParsed = ResolveReleaseVersion(release);
             var hasUpdate = latestParsed is not null && latestParsed > CurrentVersion;
             var latestDisplay = latestParsed is not null
                 ? $"v{latestParsed.Major}.{latestParsed.Minor}.{Math.Max(0, latestParsed.Build)}"
-                : release.TagName.Trim();
+                : (!string.IsNullOrWhiteSpace(release.Name) ? release.Name.Trim() : release.TagName.Trim());
 
             var asset = hasUpdate ? SelectPlatformAsset(release.Assets) : null;
             return new AppUpdateInfo(
@@ -85,7 +86,7 @@ public sealed class AppUpdateService
     }
 
     public async Task<AppUpdateApplyResult> DownloadAndApplyAsync(AppUpdateInfo update,
-        CancellationToken cancellationToken = default)
+        IProgress<double>? progress = null, CancellationToken cancellationToken = default)
     {
         if (string.IsNullOrWhiteSpace(update.DownloadUrl) || string.IsNullOrWhiteSpace(update.AssetName))
         {
@@ -99,10 +100,39 @@ public sealed class AppUpdateService
         var targetPath = Path.Combine(updatesDir, safeName);
         var tempPath = targetPath + ".part";
 
-        var bytes = await _http.GetBytesAsync(update.DownloadUrl, cancellationToken).ConfigureAwait(false);
-        await File.WriteAllBytesAsync(tempPath, bytes, cancellationToken).ConfigureAwait(false);
+        using (var request = new HttpRequestMessage(HttpMethod.Get, update.DownloadUrl))
+        using (var response = await _http.DownloadClient
+                   .SendAsync(request, HttpCompletionOption.ResponseHeadersRead, cancellationToken)
+                   .ConfigureAwait(false))
+        {
+            response.EnsureSuccessStatusCode();
+            var totalBytes = response.Content.Headers.ContentLength ?? update.AssetSize ?? -1L;
+            await using var remoteStream = await response.Content.ReadAsStreamAsync(cancellationToken).ConfigureAwait(false);
+            await using var fileStream = new FileStream(tempPath, FileMode.Create, FileAccess.Write, FileShare.None, 81920, useAsync: true);
+
+            var buffer = new byte[81920];
+            long downloaded = 0;
+            int lastPercent = -1;
+            int read;
+            while ((read = await remoteStream.ReadAsync(buffer, cancellationToken).ConfigureAwait(false)) > 0)
+            {
+                await fileStream.WriteAsync(buffer.AsMemory(0, read), cancellationToken).ConfigureAwait(false);
+                downloaded += read;
+                if (totalBytes > 0 && progress is not null)
+                {
+                    var pct = (int)Math.Clamp(downloaded * 100L / totalBytes, 0, 100);
+                    if (pct != lastPercent)
+                    {
+                        lastPercent = pct;
+                        progress.Report(pct / 100.0);
+                    }
+                }
+            }
+            await fileStream.FlushAsync(cancellationToken).ConfigureAwait(false);
+        }
+
         File.Move(tempPath, targetPath, overwrite: true);
-        _logger.Info($"Downloaded app update '{safeName}' ({bytes.Length} bytes) to {targetPath}.", "Updater");
+        _logger.Info($"Downloaded app update '{safeName}' to {targetPath}.", "Updater");
 
         if (OperatingSystem.IsWindows() && safeName.EndsWith(".exe", StringComparison.OrdinalIgnoreCase))
         {
@@ -189,6 +219,35 @@ public sealed class AppUpdateService
         return v is not null ? new Version(v.Major, v.Minor, Math.Max(0, v.Build)) : new Version(1, 0, 0);
     }
 
+    private static readonly Regex SemVerExtractRegex = new(@"\bv?(\d+\.\d+(?:\.\d+)?)\b", RegexOptions.Compiled);
+
+    private static Version? ResolveReleaseVersion(GitHubReleaseDto release)
+    {
+        if (ParseVersion(release.TagName) is { } fromTag)
+            return fromTag;
+
+        if (ExtractVersionFromText(release.Name) is { } fromName)
+            return fromName;
+
+        if (release.Assets is { Count: > 0 })
+        {
+            foreach (var asset in release.Assets)
+            {
+                if (ExtractVersionFromText(asset.Name) is { } fromAsset)
+                    return fromAsset;
+            }
+        }
+
+        return null;
+    }
+
+    private static Version? ExtractVersionFromText(string? text)
+    {
+        if (string.IsNullOrWhiteSpace(text)) return null;
+        var match = SemVerExtractRegex.Match(text);
+        return match.Success ? ParseVersion(match.Groups[1].Value) : null;
+    }
+
     private static Version? ParseVersion(string? raw)
     {
         if (string.IsNullOrWhiteSpace(raw)) return null;
@@ -211,6 +270,7 @@ public sealed class AppUpdateService
     private sealed class GitHubReleaseDto
     {
         [JsonPropertyName("tag_name")] public string TagName { get; set; } = string.Empty;
+        [JsonPropertyName("name")] public string? Name { get; set; }
         [JsonPropertyName("html_url")] public string? HtmlUrl { get; set; }
         [JsonPropertyName("body")] public string? Body { get; set; }
         [JsonPropertyName("assets")] public List<GitHubAssetDto>? Assets { get; set; }

@@ -108,6 +108,7 @@ public partial class MainWindowViewModel : ViewModelBase
     [ObservableProperty] private bool _isReady;
     [ObservableProperty] private bool _isCheckingUpdate;
     [ObservableProperty] private bool _isUpdatingApp;
+    [ObservableProperty] private int _updateDownloadPercent;
     [ObservableProperty] private AppUpdateInfo? _availableUpdate;
 
     public bool IsHome => ReferenceEquals(CurrentPage, Home);
@@ -125,7 +126,7 @@ public partial class MainWindowViewModel : ViewModelBase
     public string AppVersion => _updater.CurrentVersionDisplay;
     public bool HasAppUpdate => AvailableUpdate?.HasUpdate == true;
     public string AppUpdateButtonText => IsUpdatingApp
-        ? Loc.T("App.UpdateDownloading")
+        ? (UpdateDownloadPercent > 0 ? $"{Loc.T("App.UpdateDownloading")} {UpdateDownloadPercent}%" : Loc.T("App.UpdateDownloading"))
         : IsCheckingUpdate
             ? Loc.T("App.UpdateChecking")
             : HasAppUpdate
@@ -236,7 +237,8 @@ public partial class MainWindowViewModel : ViewModelBase
         if (!HasAppUpdate)
         {
             await CheckForUpdatesAsync(silent: false);
-            return;
+            if (!HasAppUpdate)
+                return;
         }
 
         var update = AvailableUpdate;
@@ -251,9 +253,13 @@ public partial class MainWindowViewModel : ViewModelBase
         if (!confirmed) return;
 
         IsUpdatingApp = true;
+        UpdateDownloadPercent = 0;
         try
         {
-            var result = await _updater.DownloadAndApplyAsync(update);
+            var progress = new Progress<double>(ratio =>
+                Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                    UpdateDownloadPercent = (int)Math.Round(ratio * 100)));
+            var result = await _updater.DownloadAndApplyAsync(update, progress);
             if (result.LaunchedInstaller)
             {
                 if (Application.Current?.ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
@@ -310,6 +316,8 @@ public partial class MainWindowViewModel : ViewModelBase
     partial void OnIsCheckingUpdateChanged(bool value) => OnPropertyChanged(nameof(AppUpdateButtonText));
 
     partial void OnIsUpdatingAppChanged(bool value) => OnPropertyChanged(nameof(AppUpdateButtonText));
+
+    partial void OnUpdateDownloadPercentChanged(int value) => OnPropertyChanged(nameof(AppUpdateButtonText));
 
     partial void OnAvailableUpdateChanged(AppUpdateInfo? value)
     {
