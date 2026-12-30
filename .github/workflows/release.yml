@@ -44,14 +44,6 @@ jobs:
       - name: Package artifacts properly
         run: |
           mv ${{ github.workspace }}/DimoxLauncher-source DimoxLauncher-${{ env.VERSION }}
-          mv DimoxLauncher-Linux-Qt6-Portable*/DimoxLauncher-portable.tar.gz DimoxLauncher-Linux-Qt6-Portable-${{ env.VERSION }}.tar.gz
-          mv DimoxLauncher-Linux-aarch64-Qt6-Portable*/DimoxLauncher-portable.tar.gz DimoxLauncher-Linux-aarch64-Qt6-Portable-${{ env.VERSION }}.tar.gz
-          mv DimoxLauncher-*.AppImage/DimoxLauncher-*-x86_64.AppImage DimoxLauncher-Linux-x86_64.AppImage
-          mv DimoxLauncher-*.AppImage.zsync/DimoxLauncher-*-x86_64.AppImage.zsync DimoxLauncher-Linux-x86_64.AppImage.zsync
-          mv DimoxLauncher-*.AppImage/DimoxLauncher-*-aarch64.AppImage DimoxLauncher-Linux-aarch64.AppImage
-          mv DimoxLauncher-*.AppImage.zsync/DimoxLauncher-*-aarch64.AppImage.zsync DimoxLauncher-Linux-aarch64.AppImage.zsync
-          mv DimoxLauncher-macOS*/DimoxLauncher.zip DimoxLauncher-macOS-${{ env.VERSION }}.zip
-          mv DimoxLauncher-macOS*/DimoxLauncher.dmg DimoxLauncher-macOS-${{ env.VERSION }}.dmg
 
           tar --exclude='.git' -czf DimoxLauncher-${{ env.VERSION }}.tar.gz DimoxLauncher-${{ env.VERSION }}
 
@@ -92,12 +84,6 @@ jobs:
           prerelease: false
           fail_on_unmatched_files: true
           files: |
-            DimoxLauncher-Linux-x86_64.AppImage
-            DimoxLauncher-Linux-x86_64.AppImage.zsync
-            DimoxLauncher-Linux-aarch64.AppImage
-            DimoxLauncher-Linux-aarch64.AppImage.zsync
-            DimoxLauncher-Linux-Qt6-Portable-${{ env.VERSION }}.tar.gz
-            DimoxLauncher-Linux-aarch64-Qt6-Portable-${{ env.VERSION }}.tar.gz
             DimoxLauncher-Windows-MinGW-w64-${{ env.VERSION }}.zip
             DimoxLauncher-Windows-MinGW-w64-Portable-${{ env.VERSION }}.zip
             DimoxLauncher-Windows-MinGW-w64-Setup-${{ env.VERSION }}.exe
@@ -107,6 +93,4 @@ jobs:
             DimoxLauncher-Windows-MSVC-${{ env.VERSION }}.zip
             DimoxLauncher-Windows-MSVC-Portable-${{ env.VERSION }}.zip
             DimoxLauncher-Windows-MSVC-Setup-${{ env.VERSION }}.exe
-            DimoxLauncher-macOS-${{ env.VERSION }}.zip
-            DimoxLauncher-macOS-${{ env.VERSION }}.dmg
             DimoxLauncher-${{ env.VERSION }}.tar.gz

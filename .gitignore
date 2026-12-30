@@ -1,66 +1,74 @@
+# OS & Editor files
 Thumbs.db
+Desktop.ini
+.DS_Store
 *.kdev4
 .user
 .directory
-resources/CMakeFiles
 *~
 *.swp
+*.swo
+*.suo
+*.user
 html/
 
-# Project Files
+# IDE & CMake local config
 *.pro.user
 CMakeLists.txt.user
 CMakeLists.txt.user.*
 CMakeSettings.json
+CMakeUserPresets.json
 /CMakeFiles
 CMakeCache.txt
-CMakeUserPresets.json
+resources/CMakeFiles
 /.project
 /.settings
-/.idea
-/.vscode
-/.vs
+/.idea/
+/.vscode/
+/.vs/
 cmake-build-*/
-Debug
 compile_commands.json
-
-# Build dirs
-build
-/build-*
-
-# Install dirs
-install
-/install-*
-/dist
-aqtinstall.log
-
-# Ctags File
+.cache/
 tags
-
-# YouCompleteMe config stuff.
 .ycm_extra_conf.*
 
-#OSX Stuff
-.DS_Store
+# Build outputs
+build/
+/build-*/
+/out/
+Debug/
+Release/
+RelWithDebInfo/
+MinSizeRel/
+vcpkg_installed/
 
-branding/
+# Install, Packaging & Release artifacts
+install/
+/install-*/
+/dist/
+/NSISPlugins/
+/*-Setup.exe
+/*-Setup-*.exe
+*.pdb
+*.dmp
+
+# Secrets & local API keys (Client ID, CurseForge API key, etc.)
 secrets/
+.env
+.env.*
+branding/
+
+# Runtime & Logs
 run/
+/logs/
+*.log
 
-.cache/
-
-# Nix/NixOS
+# Nix / Flatpak / Snap
 .direnv/
-## Used when manually invoking stdenv phases
 outputs/
-## Regular artifacts
 result
 result-*
 repl-result-*
-
-# Flatpak
 .flatpak-builder
 flatbuild
-
-# Snap
 *.snap
