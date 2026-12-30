@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="240" viewBox="0 0 1040 240" version="1.1">
+  <title>DimoxLauncher Wordmark (Dark)</title>
+  <defs>
+    <linearGradient id="topLeftGrad" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#E0F9FF"/>
+      <stop offset="45%" stop-color="#67E8F9"/>
+      <stop offset="100%" stop-color="#22D3EE"/>
+    </linearGradient>
+    <linearGradient id="topRightGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7DD3FC"/>
+      <stop offset="55%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#3B82F6"/>
+    </linearGradient>
+    <linearGradient id="topCrownGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="60%" stop-color="#A5F3FC"/>
+      <stop offset="100%" stop-color="#38BDF8"/>
+    </linearGradient>
+    <linearGradient id="leftOuterGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22D3EE"/>
+      <stop offset="50%" stop-color="#0EA5E9"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <linearGradient id="leftLowerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563EB"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </linearGradient>
+    <linearGradient id="rightUpperGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#818CF8"/>
+      <stop offset="55%" stop-color="#6366F1"/>
+      <stop offset="100%" stop-color="#4338CA"/>
+    </linearGradient>
+    <linearGradient id="rightLowerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4F46E5"/>
+      <stop offset="100%" stop-color="#312E81"/>
+    </linearGradient>
+    <linearGradient id="cavityLeftGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B1120"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </linearGradient>
+    <linearGradient id="cavityRightGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E1B4B"/>
+      <stop offset="100%" stop-color="#0B1120"/>
+    </linearGradient>
+    <linearGradient id="cavityBottomGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#172554"/>
+      <stop offset="100%" stop-color="#090E1A"/>
+    </linearGradient>
+    <linearGradient id="coreTopGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="55%" stop-color="#CFFAFE"/>
+      <stop offset="100%" stop-color="#67E8F9"/>
+    </linearGradient>
+    <linearGradient id="coreLeftGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#0284C7"/>
+    </linearGradient>
+    <linearGradient id="coreRightGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#818CF8"/>
+      <stop offset="100%" stop-color="#4F46E5"/>
+    </linearGradient>
+    <linearGradient id="accentTextGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#818CF8"/>
+    </linearGradient>
+  </defs>
+
+  <g transform="translate(36, 16) scale(0.40625)">
+    <polygon points="256,32 450,144 256,256 62,144" fill="url(#topRightGrad)"/>
+    <polygon points="256,32 256,144 128,182 62,144" fill="url(#topLeftGrad)"/>
+    <polygon points="256,32 346,84 256,136 166,84" fill="url(#topCrownGrad)"/>
+    <polygon points="346,84 450,144 384,182 256,136" fill="#60A5FA" opacity="0.65"/>
+    <polygon points="62,144 256,256 256,480 62,368" fill="url(#leftOuterGrad)"/>
+    <polygon points="62,368 128,330 256,404 256,480" fill="url(#leftLowerGrad)"/>
+    <polygon points="62,144 116,175 116,337 62,368" fill="#38BDF8" opacity="0.55"/>
+    <polygon points="450,144 450,368 256,480 256,256" fill="url(#rightUpperGrad)"/>
+    <polygon points="450,368 396,337 256,404 256,480" fill="url(#rightLowerGrad)"/>
+    <polygon points="450,144 396,175 396,337 450,368" fill="#4338CA" opacity="0.72"/>
+    <polygon points="256,108 384,182 384,330 256,404 128,330 128,182" fill="#0B1120"/>
+    <polygon points="256,108 256,256 128,330 128,182" fill="url(#cavityLeftGrad)"/>
+    <polygon points="256,108 384,182 384,330 256,256" fill="url(#cavityRightGrad)"/>
+    <polygon points="256,256 384,330 256,404 128,330" fill="url(#cavityBottomGrad)"/>
+    <polygon points="128,182 256,108 256,132 149,194" fill="#38BDF8" opacity="0.55"/>
+    <polygon points="256,108 384,182 363,194 256,132" fill="#818CF8" opacity="0.5"/>
+    <polygon points="128,330 256,404 256,380 149,318" fill="#0EA5E9" opacity="0.7"/>
+    <polygon points="384,330 256,404 256,380 363,318" fill="#6366F1" opacity="0.7"/>
+    <polygon points="256,158 341,207 256,256 171,207" fill="url(#coreTopGrad)"/>
+    <polygon points="171,207 256,256 256,354 171,305" fill="url(#coreLeftGrad)"/>
+    <polygon points="256,256 341,207 341,305 256,354" fill="url(#coreRightGrad)"/>
+    <polygon points="256,174 314,207 256,240 198,207" fill="#FFFFFF" opacity="0.72"/>
+    <polyline points="62,144 256,32 450,144" fill="none" stroke="#E0F9FF" stroke-width="4" stroke-linejoin="round" opacity="0.92"/>
+    <line x1="256" y1="32" x2="256" y2="108" stroke="#FFFFFF" stroke-width="3.5" opacity="0.88"/>
+    <polyline points="171,207 256,256 341,207" fill="none" stroke="#FFFFFF" stroke-width="3.5" stroke-linejoin="round" opacity="0.92"/>
+    <line x1="256" y1="256" x2="256" y2="354" stroke="#BAE6FD" stroke-width="3.5" opacity="0.88"/>
+  </g>
+
+  <text x="276" y="152" font-family="'Segoe UI', 'Inter', -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif" font-size="92" font-weight="800" letter-spacing="-2">
+    <tspan fill="#F8FAFC">Dimox</tspan><tspan fill="url(#accentTextGrad)">Launcher</tspan>
+  </text>
+</svg>

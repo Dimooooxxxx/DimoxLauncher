@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" version="1.1">
+  <title>DimoxLauncher Crystal Frame</title>
+  <defs>
+    <linearGradient id="topLeftGrad" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#E0F9FF"/>
+      <stop offset="45%" stop-color="#67E8F9"/>
+      <stop offset="100%" stop-color="#22D3EE"/>
+    </linearGradient>
+    <linearGradient id="topRightGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7DD3FC"/>
+      <stop offset="55%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#3B82F6"/>
+    </linearGradient>
+    <linearGradient id="leftOuterGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#22D3EE"/>
+      <stop offset="50%" stop-color="#0EA5E9"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <linearGradient id="rightUpperGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#818CF8"/>
+      <stop offset="55%" stop-color="#6366F1"/>
+      <stop offset="100%" stop-color="#4338CA"/>
+    </linearGradient>
+  </defs>
+  <polygon points="256,32 450,144 256,256 62,144" fill="url(#topRightGrad)"/>
+  <polygon points="256,32 256,144 128,182 62,144" fill="url(#topLeftGrad)"/>
+  <polygon points="62,144 256,256 256,480 62,368" fill="url(#leftOuterGrad)"/>
+  <polygon points="450,144 450,368 256,480 256,256" fill="url(#rightUpperGrad)"/>
+  <polygon points="256,108 384,182 384,330 256,404 128,330 128,182" fill="#0B1120"/>
+</svg>

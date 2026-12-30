@@ -1,0 +1,112 @@
+name: Build Application and Make Release
+
+on:
+  push:
+    tags:
+      - "*"
+
+permissions: {}
+
+jobs:
+  build_release:
+    name: Build Release
+    uses: $/.github/workflows/build.yml
+    permissions:
+      contents: read
+      # Required for Azure Trusted Signing
+      id-token: write
+      # Required for vcpkg binary cache
+      packages: write
+    with:
+      build-type: Release
+      environment: Release
+    secrets: inherit
+
+  create_release:
+    needs: build_release
+    permissions:
+      contents: write
+    runs-on: ubuntu-slim
+    outputs:
+      upload_url: ${{ steps.create_release.outputs.upload_url }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7.0.1
+        with:
+          submodules: "true"
+          path: "DimoxLauncher-source"
+      - name: Download artifacts
+        uses: actions/download-artifact@v8.0.2
+      - name: Grab and store version
+        run: |
+          tag_name=$(echo ${{ github.ref }} | grep -oE "[^/]+$")
+          echo "VERSION=$tag_name" >> $GITHUB_ENV
+      - name: Package artifacts properly
+        run: |
+          mv ${{ github.workspace }}/DimoxLauncher-source DimoxLauncher-${{ env.VERSION }}
+          mv DimoxLauncher-Linux-Qt6-Portable*/DimoxLauncher-portable.tar.gz DimoxLauncher-Linux-Qt6-Portable-${{ env.VERSION }}.tar.gz
+          mv DimoxLauncher-Linux-aarch64-Qt6-Portable*/DimoxLauncher-portable.tar.gz DimoxLauncher-Linux-aarch64-Qt6-Portable-${{ env.VERSION }}.tar.gz
+          mv DimoxLauncher-*.AppImage/DimoxLauncher-*-x86_64.AppImage DimoxLauncher-Linux-x86_64.AppImage
+          mv DimoxLauncher-*.AppImage.zsync/DimoxLauncher-*-x86_64.AppImage.zsync DimoxLauncher-Linux-x86_64.AppImage.zsync
+          mv DimoxLauncher-*.AppImage/DimoxLauncher-*-aarch64.AppImage DimoxLauncher-Linux-aarch64.AppImage
+          mv DimoxLauncher-*.AppImage.zsync/DimoxLauncher-*-aarch64.AppImage.zsync DimoxLauncher-Linux-aarch64.AppImage.zsync
+          mv DimoxLauncher-macOS*/DimoxLauncher.zip DimoxLauncher-macOS-${{ env.VERSION }}.zip
+          mv DimoxLauncher-macOS*/DimoxLauncher.dmg DimoxLauncher-macOS-${{ env.VERSION }}.dmg
+
+          tar --exclude='.git' -czf DimoxLauncher-${{ env.VERSION }}.tar.gz DimoxLauncher-${{ env.VERSION }}
+
+          for d in DimoxLauncher-Windows-MSVC*; do
+            cd "${d}" || continue
+            LEGACY="$(echo -n ${d} | grep -o Legacy || true)"
+            ARM64="$(echo -n ${d} | grep -o arm64 || true)"
+            INST="$(echo -n ${d} | grep -o Setup || true)"
+            PORT="$(echo -n ${d} | grep -o Portable || true)"
+            NAME="DimoxLauncher-Windows-MSVC"
+            test -z "${LEGACY}" || NAME="${NAME}-Legacy"
+            test -z "${ARM64}" || NAME="${NAME}-arm64"
+            test -z "${PORT}" || NAME="${NAME}-Portable"
+            test -z "${INST}" || mv DimoxLauncher-*.exe ../${NAME}-Setup-${{ env.VERSION }}.exe
+            test -n "${INST}" || zip -r -9 "../${NAME}-${{ env.VERSION }}.zip" *
+            cd ..
+          done
+
+          for d in DimoxLauncher-Windows-MinGW-w64*; do
+            cd "${d}" || continue
+            INST="$(echo -n ${d} | grep -o Setup || true)"
+            PORT="$(echo -n ${d} | grep -o Portable || true)"
+            NAME="DimoxLauncher-Windows-MinGW-w64"
+            test -z "${PORT}" || NAME="${NAME}-Portable"
+            test -z "${INST}" || mv DimoxLauncher-*.exe ../${NAME}-Setup-${{ env.VERSION }}.exe
+            test -n "${INST}" || zip -r -9 "../${NAME}-${{ env.VERSION }}.zip" *
+            cd ..
+          done
+
+      - name: Create release
+        id: create_release
+        uses: softprops/action-gh-release@v3.1.0
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          tag_name: ${{ github.ref }}
+          name: DimoxLauncher ${{ env.VERSION }}
+          draft: true
+          prerelease: false
+          fail_on_unmatched_files: true
+          files: |
+            DimoxLauncher-Linux-x86_64.AppImage
+            DimoxLauncher-Linux-x86_64.AppImage.zsync
+            DimoxLauncher-Linux-aarch64.AppImage
+            DimoxLauncher-Linux-aarch64.AppImage.zsync
+            DimoxLauncher-Linux-Qt6-Portable-${{ env.VERSION }}.tar.gz
+            DimoxLauncher-Linux-aarch64-Qt6-Portable-${{ env.VERSION }}.tar.gz
+            DimoxLauncher-Windows-MinGW-w64-${{ env.VERSION }}.zip
+            DimoxLauncher-Windows-MinGW-w64-Portable-${{ env.VERSION }}.zip
+            DimoxLauncher-Windows-MinGW-w64-Setup-${{ env.VERSION }}.exe
+            DimoxLauncher-Windows-MSVC-arm64-${{ env.VERSION }}.zip
+            DimoxLauncher-Windows-MSVC-arm64-Portable-${{ env.VERSION }}.zip
+            DimoxLauncher-Windows-MSVC-arm64-Setup-${{ env.VERSION }}.exe
+            DimoxLauncher-Windows-MSVC-${{ env.VERSION }}.zip
+            DimoxLauncher-Windows-MSVC-Portable-${{ env.VERSION }}.zip
+            DimoxLauncher-Windows-MSVC-Setup-${{ env.VERSION }}.exe
+            DimoxLauncher-macOS-${{ env.VERSION }}.zip
+            DimoxLauncher-macOS-${{ env.VERSION }}.dmg
+            DimoxLauncher-${{ env.VERSION }}.tar.gz

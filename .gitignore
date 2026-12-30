@@ -1,50 +1,66 @@
-# Local, machine-specific configuration and secrets (Microsoft Entra client ID, CurseForge API key)
-DimoxLauncher/appsettings.Local.json
-appsettings.Local.json
-*.Local.json
-.env
-.env.*
-secrets.key
-msal.cache
-*.pfx
-*.snk
-
-# Build output
-[Bb]in/
-[Bb]inaries/
-[Oo]bj/
-[Ll]og/
-[Ll]ogs/
-*.log
-*.part
-*.user
-*.suo
-*.userosscache
-*.sln.docstates
-
-# IDE
-.vs/
-.vscode/
-.idea/
-*.swp
-*~
-
-# Test, exports and publish output
-TestResults/
-publish/
-dist/
-*.pdb
-*.nupkg
-*.dimox
-*.mrpack
-
-# OS metadata
-.DS_Store
 Thumbs.db
-desktop.ini
+*.kdev4
+.user
+.directory
+resources/CMakeFiles
+*~
+*.swp
+html/
 
-# Launcher data (never committed)
-DimoxLauncher/data/
-*.db
-*.db-shm
-*.db-wal
+# Project Files
+*.pro.user
+CMakeLists.txt.user
+CMakeLists.txt.user.*
+CMakeSettings.json
+/CMakeFiles
+CMakeCache.txt
+CMakeUserPresets.json
+/.project
+/.settings
+/.idea
+/.vscode
+/.vs
+cmake-build-*/
+Debug
+compile_commands.json
+
+# Build dirs
+build
+/build-*
+
+# Install dirs
+install
+/install-*
+/dist
+aqtinstall.log
+
+# Ctags File
+tags
+
+# YouCompleteMe config stuff.
+.ycm_extra_conf.*
+
+#OSX Stuff
+.DS_Store
+
+branding/
+secrets/
+run/
+
+.cache/
+
+# Nix/NixOS
+.direnv/
+## Used when manually invoking stdenv phases
+outputs/
+## Regular artifacts
+result
+result-*
+repl-result-*
+
+# Flatpak
+.flatpak-builder
+flatbuild
+
+# Snap
+*.snap

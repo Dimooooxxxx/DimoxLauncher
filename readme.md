@@ -1,111 +1,126 @@
-<div align="center">
-  <img src="DimoxLauncher/Assets/Icons/dimox.png" alt="DimoxLauncher Logo" width="84" />
-  <h1>DimoxLauncher</h1>
-  <p><strong>Кроссплатформенный лаунчер Minecraft в пиксельном стиле на .NET 10 и Avalonia UI 11</strong></p>
-  <p>
-    <img src="https://img.shields.io/badge/.NET-10.0-512BD4?style=flat-square" alt=".NET 10" />
-    <img src="https://img.shields.io/badge/Avalonia%20UI-11.3-8B44AC?style=flat-square" alt="Avalonia UI 11.3" />
-    <img src="https://img.shields.io/badge/Platforms-Windows%20%7C%20macOS%20%7C%20Linux-2EA043?style=flat-square" alt="Platforms" />
-    <img src="https://img.shields.io/badge/Languages-RU%20%7C%20EN%20%7C%20ZH-F4C95D?style=flat-square" alt="Languages" />
-  </p>
-</div>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="program_info/org.dimoxlauncher.DimoxLauncher.logo-darkmode.svg">
+    <source media="(prefers-color-scheme: light)" srcset="program_info/org.dimoxlauncher.DimoxLauncher.logo.svg">
+    <img alt="DimoxLauncher" src="program_info/org.dimoxlauncher.DimoxLauncher.logo.svg" width="52%">
+  </picture>
+</p>
+
+<p align="center">
+  <strong>DimoxLauncher</strong> — современный кроссплатформенный лаунчер для Minecraft с 3D-предпросмотром скина, обновлённым интерфейсом и удобным управлением сборками и модами.
+</p>
+
+<p align="center">
+  <a href="https://github.com/Dimooooxxxx/DimoxLauncher/releases/latest">
+    <img src="https://img.shields.io/github/v/release/Dimooooxxxx/DimoxLauncher?style=flat-square&label=Release&color=38BDF8" alt="Latest Release">
+  </a>
+  <a href="https://github.com/Dimooooxxxx/DimoxLauncher/actions/workflows/build.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/Dimooooxxxx/DimoxLauncher/build.yml?style=flat-square&label=Build" alt="Build Status">
+  </a>
+  <a href="LICENSE">
+    <img src="https://img.shields.io/github/license/Dimooooxxxx/DimoxLauncher?style=flat-square&color=64748B" alt="License">
+  </a>
+  <img src="https://img.shields.io/badge/Platforms-Windows%20%7C%20Linux%20%7C%20macOS-1E293B?style=flat-square" alt="Platforms">
+</p>
+
+<p align="center">
+  <sub>Независимый форк <a href="https://prismlauncher.org">Prism Launcher</a> (основанного на MultiMC). Проект не связан с Prism Launcher и не поддерживается его авторами.</sub>
+</p>
 
 ---
 
 ## Возможности
 
-- **Единый интерфейс, новый логотип и кастомизация**
-  - Обновлённый воксельный логотип DimoxLauncher и единый шрифт **Inter** во всём интерфейсе (с полной поддержкой кириллицы и латиницы).
-  - Тёмная и светлая темы оформления, 6 цветовых акцентов (`Lime`, `Diamond`, `Gold`, `Amethyst`, `Redstone`, `Emerald`) и тактильные hover-эффекты.
-  - Переключение языка интерфейса на лету: **Русский**, **English**, **简体中文**.
-- **Аккаунты и 3D-скины**
-  - Авторизация через **Microsoft** (MSAL + Xbox Live + Minecraft Services) с проверкой владения Java Edition и поддержкой оффлайн-профилей.
-  - Обновлённая вкладка **Аккаунты** с 3D-карточкой активного профиля, пиксельными аватарами голов, копированием UUID и быстрым переходом к скинам.
-  - Переработанный интерактивный 3D-просмотр скинов и плащей (Classic / Slim), смена скина в профиле Microsoft и реальная подгрузка официальных плащей аккаунта.
-- **Игра с друзьями по локальной сети (в стиле Porthole) и 3D-лобби**
-  - Встроенный локальный проброс порта (LAN / Radmin / ZeroTier) без установки сторонних модов — работает с любой версией Minecraft.
-  - Автоматическое 3D-лобби на 4 слота при открытии порта (3D-скин хоста + подгрузка 3D-скинов подключившихся игроков), коды комнаты `DIMOX-...`, защита от входа в собственный порт, локальный мост `127.0.0.1`, LAN-маяк и авто-подключение через `--quickPlayMultiplayer`.
-- **Сборки и загрузчики**
-  - Изолированные сборки для **Vanilla**, **Fabric**, **Quilt**, **Forge** и **NeoForge** (включая поддержку Forge 26.3+).
-  - Быстрый экспорт с главного экрана и облегчённые архивы `.dimox` (ссылки на файлы Modrinth вместо дублирования всех модов в архив).
-  - Управление списком серверов (`servers.dat`), выбор Java, аргументов JVM и перетаскивание (Drag & Drop) локальных `.jar` / `.zip` файлов прямо в списки модов, ресурспаков и шейдеров.
-- **Modrinth, CurseForge и автообновление**
-  - Поиск и установка **модов**, **ресурспаков** и **шейдеров** с **Modrinth** и **CurseForge** с запоминанием выбранного источника, пагинацией по страницам (`1, 2, 3…`), сохранением отметок между страницами и окном подтверждения списка перед установкой.
-  - Импорт готовых модпаков `.mrpack` из Modrinth с фильтрами по версиям и загрузчикам.
-  - Встроенная проверка обновлений лаунчера через **GitHub Releases** с кнопкой версии и установки новой сборки в правом верхнем углу окна.
-- **Надёжные загрузки**
-  - Докачиваемые очереди загрузок с проверкой контрольных сумм SHA-1, автоматическим извлечением нативных библиотек и отчётами о сбоях запуска.
+- **3D-предпросмотр скина и плаща** — встроенная OpenGL-панель прямо в главном окне с автоповоротом, вращением мышью, переключением элитр и возможностью свободно перетаскивать панель по краям окна, как и остальные виджеты.
+- **Обновлённый интерфейс** — аккуратная тёмная и светлая графитовая тема, адаптивная вёрстка под любой размер окна и чёткая визуальная иерархия.
+- **Изолированные сборки (Instances)** — отдельные папки модов, настроек, миров и версий Java для каждой сборки Minecraft.
+- **Загрузчики модов в один клик** — встроенная установка **Fabric**, **Forge**, **NeoForge**, **Quilt** и **LiteLoader**.
+- **Каталог Modrinth и CurseForge** — поиск, установка и обновление модов, модпаков, шейдеров и ресурспаков с автоматическим подтягиванием зависимостей.
+- **Авторизация Microsoft и офлайн-профили** — поддержка официальных аккаунтов Microsoft/Xbox Live и локальных профилей.
+- **Управление Java и логами** — автоподбор и загрузка Java, настройка аргументов JVM, просмотр логов в реальном времени и мгновенное завершение зависшей игры.
 
 ---
 
-## Установка
+## Скачивание и установка
 
-Готовые сборки доступны на странице [**Releases**](https://github.com/Dimooooxxxx/DimoxLauncher/releases/latest):
+Готовые сборки под **Windows**, **Linux** и **macOS** публикуются на странице [**Releases**](https://github.com/Dimooooxxxx/DimoxLauncher/releases/latest):
 
-| Платформа | Файл | Примечание |
-| --- | --- | --- |
-| **Windows (x64)** | `DimoxLauncher-1.2.1-win-x64-setup.exe` | Установщик |
-| **Windows (x64, Portable)** | `DimoxLauncher-1.2.1-win-x64-portable.zip` / `DimoxLauncher.exe` | Без установки (`self-contained`) |
-| **macOS (Apple Silicon)** | `DimoxLauncher-1.2.1-osx-arm64.dmg` | Образ диска `.dmg` |
-| **macOS (Intel)** | `DimoxLauncher-1.2.1-osx-x64.dmg` | Образ диска `.dmg` |
-| **Linux (Debian / Ubuntu)** | `dimoxlauncher_1.2.1_amd64.deb` | `sudo apt install ./dimoxlauncher_1.2.1_amd64.deb` |
-| **Linux (Fedora / RHEL)** | `dimoxlauncher-1.2.1-1.x86_64.rpm` | `sudo dnf install ./dimoxlauncher-1.2.1-1.x86_64.rpm` |
-| **Linux (AppImage)** | `DimoxLauncher-1.2.1-x86_64.AppImage` | `chmod +x DimoxLauncher-1.2.1-x86_64.AppImage && ./DimoxLauncher-1.2.1-x86_64.AppImage` |
+| Платформа | Архитектура | Доступные пакеты |
+| :--- | :--- | :--- |
+| **Windows** | `x86_64`, `ARM64` | `Setup.exe` (установщик), `.zip`, `Portable.zip` |
+| **Linux** | `x86_64`, `aarch64` | `.AppImage` (с поддержкой обновлений `.zsync`), `Portable.tar.gz` |
+| **macOS** | Universal (`x86_64` + `arm64`, macOS 13+) | `.dmg`, `.zip` |
 
-> **Примечание:** для запуска Minecraft требуется установленная в системе **Java** (Java 8 / 17 / 21+ в зависимости от версии игры).
+> **Портативный режим:** версии `Portable` хранят все настройки, аккаунты и сборки рядом с исполняемым файлом (за счёт файла `portable.txt`).
 
----
+### Где хранятся данные лаунчера
 
-## Стек технологий
-
-- **.NET 10.0** / C#
-- **Avalonia UI 11.3.23** (кроссплатформенный UI)
-- **SkiaSharp** (3D-рендер скинов и плащей)
-- **CommunityToolkit.Mvvm** (MVVM)
-- **Microsoft.Data.Sqlite** (локальное хранилище)
-- **Microsoft.Identity.Client (MSAL)** (OAuth 2.0 для Microsoft-аккаунтов)
+| ОС | Путь по умолчанию |
+| :--- | :--- |
+| **Windows** | `%APPDATA%\DimoxLauncher` |
+| **Linux** | `~/.local/share/DimoxLauncher` |
+| **macOS** | `~/Library/Application Support/DimoxLauncher` |
 
 ---
 
 ## Сборка из исходников
 
-Требуется [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0).
+### Требования
 
-```powershell
-git clone https://github.com/Dimooooxxxx/DimoxLauncher.git
+- **C++23**-совместимый компилятор (MSVC 2022+, GCC 13+ или Clang 17+)
+- **CMake** 3.28+ и **Ninja**
+- **Qt 6** (6.8+ — модули `Widgets`, `Network`, `NetworkAuth`, `OpenGL`, `Xml`, `Concurrent`)
+- **JDK 17** (для сборки вспомогательных Java-компонентов лаунчера)
+- **Git** с инициализированными подмодулями (`cmake/vcpkg`, `libraries/libnbtplusplus`)
+
+### Клонирование и сборка
+
+```bash
+git clone --recursive https://github.com/Dimooooxxxx/DimoxLauncher.git
 cd DimoxLauncher
 
-# Сборка и запуск
-dotnet build DimoxLauncher.slnx -c Debug
-dotnet run --project DimoxLauncher\DimoxLauncher.csproj
+cmake --preset default \
+  -DLauncher_MSA_CLIENT_ID="YOUR_AZURE_CLIENT_ID" \
+  -DLauncher_CURSEFORGE_API_KEY="YOUR_CURSEFORGE_API_KEY"
+
+cmake --build --preset default --config Release
+cmake --install build --config Release --prefix install
 ```
 
-### Публикация и упаковка релизов
+### API-ключи
 
-```powershell
-# Self-contained публикация под нужную платформу
-dotnet publish DimoxLauncher\DimoxLauncher.csproj -c Release -r win-x64 --self-contained true -o dist/publish/win-x64
-dotnet publish DimoxLauncher\DimoxLauncher.csproj -c Release -r linux-x64 --self-contained true -o dist/publish/linux-x64
-dotnet publish DimoxLauncher\DimoxLauncher.csproj -c Release -r osx-arm64 --self-contained true -o dist/publish/osx-arm64
-dotnet publish DimoxLauncher\DimoxLauncher.csproj -c Release -r osx-x64 --self-contained true -o dist/publish/osx-x64
-```
+Для работы входа через Microsoft и поиска/скачивания с CurseForge задайте:
 
-Пакеты `.deb`, `.rpm`, `.AppImage`, `.dmg` и Windows-установщик собираются через [`DotnetPackaging.Tool`](https://github.com/SuperJMN/DotnetPackaging):
-
-```powershell
-dotnet tool install --global DotnetPackaging.Tool
-```
-
-Подробнее об архитектуре проекта и переменных окружения (`DIMOX_DATA_DIR`) читайте в [DEVELOPMENT.md](DEVELOPMENT.md).
+- `Launcher_MSA_CLIENT_ID` — Client ID приложения из Microsoft Entra ID (Azure) с разрешённым Redirect URI `http://localhost`.
+- `Launcher_CURSEFORGE_API_KEY` — 3rd Party API Key из консоли разработчика CurseForge.
 
 ---
 
-## Хранение данных
+## Автоматическая сборка под все ОС (GitHub Actions)
 
-| Платформа | Путь по умолчанию |
-| --- | --- |
-| **Windows** | `%APPDATA%\DimoxLauncher` |
-| **Linux** | `~/.config/DimoxLauncher` |
-| **macOS** | `~/Library/Application Support/DimoxLauncher` |
+В репозитории настроены workflow для автоматической кроссплатформенной сборки:
 
-Путь можно переопределить через переменную окружения `DIMOX_DATA_DIR`.
+- **`.github/workflows/build.yml`** — собирает и тестирует проект на **Linux (`x86_64`, `aarch64`)**, **Windows (`MSVC x64`, `MSVC ARM64`, `MinGW-w64`)** и **macOS (Universal)**. Можно запустить вручную во вкладке **Actions → Build → Run workflow** (по умолчанию собирается `Release`).
+- **`.github/workflows/release.yml`** — автоматически собирает релизные пакеты под все 3 ОС и создаёт черновик GitHub Release при отправке тега:
+
+```bash
+git tag v2.0.0
+git push origin v2.0.0
+```
+
+> В настройках репозитория (**Settings → Secrets and variables → Actions**) рекомендуется добавить секреты `MSA_CLIENT_ID` и `CURSEFORGE_API_KEY`, чтобы CI автоматически подставлял их при сборке.
+
+---
+
+## Синхронизация с upstream (Prism Launcher)
+
+```bash
+git remote add upstream https://github.com/PrismLauncher/PrismLauncher.git
+git fetch upstream
+```
+
+---
+
+## Лицензия
+
+Код DimoxLauncher распространяется под лицензией **GPL-3.0-only**. Подробности — в файлах [`LICENSE`](LICENSE) и [`COPYING.md`](COPYING.md).

@@ -1,0 +1,30 @@
+{
+  "dependencies": [
+    "cmark",
+    {
+      "name": "cppwinrt",
+      "platform": "mingw"
+    },
+    {
+      "name": "ecm",
+      "host": true
+    },
+    {
+      "name": "libarchive",
+      "default-features": false,
+      "features": [
+        "bzip2",
+        "lz4",
+        "lzma",
+        "lzo",
+        "zstd"
+      ]
+    },
+    {
+      "name": "libqrencode",
+      "default-features": false
+    },
+    "tomlplusplus",
+    "zlib"
+  ]
+}

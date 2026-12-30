@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" version="1.1">
+  <title>DimoxLauncher Monochrome Logo</title>
+  <!-- Outer hexagonal frame with inner cutout -->
+  <path fill="#FFFFFF" fill-rule="evenodd" d="M256,32 L450,144 L450,368 L256,480 L62,368 L62,144 Z M256,108 L128,182 L128,330 L256,404 L384,330 L384,182 Z"/>
+  <!-- Inner diamond voxel cube -->
+  <polygon points="256,152 337,199 337,293 256,340 175,293 175,199" fill="#FFFFFF"/>
+</svg>
