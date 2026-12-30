@@ -422,6 +422,287 @@ QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {
     border: none;
     height: 0px;
 }
+
+/* --- Primary & Destructive PushButtons (matching MainWindow CTA) --- */
+QPushButton[primaryAction="true"] {
+    background-color: #171717;
+    color: #FFFFFF;
+    border: 1px solid #171717;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-weight: 600;
+}
+
+QPushButton[primaryAction="true"]:hover {
+    background-color: #2A2A2E;
+    border-color: #2A2A2E;
+}
+
+QPushButton[primaryAction="true"]:pressed {
+    background-color: #0B0B0C;
+}
+
+QPushButton[primaryAction="true"]:disabled {
+    background-color: #E6E6EA;
+    border-color: rgba(23, 23, 23, 0.06);
+    color: #9A9AA1;
+}
+
+QPushButton[destructiveAction="true"] {
+    background-color: rgba(220, 38, 38, 0.10);
+    color: #B91C1C;
+    border: 1px solid rgba(220, 38, 38, 0.30);
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-weight: 600;
+}
+
+QPushButton[destructiveAction="true"]:hover {
+    background-color: rgba(220, 38, 38, 0.18);
+    border-color: rgba(220, 38, 38, 0.48);
+    color: #991B1B;
+}
+
+/* --- Tables, Headers & Progress Bars --- */
+QTableWidget, QTableView {
+    background-color: #FFFFFF;
+    alternate-background-color: #FAFAFA;
+    color: #171717;
+    border: 1px solid rgba(23, 23, 23, 0.08);
+    border-radius: 10px;
+    gridline-color: rgba(23, 23, 23, 0.05);
+    outline: none;
+}
+
+QTableWidget::item, QTableView::item {
+    padding: 6px 10px;
+    border-bottom: 1px solid rgba(23, 23, 23, 0.05);
+}
+
+QHeaderView::section {
+    background-color: #F4F4F5;
+    color: #6B6B72;
+    border: none;
+    border-bottom: 1px solid rgba(23, 23, 23, 0.08);
+    padding: 7px 10px;
+    font-weight: 500;
+}
+
+QProgressBar {
+    background-color: #E8E8EC;
+    color: #171717;
+    border: 1px solid rgba(23, 23, 23, 0.08);
+    border-radius: 6px;
+    text-align: center;
+    font-size: 11px;
+}
+
+QProgressBar::chunk {
+    background-color: #0284C7;
+    border-radius: 5px;
+}
+
+/* --- Coop P2P Dialog (Light Paper Cards & Segmented Switch) --- */
+QDialog#coopDialog {
+    background-color: #F4F4F5;
+}
+
+QFrame#coopCard {
+    background-color: #FFFFFF;
+    border: 1px solid rgba(23, 23, 23, 0.08);
+    border-radius: 12px;
+}
+
+QFrame#coopSubCard {
+    background-color: #FAFAFA;
+    border: 1px solid rgba(23, 23, 23, 0.07);
+    border-radius: 8px;
+}
+
+QFrame#coopAccentCard {
+    background-color: #F0F9FF;
+    border: 1px solid rgba(2, 132, 199, 0.35);
+    border-radius: 10px;
+}
+
+QFrame#coopSegmentTrack {
+    background-color: #E8E8EC;
+    border: 1px solid rgba(23, 23, 23, 0.07);
+    border-radius: 10px;
+}
+
+QPushButton#coopSegmentBtn {
+    background-color: transparent;
+    color: #6B6B72;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    padding: 7px 14px;
+    font-weight: 500;
+}
+
+QPushButton#coopSegmentBtn:hover {
+    color: #171717;
+}
+
+QPushButton#coopSegmentBtn:checked {
+    background-color: #FFFFFF;
+    color: #171717;
+    border: 1px solid rgba(23, 23, 23, 0.09);
+    font-weight: 600;
+}
+
+QPushButton#coopSegmentBtn:disabled {
+    color: #A1A1A6;
+}
+
+QLineEdit#coopCodeInput {
+    background-color: #FAFAFA;
+    border: 1px solid rgba(23, 23, 23, 0.12);
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: #171717;
+    letter-spacing: 1px;
+}
+
+QLineEdit#coopCodeInput:focus {
+    border-color: #0284C7;
+}
+
+QLabel#coopStatusTitle {
+    color: #171717;
+    font-weight: 600;
+    border: none;
+}
+
+QLabel#coopMutedLabel {
+    color: #6B6B72;
+    border: none;
+}
+
+QLabel#coopFieldLabel {
+    color: #525252;
+    font-weight: 500;
+    border: none;
+}
+
+QLabel#coopSectionTitle {
+    color: #171717;
+    font-weight: 600;
+    border: none;
+}
+
+QLabel#coopEngineBadge {
+    background-color: #F4F4F5;
+    color: #525252;
+    border: 1px solid rgba(23, 23, 23, 0.08);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11px;
+}
+
+QLabel#coopAddressLabel {
+    color: #0284C7;
+    border: none;
+    letter-spacing: 0.5px;
+}
+
+QToolButton#coopAdvancedToggle {
+    background-color: transparent;
+    color: #6B6B72;
+    border: none;
+    padding: 4px 2px;
+    font-weight: 500;
+}
+
+QToolButton#coopAdvancedToggle:hover {
+    color: #171717;
+    background-color: transparent;
+    border: none;
+}
+
+/* --- Port Picker Dialog (Light Paper Cards & Port Chips) --- */
+QDialog#portPickerDialog {
+    background-color: #F4F4F5;
+}
+
+QScrollArea#portPickerScroll, QWidget#portPickerList {
+    background-color: transparent;
+    border: none;
+}
+
+QFrame#portProcessCard {
+    background-color: #FFFFFF;
+    border: 1px solid rgba(23, 23, 23, 0.08);
+    border-radius: 12px;
+}
+
+QLabel#portProcPill {
+    background-color: #F4F4F5;
+    color: #171717;
+    border: 1px solid rgba(23, 23, 23, 0.10);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-weight: 500;
+}
+
+QLabel#portProcPillMc {
+    background-color: rgba(2, 132, 199, 0.10);
+    color: #0369A1;
+    border: 1px solid rgba(2, 132, 199, 0.35);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-weight: 600;
+}
+
+QFrame#portChip {
+    background-color: #F4F4F5;
+    border: 1px solid rgba(23, 23, 23, 0.08);
+    border-radius: 8px;
+}
+
+QFrame#portChip:hover {
+    background-color: #E8E8EC;
+    border-color: rgba(23, 23, 23, 0.18);
+}
+
+QFrame#portChip[selected="true"] {
+    background-color: #E0F2FE;
+    border: 1px solid #0284C7;
+}
+
+QFrame#portChip[udpOnly="true"] {
+    background-color: #FAFAFA;
+    border: 1px solid rgba(23, 23, 23, 0.05);
+}
+
+QLabel#portChipTop {
+    color: #171717;
+    border: none;
+}
+
+QLabel#portChipAddr {
+    color: #6B6B72;
+    border: none;
+}
+
+QLabel#portChipAddrLan {
+    color: #15803D;
+    border: none;
+}
+
+QCheckBox {
+    color: #27272A;
+    spacing: 8px;
+}
+
+QCheckBox#portTrackCheck {
+    color: #52525B;
+    font-size: 12px;
+}
+
+QCheckBox#portTrackCheck:checked {
+    color: #0284C7;
+}
 )QSS");
 }
 

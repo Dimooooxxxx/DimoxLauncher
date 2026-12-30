@@ -45,6 +45,7 @@
 
 #include "DataMigrationTask.h"
 #include "Json.h"
+#include "coop/CoopManager.h"
 #include "java/JavaInstallList.h"
 #include "net/PasteUpload.h"
 #include "tasks/Task.h"
@@ -916,6 +917,8 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         m_settings->registerSetting("TechnicClientID", "");
 
         m_settings->registerSetting("DisclosureFilter", "[]");
+        m_settings->registerSetting("CoopRelayServers", Coop::CoopManager::defaultRelayServers().join(QStringLiteral("\n")));
+        m_settings->registerSetting("CoopGuestLocalPort", static_cast<int>(Coop::CoopManager::kDefaultGuestLocalPort));
         // Init page provider
         {
             m_globalSettingsProvider = std::make_unique<GenericPageProvider>("");
@@ -1061,6 +1064,9 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
 #endif
 
     connect(this, &Application::aboutToQuit, this, [this]() {
+        if (m_coop) {
+            m_coop->stop();
+        }
         if (m_instances) {
             // save any remaining instance state
             m_instances->saveNow();
@@ -1072,6 +1078,8 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
     });
 
     updateCapabilities();
+
+    m_coop = std::make_unique<Coop::CoopManager>(this);
 
     detectLibraries();
 
@@ -1641,6 +1649,14 @@ bool Application::shouldExitNow() const
 bool Application::updatesAreAllowed() const
 {
     return m_runningInstances == 0;
+}
+
+Coop::CoopManager* Application::coop()
+{
+    if (!m_coop) {
+        m_coop = std::make_unique<Coop::CoopManager>(this);
+    }
+    return m_coop.get();
 }
 
 void Application::updateIsRunning(bool running)

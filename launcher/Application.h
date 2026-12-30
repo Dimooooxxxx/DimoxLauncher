@@ -84,6 +84,10 @@ namespace Meta {
 class Index;
 }
 
+namespace Coop {
+class CoopManager;
+}
+
 #if defined(APPLICATION)
 #undef APPLICATION
 #endif
@@ -121,6 +125,8 @@ class Application : public QApplication {
     static QIcon logo();
 
     ThemeManager* themeManager() { return m_themeManager.get(); }
+
+    Coop::CoopManager* coop();
 
     ExternalUpdater* updater() { return m_updater.get(); }
 
@@ -255,6 +261,7 @@ class Application : public QApplication {
     std::unique_ptr<TranslationsModel> m_translations;
     std::unique_ptr<GenericPageProvider> m_globalSettingsProvider;
     std::unique_ptr<ThemeManager> m_themeManager;
+    std::unique_ptr<Coop::CoopManager> m_coop;
 
     QMap<QString, std::shared_ptr<BaseProfilerFactory>> m_profilers;
 

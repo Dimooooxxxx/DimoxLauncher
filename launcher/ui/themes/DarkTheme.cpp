@@ -514,6 +514,307 @@ QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal {
     border: none;
     width: 0px;
 }
+
+/* --- Primary & Destructive PushButtons (matching MainWindow CTA) --- */
+QPushButton[primaryAction="true"] {
+    background-color: #EDEDED;
+    color: #111113;
+    border: 1px solid #EDEDED;
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-weight: 600;
+}
+
+QPushButton[primaryAction="true"]:hover {
+    background-color: #FFFFFF;
+    border-color: #FFFFFF;
+    color: #0B0B0C;
+}
+
+QPushButton[primaryAction="true"]:pressed {
+    background-color: #D6D6DA;
+    border-color: #D6D6DA;
+}
+
+QPushButton[primaryAction="true"]:disabled {
+    background-color: #1C1C1F;
+    border-color: rgba(237, 237, 237, 0.06);
+    color: #5C5C63;
+}
+
+QPushButton[destructiveAction="true"] {
+    background-color: rgba(229, 72, 77, 0.14);
+    color: #F28B8E;
+    border: 1px solid rgba(229, 72, 77, 0.34);
+    border-radius: 8px;
+    padding: 8px 16px;
+    font-weight: 600;
+}
+
+QPushButton[destructiveAction="true"]:hover {
+    background-color: rgba(229, 72, 77, 0.22);
+    border-color: rgba(229, 72, 77, 0.50);
+    color: #FFD1D3;
+}
+
+QPushButton[destructiveAction="true"]:pressed {
+    background-color: rgba(229, 72, 77, 0.30);
+}
+
+/* --- Tables, Headers & Progress Bars --- */
+QTableWidget, QTableView {
+    background-color: #19191B;
+    alternate-background-color: #1D1D20;
+    color: #EDEDED;
+    border: 1px solid rgba(237, 237, 237, 0.08);
+    border-radius: 10px;
+    gridline-color: rgba(237, 237, 237, 0.05);
+    outline: none;
+}
+
+QTableWidget::item, QTableView::item {
+    padding: 6px 10px;
+    border-bottom: 1px solid rgba(237, 237, 237, 0.05);
+}
+
+QHeaderView::section {
+    background-color: #141415;
+    color: #85858B;
+    border: none;
+    border-bottom: 1px solid rgba(237, 237, 237, 0.08);
+    padding: 7px 10px;
+    font-weight: 500;
+}
+
+QProgressBar {
+    background-color: #232325;
+    color: #EDEDED;
+    border: 1px solid rgba(237, 237, 237, 0.08);
+    border-radius: 6px;
+    text-align: center;
+    font-size: 11px;
+}
+
+QProgressBar::chunk {
+    background-color: #38BDF8;
+    border-radius: 5px;
+}
+
+QSpinBox::up-button, QSpinBox::down-button {
+    background-color: transparent;
+    border: none;
+    width: 18px;
+}
+
+QSpinBox::up-button:hover, QSpinBox::down-button:hover {
+    background-color: rgba(237, 237, 237, 0.08);
+    border-radius: 4px;
+}
+
+/* --- Coop P2P Dialog (Quiet Graphite Cards & Segmented Switch) --- */
+QDialog#coopDialog {
+    background-color: #0F0F10;
+}
+
+QFrame#coopCard {
+    background-color: #19191B;
+    border: 1px solid rgba(237, 237, 237, 0.08);
+    border-radius: 12px;
+}
+
+QFrame#coopSubCard {
+    background-color: #141415;
+    border: 1px solid rgba(237, 237, 237, 0.07);
+    border-radius: 8px;
+}
+
+QFrame#coopAccentCard {
+    background-color: #141B22;
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 10px;
+}
+
+QFrame#coopSegmentTrack {
+    background-color: #19191B;
+    border: 1px solid rgba(237, 237, 237, 0.08);
+    border-radius: 10px;
+}
+
+QPushButton#coopSegmentBtn {
+    background-color: transparent;
+    color: #85858B;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    padding: 7px 14px;
+    font-weight: 500;
+}
+
+QPushButton#coopSegmentBtn:hover {
+    color: #EDEDED;
+    background-color: rgba(237, 237, 237, 0.04);
+}
+
+QPushButton#coopSegmentBtn:checked {
+    background-color: #232325;
+    color: #EDEDED;
+    border: 1px solid rgba(237, 237, 237, 0.12);
+    font-weight: 600;
+}
+
+QPushButton#coopSegmentBtn:disabled {
+    color: #4E4E55;
+    background-color: transparent;
+    border-color: transparent;
+}
+
+QLineEdit#coopCodeInput {
+    background-color: #141415;
+    border: 1px solid rgba(237, 237, 237, 0.12);
+    border-radius: 8px;
+    padding: 8px 12px;
+    color: #EDEDED;
+    letter-spacing: 1px;
+}
+
+QLineEdit#coopCodeInput:focus {
+    border-color: #38BDF8;
+}
+
+QLabel#coopStatusTitle {
+    color: #EDEDED;
+    font-weight: 600;
+    border: none;
+}
+
+QLabel#coopMutedLabel {
+    color: #85858B;
+    border: none;
+}
+
+QLabel#coopFieldLabel {
+    color: #A1A1A6;
+    font-weight: 500;
+    border: none;
+}
+
+QLabel#coopSectionTitle {
+    color: #EDEDED;
+    font-weight: 600;
+    border: none;
+}
+
+QLabel#coopEngineBadge {
+    background-color: #232325;
+    color: #A1A1A6;
+    border: 1px solid rgba(237, 237, 237, 0.08);
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 11px;
+}
+
+QLabel#coopAddressLabel {
+    color: #38BDF8;
+    border: none;
+    letter-spacing: 0.5px;
+}
+
+QToolButton#coopAdvancedToggle {
+    background-color: transparent;
+    color: #85858B;
+    border: none;
+    padding: 4px 2px;
+    font-weight: 500;
+}
+
+QToolButton#coopAdvancedToggle:hover {
+    color: #EDEDED;
+    background-color: transparent;
+    border: none;
+}
+
+/* --- Port Picker Dialog (Porthole-inspired Graphite Cards & Port Chips) --- */
+QDialog#portPickerDialog {
+    background-color: #0F0F10;
+}
+
+QScrollArea#portPickerScroll, QWidget#portPickerList {
+    background-color: transparent;
+    border: none;
+}
+
+QFrame#portProcessCard {
+    background-color: #19191B;
+    border: 1px solid rgba(237, 237, 237, 0.08);
+    border-radius: 12px;
+}
+
+QLabel#portProcPill {
+    background-color: #232325;
+    color: #EDEDED;
+    border: 1px solid rgba(237, 237, 237, 0.12);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-weight: 500;
+}
+
+QLabel#portProcPillMc {
+    background-color: rgba(56, 189, 248, 0.14);
+    color: #7DD3FC;
+    border: 1px solid rgba(56, 189, 248, 0.38);
+    border-radius: 8px;
+    padding: 4px 10px;
+    font-weight: 600;
+}
+
+QFrame#portChip {
+    background-color: #232325;
+    border: 1px solid rgba(237, 237, 237, 0.08);
+    border-radius: 8px;
+}
+
+QFrame#portChip:hover {
+    background-color: #2B2B2E;
+    border-color: rgba(237, 237, 237, 0.18);
+}
+
+QFrame#portChip[selected="true"] {
+    background-color: rgba(56, 189, 248, 0.15);
+    border: 1px solid #38BDF8;
+}
+
+QFrame#portChip[udpOnly="true"] {
+    background-color: #1D1D20;
+    border: 1px solid rgba(237, 237, 237, 0.05);
+}
+
+QLabel#portChipTop {
+    color: #EDEDED;
+    border: none;
+}
+
+QLabel#portChipAddr {
+    color: #85858B;
+    border: none;
+}
+
+QLabel#portChipAddrLan {
+    color: #4ADE80;
+    border: none;
+}
+
+QCheckBox {
+    color: #D4D4D8;
+    spacing: 8px;
+}
+
+QCheckBox#portTrackCheck {
+    color: #A1A1A6;
+    font-size: 12px;
+}
+
+QCheckBox#portTrackCheck:checked {
+    color: #38BDF8;
+}
 )QSS");
 }
 

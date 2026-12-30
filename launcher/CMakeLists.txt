@@ -183,6 +183,16 @@ set(NEWS_SOURCES
     news/NewsEntry.cpp
 )
 
+# Built-in P2P Coop Rooms (EasyTier)
+set(COOP_SOURCES
+    coop/LanPortProxy.h
+    coop/LanPortProxy.cpp
+    coop/LocalPortScanner.h
+    coop/LocalPortScanner.cpp
+    coop/CoopManager.h
+    coop/CoopManager.cpp
+)
+
 # Icon interface
 set(ICONS_SOURCES
     # Icons System and related code
@@ -743,6 +753,7 @@ set(LOGIC_SOURCES
     ${LAUNCH_SOURCES}
     ${UPDATE_SOURCES}
     ${NEWS_SOURCES}
+    ${COOP_SOURCES}
     ${MINECRAFT_SOURCES}
     ${SCREENSHOTS_SOURCES}
     ${TASKS_SOURCES}
@@ -1144,6 +1155,10 @@ SET(LAUNCHER_SOURCES
     ui/widgets/EditableLabel.cpp
     ui/widgets/SkinPreviewSidebar.h
     ui/widgets/SkinPreviewSidebar.cpp
+    ui/dialogs/CoopDialog.h
+    ui/dialogs/CoopDialog.cpp
+    ui/dialogs/PortPickerDialog.h
+    ui/dialogs/PortPickerDialog.cpp
 
     # GUI - instance group view
     ui/instanceview/InstanceProxyModel.cpp
@@ -1242,8 +1257,8 @@ target_link_libraries(Launcher_logic
     qdcss
     BuildConfig
     Qt${QT_VERSION_MAJOR}::Widgets
-    # Required for WinRT
-    $<$<STREQUAL:${CMAKE_SYSTEM_NAME},Windows>:WindowsApp>
+    # Required for WinRT and native Coop port scanner
+    $<$<STREQUAL:${CMAKE_SYSTEM_NAME},Windows>:WindowsApp iphlpapi ws2_32 psapi>
 )
 
 # MinGW has three main methods of getting WinRT headers:

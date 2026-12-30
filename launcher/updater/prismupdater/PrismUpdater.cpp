@@ -1265,12 +1265,14 @@ Result<int> PrismUpdaterApp::parseReleasePage(const QByteArray* response)
         TRY_INTO(release.draft, Json::requireBoolean(obj, "draft"))
         TRY_INTO(release.prerelease, Json::requireBoolean(obj, "prerelease"))
         release.body = obj["body"].toString();
-        auto normalizedTag = release.tag_name.trimmed();
-        if (normalizedTag.size() > 1 && (normalizedTag.startsWith('v') || normalizedTag.startsWith('V')) &&
-            normalizedTag.at(1).isDigit()) {
-            normalizedTag.remove(0, 1);
+        static const QRegularExpression s_semverExtract(QStringLiteral("(?:^|[^0-9A-Za-z])[vV]?(\\d+\\.\\d+(?:\\.\\d+)?(?:-[0-9A-Za-z.-]+)?)"));
+        QString parsedVer;
+        if (auto tagMatch = s_semverExtract.match(release.tag_name.trimmed()); tagMatch.hasMatch()) {
+            parsedVer = tagMatch.captured(1);
+        } else if (auto nameMatch = s_semverExtract.match(release.name.trimmed()); nameMatch.hasMatch()) {
+            parsedVer = nameMatch.captured(1);
         }
-        release.version = Version(normalizedTag);
+        release.version = parsedVer.isEmpty() ? Version() : Version(parsedVer);
 
         TRY_INTO(const auto& releaseAssetsObj, Json::requireArray(obj, "assets"))
         for (auto assetJson : releaseAssetsObj) {
@@ -1302,6 +1304,9 @@ GitHubRelease PrismUpdaterApp::getLatestRelease()
         if (release.prerelease && !m_allowPreRelease) {
             continue;
         }
+        if (release.version.isEmpty() || !release.version.toString().at(0).isDigit()) {
+            continue;
+        }
         if (!latest.isValid() || (release.version > latest.version)) {
             latest = release;
         }
@@ -1311,6 +1316,9 @@ GitHubRelease PrismUpdaterApp::getLatestRelease()
 
 bool PrismUpdaterApp::needUpdate(const GitHubRelease& release) const
 {
+    if (!release.isValid() || release.version.isEmpty() || !release.version.toString().at(0).isDigit()) {
+        return false;
+    }
     auto currentVer = Version(QString("%1.%2.%3").arg(m_prismVersionMajor).arg(m_prismVersionMinor).arg(m_prismVersionPatch));
     return currentVer < release.version;
 }

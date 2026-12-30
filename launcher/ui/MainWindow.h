@@ -61,6 +61,7 @@ class InstanceView;
 class KonamiCode;
 class InstanceTask;
 class SkinPreviewSidebar;
+class CoopDialog;
 
 namespace Ui {
 class MainWindow;
@@ -140,6 +141,9 @@ class MainWindow : public QMainWindow {
     void on_actionManageSkins_triggered();
 
     void on_actionManageAccounts_triggered();
+
+    void onOpenCoopDialog();
+    void updateCoopActionState();
 
     void on_actionReportBug_triggered();
 
@@ -264,6 +268,8 @@ class MainWindow : public QMainWindow {
     KonamiCode* secretEventFilter = nullptr;
     SkinPreviewSidebar* m_skinSidebar = nullptr;
     QToolBar* m_skinToolBar = nullptr;
+    QAction* m_coopAction = nullptr;
+    CoopDialog* m_coopDialog = nullptr;
     qreal m_sidebarWidthRatio = 0.27;
 
     unique_qobject_ptr<NewsChecker> m_newsChecker;

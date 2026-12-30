@@ -96,7 +96,9 @@
 #include <updater/ExternalUpdater.h>
 #include "InstanceWindow.h"
 
+#include "coop/CoopManager.h"
 #include "ui/dialogs/AboutDialog.h"
+#include "ui/dialogs/CoopDialog.h"
 #include "ui/dialogs/CopyInstanceDialog.h"
 #include "ui/dialogs/CreateShortcutDialog.h"
 #include "ui/dialogs/CustomMessageBox.h"
@@ -416,6 +418,18 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
     spacer->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     ui->mainToolBar->insertWidget(ui->actionAccountsButton, spacer);
 
+    // Built-in P2P Coop room button (sits cleanly to the left of the account button)
+    {
+        m_coopAction = new QAction(QIcon::fromTheme(QStringLiteral("worlds")), tr("Игра с друзьями"), this);
+        m_coopAction->setToolTip(tr("Создать P2P-комнату по коду или подключиться к другу (без Radmin)"));
+        connect(m_coopAction, &QAction::triggered, this, &MainWindow::onOpenCoopDialog);
+        ui->mainToolBar->insertAction(ui->actionAccountsButton, m_coopAction);
+        ui->fileMenu->insertAction(ui->actionSettings, m_coopAction);
+        if (auto* coopMgr = APPLICATION->coop()) {
+            connect(coopMgr, &Coop::CoopManager::stateChanged, this, &MainWindow::updateCoopActionState);
+        }
+    }
+
     // Use undocumented property... https://stackoverflow.com/questions/7121718/create-a-scrollbar-in-a-submenu-qt
     ui->accountsMenu->setStyleSheet("QMenu { menu-scrollable: 1; }");
 
@@ -509,6 +523,8 @@ void MainWindow::retranslateUi()
     if (m_skinSidebar)
         m_skinSidebar->retranslateUi();
 
+    updateCoopActionState();
+
     for (auto action : ui->helpMenu->actions()) {
         if (action->text().contains("%1"))
             action->setText(action->text().arg(BuildConfig.LAUNCHER_DISPLAYNAME));
@@ -518,6 +534,39 @@ void MainWindow::retranslateUi()
 }
 
 MainWindow::~MainWindow() {}
+
+void MainWindow::onOpenCoopDialog()
+{
+    if (!m_coopDialog) {
+        m_coopDialog = new CoopDialog(this);
+    }
+    m_coopDialog->show();
+    m_coopDialog->raise();
+    m_coopDialog->activateWindow();
+}
+
+void MainWindow::updateCoopActionState()
+{
+    if (!m_coopAction) {
+        return;
+    }
+    const QString lang = APPLICATION->settings()->get("Language").toString();
+    const bool isRu = !lang.isEmpty() ? lang.startsWith(QLatin1String("ru"), Qt::CaseInsensitive)
+                                      : (QLocale::system().language() == QLocale::Russian);
+
+    auto* coopMgr = APPLICATION->coop();
+    if (coopMgr && coopMgr->state() == Coop::State::Connected) {
+        m_coopAction->setIcon(QIcon::fromTheme(QStringLiteral("status-good")));
+        m_coopAction->setText(isRu ? QStringLiteral("Сеть: %1").arg(coopMgr->roomCode())
+                                   : QStringLiteral("Co-op: %1").arg(coopMgr->roomCode()));
+    } else if (coopMgr && (coopMgr->state() == Coop::State::Starting || coopMgr->state() == Coop::State::DownloadingEngine)) {
+        m_coopAction->setIcon(QIcon::fromTheme(QStringLiteral("status-yellow")));
+        m_coopAction->setText(isRu ? QStringLiteral("Подключение...") : QStringLiteral("Connecting..."));
+    } else {
+        m_coopAction->setIcon(QIcon::fromTheme(QStringLiteral("worlds")));
+        m_coopAction->setText(isRu ? QStringLiteral("Игра с друзьями") : QStringLiteral("Play with Friends"));
+    }
+}
 
 QMenu* MainWindow::createPopupMenu()
 {

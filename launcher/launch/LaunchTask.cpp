@@ -43,8 +43,10 @@
 #include <QDir>
 #include <QStandardPaths>
 #include <variant>
+#include "Application.h"
 #include "Commandline.h"
 #include "MessageLevel.h"
+#include "coop/CoopManager.h"
 #include "tasks/Task.h"
 
 void LaunchTask::init()
@@ -252,6 +254,9 @@ bool LaunchTask::parseXmlLogs(const QString& line, MessageLevel level)
                            .arg(entry.logger)
                            .arg(entry.message);
             msg = censorPrivateInfo(msg);
+            if (auto* app = APPLICATION_DYN; app && app->coop()) {
+                app->coop()->inspectGameLogLine(entry.message);
+            }
             model->append(entry.level, msg);
         } else if (std::holds_alternative<LogParser::PlainText>(item)) {
             auto msg = std::get<LogParser::PlainText>(item).message;
@@ -262,6 +267,9 @@ bool LaunchTask::parseXmlLogs(const QString& line, MessageLevel level)
                 newLevel = LogParser::guessLevel(line, model->previousLevel());
 
             msg = censorPrivateInfo(msg);
+            if (auto* app = APPLICATION_DYN; app && app->coop()) {
+                app->coop()->inspectGameLogLine(msg);
+            }
 
             model->append(newLevel, msg);
         }
@@ -285,6 +293,9 @@ void LaunchTask::onLogLine(QString line, MessageLevel level)
 
     // censor private user info
     line = censorPrivateInfo(line);
+    if (auto* app = APPLICATION_DYN; app && app->coop()) {
+        app->coop()->inspectGameLogLine(line);
+    }
 
     getLogModel()->append(level, line);
 }
